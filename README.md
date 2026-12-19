@@ -2,7 +2,7 @@
 
 The LumenForge pet-tag shop as a self-contained app you can host
 anywhere: the round-tag configurator with both name-generation modes
-(design library via Ideogram, lettering styles via Gemini), the
+(a design library and AI lettering styles), the
 3-generations-then-30-minute-cooldown limit, the checkout form with the
 mandatory back-of-tag phone number, Stripe payment links, and the order
 emails with the production SVG attached.
@@ -17,8 +17,8 @@ through your own SMTP mailbox.
 
 Four accounts/keys, all yours (details in `.env.example`):
 
-1. **Ideogram API key** — design-library generations. ideogram.ai → API.
-2. **Google Gemini API key** — lettering generations. aistudio.google.com.
+1. **Design-generation API key** — design-library generations.
+2. **Lettering-generation API key** — lettering generations.
 3. **Stripe secret key** — a *restricted* key is enough: Products
    (write), Prices (write), Payment Links (write), Checkout Sessions
    (read). The shop creates the two standing products itself on first
@@ -111,7 +111,7 @@ customer reloads the confirmation page.
   the Dockerfile uses the same versions. If the host's build log ever
   complains about a Python package, the pins are in
   `pipelines/requirements.txt`.
-- Generation quality depends on your Ideogram/Gemini quotas, exactly
+- Generation quality depends on your AI generation quotas, exactly
   as before. A failed generation never uses a customer's attempt —
   the attempt is refunded automatically.
 - One container, in-process jobs: if the host restarts mid-generation,

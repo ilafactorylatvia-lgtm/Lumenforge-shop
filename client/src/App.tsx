@@ -902,8 +902,8 @@ export function App() {
     ? frontGen.petName +
       (nameMatches
         ? frontGen.designId.startsWith("lettering:")
-          ? " (Gemini lettering)"
-          : " (Ideogram edit)"
+          ? " (lettering)"
+          : " (design library)"
         : " (name edited — generate again)")
     : name.trim()
       ? `${name.trim()} (not generated yet)`
@@ -916,7 +916,7 @@ export function App() {
   return (
     <div>
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <div className="proto">Real designs, real Ideogram name edits — made to order in Latvia.</div>
+      <div className="proto">Real designs, your name drawn into the artwork — made to order in Latvia.</div>
 
       <header className="hero">
         <div className="hero-copy">
@@ -959,7 +959,7 @@ export function App() {
               <div className={`stage-tag${generating ? " generating" : ""}`}>{tagView(side)}</div>
               {side === "front" && frontGen && (
                 <p className="stage-ai">
-                  {mode === "lettering" ? "Lettering" : "Ideogram edit"} · {frontGen.petName}
+                  {mode === "lettering" ? "Lettering" : "Design library"} · {frontGen.petName}
                 </p>
               )}
               {side === "front" && frontGen && (
@@ -1106,7 +1106,7 @@ export function App() {
                 </h3>
                 {mode === "lettering" ? (
                   <p className="hint">
-                    Add the name and generate. Here the name itself becomes the artwork: Gemini draws the
+                    Add the name and generate. Here the name itself becomes the artwork: AI draws the
                     whole name from scratch in the {labelOf(LETTERING_STYLES, styleId)} style, exactly as
                     you type it — capitalization included. The drawing is then cleaned for engraving and
                     traced into the production SVG, and that SVG is attached to your order
@@ -1114,7 +1114,7 @@ export function App() {
                   </p>
                 ) : (
                   <p className="hint">
-                    Add the name and generate. Ideogram&rsquo;s Precise Edit works on the actual{" "}
+                    Add the name and generate. Our AI editor works on the actual{" "}
                     {designOf(design).name} artwork: it replaces “{designOf(design).sub}” with your name in
                     the same blackletter hand, inside the name area only. We then lock every pixel outside
                     that area back to the original design and trace the result to the SVG file the workshop
@@ -1159,7 +1159,7 @@ export function App() {
                   <h4>Choose carefully — three generations</h4>
                   {mode === "lettering" ? (
                     <p>
-                      Each generation is a real Gemini drawing of the whole name, cleaned and traced to an
+                      Each generation is a real AI drawing of the whole name, cleaned and traced to an
                       engraving SVG, so it is limited: <b>3 generations, then a 30-minute cooldown</b> —
                       shared with the design library. Before you press the button, be sure about the
                       lettering style above and check the name&rsquo;s spelling and capitalization: the
@@ -1168,7 +1168,7 @@ export function App() {
                     </p>
                   ) : (
                     <p>
-                      Each generation is a real Ideogram edit of the actual design, so it is limited:{" "}
+                      Each generation is a real AI edit of the actual design, so it is limited:{" "}
                       <b>3 generations, then a 30-minute cooldown</b>. Before you press the button, be sure
                       about the design above and check the name&rsquo;s spelling. A failed generation never
                       uses an attempt, and every result stays below for you to pick from.
@@ -1176,7 +1176,7 @@ export function App() {
                   )}
                   {mode === "library" && /[āčēģīķļņšūž]/i.test(name) && (
                     <p style={{ marginTop: 10 }}>
-                      This name carries Latvian diacritics, so it is generated at Ideogram&rsquo;s higher
+                      This name carries Latvian diacritics, so it is generated at a higher
                       quality — accents are the one thing an edit can still get wrong, so check every
                       letter and accent in the preview before ordering.
                     </p>
@@ -1255,14 +1255,14 @@ export function App() {
                     <p className="genstatus" aria-live="polite">
                       {mode === "lettering" ? (
                         <>
-                          Gemini is drawing “{name.trim()}” in {labelOf(LETTERING_STYLES, styleId)}{" "}
+                          AI is drawing “{name.trim()}” in {labelOf(LETTERING_STYLES, styleId)}{" "}
                           lettering, then the artwork is cleaned and traced to the engraving SVG
                           {genStarted ? ` — ${Math.max(0, Math.floor((now - genStarted) / 1000))}s` : ""}. This
                           takes a minute or two; the result will appear below when it is ready.
                         </>
                       ) : (
                         <>
-                          Ideogram is editing “{name.trim()}” into {designOf(design).name} — only the name area
+                          AI is editing “{name.trim()}” into {designOf(design).name} — only the name area
                           changes
                           {genStarted ? ` — ${Math.max(0, Math.floor((now - genStarted) / 1000))}s` : ""}. This
                           takes a minute or two; the result will appear below when it is ready.

@@ -29,9 +29,9 @@ export function designDescription(designId) {
   if (designId.startsWith("lettering:")) {
     const [styleId] = designId.slice("lettering:".length).split(":");
     const styleName = (styleId && LETTERING_STYLE_NAMES[styleId]) || styleId || "lettering";
-    return `Lettering — ${styleName} (the name drawn whole by Gemini and traced to the production SVG)`;
+    return `Lettering — ${styleName} (the name drawn whole by AI and traced to the production SVG)`;
   }
-  return `Design library — "${designId}" (Ideogram Precise Edit of the library artwork)`;
+  return `Design library — "${designId}" (AI edit of the library artwork)`;
 }
 
 export const eurText = (cents) => `€${(cents / 100).toFixed(2)}`;
