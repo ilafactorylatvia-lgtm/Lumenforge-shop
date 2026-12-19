@@ -933,7 +933,7 @@ export function App() {
             <div><b>2–3 days</b><span>made to order</span></div>
           </div>
         </div>
-        <img className="hero-img" src={heroImg} alt="Round stainless steel dog tag deep-engraved with a raven and the name Frode, on dark slate" />
+        <img className="hero-img" src={heroImg} alt="Round stainless steel dog tag deep-engraved with the name Leo in Norse knotwork lettering, on dark slate" />
       </header>
 
       <section className="facts" aria-label="What you get">
@@ -1574,7 +1574,7 @@ export function App() {
       </main>
 
       <section className="story">
-        <img src={collarImg} alt="Engraved raven tag hanging from a black dog's leather collar in evening light" />
+        <img src={collarImg} alt="Engraved Leo knotwork tag hanging from a black dog's brown leather collar" />
         <div className="txt">
           <h2>Made one at a time, in Latvia</h2>
           <p>
