@@ -301,6 +301,10 @@ export const Actions = {
       generationId: z.number().int().positive(),
       sizeMm: z.number().int(),
       metal: z.enum(["steel", "brass", "copper"]),
+      // The customer's design-scale slider value (preview transform,
+      // 70–130%, default 100). Stored so the fulfilment snapshot can
+      // reproduce the preview exactly as the customer saw it.
+      designScale: z.number().min(70).max(130).optional(),
       backOption: z.enum(["text", "design", "none"]),
       backDesignId: z.string().trim().max(40).nullable().optional(),
       backLine1: z.string().trim().max(40).nullable().optional(),
@@ -365,6 +369,7 @@ export const Actions = {
         pet_name: generation.pet_name,
         size_mm: args.sizeMm,
         metal: args.metal,
+        design_scale: args.designScale ? Math.round(args.designScale) : 100,
         back_option: args.backOption,
         back_design_id: backDesignId,
         back_line1: backLine1,

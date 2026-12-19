@@ -90,6 +90,7 @@ export interface CreateOrderArgs {
   generationId: number;
   sizeMm: number;
   metal: "steel" | "brass" | "copper";
+  designScale?: number;
   backOption: "text" | "design" | "none";
   backDesignId?: string | null;
   backLine1?: string | null;

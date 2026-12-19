@@ -6,11 +6,12 @@
 // never drift on floating point.
 
 export const TAG_PRICES_EUR = {
-  20: 42,
-  25: 45,
-  30: 48,
-  35: 56,
-  40: 58,
+  // Owner lowered all prices by €15 on 2026-12-19 (were 42/45/48/56/58).
+  20: 27,
+  25: 30,
+  30: 33,
+  35: 41,
+  40: 43,
 };
 
 export const TAG_SIZES_MM = [20, 25, 30, 35, 40];

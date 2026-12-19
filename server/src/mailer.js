@@ -6,8 +6,9 @@
 // stays sent.
 import nodemailer from "nodemailer";
 import { config } from "./config.js";
-import { getGeneration, getOrder, updateRow } from "./db.js";
+import { blobFilePath, getGeneration, getOrder, updateRow } from "./db.js";
 import { composeCustomerEmail } from "./emails.js";
+import { ensureOrderSnapshot } from "./snapshot.js";
 
 let transporter = null;
 
@@ -55,19 +56,35 @@ export async function sendFulfilmentEmails(orderId) {
       );
     }
     const tx = mailer();
+    const attachments = [
+      {
+        filename: `lumenforge-order-${order.id}-production.svg`,
+        content: generation.svg_text,
+        contentType: "image/svg+xml",
+      },
+    ];
+    // The preview snapshot rides along when it can be composed — it is
+    // the record of what the customer saw at purchase time. Best
+    // effort: ensureOrderSnapshot never throws, and a missing file
+    // simply means the email goes out with the SVG alone.
+    const snapshotKey = await ensureOrderSnapshot(order);
+    if (snapshotKey) {
+      const snapshotPath = blobFilePath(snapshotKey);
+      if (snapshotPath) {
+        attachments.push({
+          filename: `lumenforge-order-${order.id}-preview.png`,
+          path: snapshotPath,
+          contentType: "image/png",
+        });
+      }
+    }
     // 1. The workshop order email, with the production SVG attached.
     await tx.sendMail({
       from: mailFrom(),
       to: order.owner_email_to,
       subject: order.owner_email_subject,
       text: order.owner_email_body,
-      attachments: [
-        {
-          filename: `lumenforge-order-${order.id}-production.svg`,
-          content: generation.svg_text,
-          contentType: "image/svg+xml",
-        },
-      ],
+      attachments,
     });
     // 2. The customer confirmation, no attachment.
     const customer = composeCustomerEmail(order);

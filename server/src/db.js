@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS orders (
   back_design_id TEXT,
   back_line1 TEXT,
   back_phone TEXT NOT NULL,
+  design_scale INTEGER,
+  snapshot_blob_key TEXT,
   customer_name TEXT NOT NULL,
   customer_email TEXT NOT NULL,
   street TEXT NOT NULL,
@@ -87,6 +89,23 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT
 );
 `);
+
+// Column additions for databases created before they existed (the
+// CREATE TABLE statements above only cover fresh databases). Guarded by
+// a table_info check so every boot is a no-op once the columns are in.
+{
+  const orderColumns = new Set(
+    db.prepare("PRAGMA table_info(orders)").all().map((c) => c.name),
+  );
+  for (const [name, type] of [
+    ["design_scale", "INTEGER"],
+    ["snapshot_blob_key", "TEXT"],
+  ]) {
+    if (!orderColumns.has(name)) {
+      db.exec(`ALTER TABLE orders ADD COLUMN ${name} ${type}`);
+    }
+  }
+}
 
 export { db };
 

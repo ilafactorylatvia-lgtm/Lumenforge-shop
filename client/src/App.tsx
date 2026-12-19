@@ -116,7 +116,7 @@ const SHAPES = [
   { id: "oct", name: "Octagonal", sub: "Cut corners, bold edge" },
   { id: "hammer", name: "Thor's hammer", sub: "25 / 30 mm only" },
 ] as const;
-const PRICES: Record<number, number> = { 20: 42, 25: 45, 30: 48, 35: 56, 40: 58 };
+const PRICES: Record<number, number> = { 20: 27, 25: 30, 30: 33, 35: 41, 40: 43 }; // lowered by €15 (owner, 2026-12-19)
 const METALS = [
   { id: "steel", name: "Stainless steel", sub: "Never tarnishes", sw: "linear-gradient(135deg,#e8eaec,#98a0a8)" },
   { id: "brass", name: "Brass", sub: "Warm, ages gracefully", sw: "linear-gradient(135deg,#f0d896,#a37f33)" },
@@ -873,6 +873,7 @@ export function App() {
       generationId: frontGen.id,
       sizeMm: effectiveSize,
       metal: metal as "steel" | "brass" | "copper",
+      designScale: scale,
       backOption: back as "text" | "design" | "none",
       backDesignId: back === "design" ? backDesign : null,
       backLine1: back === "text" ? line1.trim() || null : null,
