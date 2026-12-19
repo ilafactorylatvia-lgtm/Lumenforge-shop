@@ -1,0 +1,149 @@
+// SQLite storage (Node's built-in node:sqlite — no native dependencies)
+// plus file blob storage under DATA_DIR/blobs. The tables mirror the
+// original Space schema one for one; money is integer cents, timestamps
+// are epoch milliseconds.
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { config } from "./config.js";
+
+fs.mkdirSync(config.dataDir, { recursive: true });
+export const blobsDir = path.join(config.dataDir, "blobs");
+fs.mkdirSync(blobsDir, { recursive: true });
+export const jobsDir = path.join(config.dataDir, "jobs");
+fs.mkdirSync(jobsDir, { recursive: true });
+
+const db = new DatabaseSync(path.join(config.dataDir, "lumenforge.db"));
+db.exec("PRAGMA journal_mode = WAL;");
+db.exec(`
+CREATE TABLE IF NOT EXISTS gen_sessions (
+  id TEXT PRIMARY KEY,
+  used INTEGER NOT NULL DEFAULT 0,
+  cooldown_until INTEGER,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS generations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id TEXT NOT NULL,
+  design_id TEXT NOT NULL,
+  pet_name TEXT NOT NULL,
+  blob_key TEXT NOT NULL,
+  svg_blob_key TEXT,
+  svg_text TEXT,
+  quality TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS generation_jobs (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  design_id TEXT NOT NULL,
+  pet_name TEXT NOT NULL,
+  quality TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'running',
+  error TEXT,
+  generation_id INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  generation_id INTEGER NOT NULL,
+  design_id TEXT NOT NULL,
+  pet_name TEXT NOT NULL,
+  size_mm INTEGER NOT NULL,
+  metal TEXT NOT NULL,
+  back_option TEXT NOT NULL,
+  back_design_id TEXT,
+  back_line1 TEXT,
+  back_phone TEXT NOT NULL,
+  customer_name TEXT NOT NULL,
+  customer_email TEXT NOT NULL,
+  street TEXT NOT NULL,
+  city TEXT NOT NULL,
+  postcode TEXT NOT NULL,
+  country TEXT NOT NULL,
+  zone TEXT NOT NULL,
+  product_price_cents INTEGER NOT NULL,
+  delivery_price_cents INTEGER NOT NULL,
+  total_cents INTEGER NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'EUR',
+  status TEXT NOT NULL DEFAULT 'payment_setup_pending',
+  stripe_checkout_session_id TEXT,
+  stripe_payment_ref TEXT,
+  checkout_url TEXT,
+  checkout_error TEXT,
+  email_status TEXT NOT NULL DEFAULT 'not_queued',
+  email_error TEXT,
+  owner_email_to TEXT NOT NULL,
+  owner_email_subject TEXT NOT NULL,
+  owner_email_body TEXT NOT NULL,
+  fulfilment_token TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  paid_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+`);
+
+export { db };
+
+// --- generic row helpers -------------------------------------------------
+export function getRow(table, where, value) {
+  return db.prepare(`SELECT * FROM ${table} WHERE ${where} = ?`).get(value) ?? null;
+}
+export function insertRow(table, row) {
+  const keys = Object.keys(row);
+  const sql = `INSERT INTO ${table} (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`;
+  const info = db.prepare(sql).run(...keys.map((k) => row[k] ?? null));
+  return info;
+}
+export function updateRow(table, id, patch, idColumn = "id") {
+  const keys = Object.keys(patch);
+  if (keys.length === 0) return;
+  const sql = `UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(", ")} WHERE ${idColumn} = ?`;
+  db.prepare(sql).run(...keys.map((k) => patch[k] ?? null), id);
+}
+export function getSetting(key) {
+  const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+  return row ? row.value : null;
+}
+export function setSetting(key, value) {
+  db.prepare(
+    "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  ).run(key, value);
+}
+
+// --- typed accessors ------------------------------------------------------
+export const getSessionRow = (id) => getRow("gen_sessions", "id", id);
+export const getGeneration = (id) => getRow("generations", "id", id);
+export const getJob = (id) => getRow("generation_jobs", "id", id);
+export const getOrder = (id) => getRow("orders", "id", id);
+
+export function listGenerations(sessionId, limit = 24) {
+  return db
+    .prepare("SELECT * FROM generations WHERE session_id = ? ORDER BY id DESC LIMIT ?")
+    .all(sessionId, limit);
+}
+export function listRecentJobs(sessionId, limit = 6) {
+  return db
+    .prepare("SELECT * FROM generation_jobs WHERE session_id = ? ORDER BY created_at DESC LIMIT ?")
+    .all(sessionId, limit);
+}
+
+// --- blobs -----------------------------------------------------------------
+// Blob keys look like "generations/<sessionId>/<jobId>.png". Files live
+// under DATA_DIR/blobs/<key>; the client reaches them at /blobs/<key>.
+export function putBlob(key, data) {
+  const file = path.join(blobsDir, key);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, data);
+}
+export function blobFilePath(key) {
+  const resolved = path.resolve(blobsDir, key);
+  if (!resolved.startsWith(blobsDir + path.sep)) return null;
+  return resolved;
+}
+export const blobUrl = (key) => `/blobs/${key}`;

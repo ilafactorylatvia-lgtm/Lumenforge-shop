@@ -1,0 +1,90 @@
+// Fulfilment emails over SMTP (nodemailer). On a verified payment the
+// workshop gets the full order email with the production SVG attached,
+// and the customer gets a confirmation. Sending is guarded to be
+// exactly-once per order: only an order whose email_status is "queued"
+// is sent, an in-flight set prevents parallel sends, and a sent order
+// stays sent.
+import nodemailer from "nodemailer";
+import { config } from "./config.js";
+import { getGeneration, getOrder, updateRow } from "./db.js";
+import { composeCustomerEmail } from "./emails.js";
+
+let transporter = null;
+
+export function smtpConfigured() {
+  return Boolean(config.smtp.host && config.smtp.user);
+}
+
+function mailer() {
+  if (!smtpConfigured()) {
+    throw new Error(
+      "Email is not configured on the server (SMTP_HOST / SMTP_USER are not set), so the fulfilment emails could not be sent. The order is paid and its email payload is stored on the order row.",
+    );
+  }
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: config.smtp.host,
+      port: config.smtp.port,
+      secure: config.smtp.port === 465,
+      auth: config.smtp.user ? { user: config.smtp.user, pass: config.smtp.pass } : undefined,
+    });
+  }
+  return transporter;
+}
+
+const mailFrom = () => config.smtp.from || config.smtp.user;
+
+const sending = new Set();
+
+export async function sendFulfilmentEmails(orderId) {
+  if (sending.has(orderId)) return;
+  const order = getOrder(orderId);
+  if (!order || order.email_status !== "queued") return;
+  sending.add(orderId);
+  try {
+    const generation = getGeneration(order.generation_id);
+    if (!generation?.svg_blob_key) {
+      throw new Error("The production SVG for this order is not stored.");
+    }
+    if (!generation.svg_text) {
+      // Generations completed before order fulfilment storage existed
+      // keep their SVG only as a blob; the payload stays on the order
+      // row as the designed fallback.
+      throw new Error(
+        "This generation's production SVG predates order fulfilment storage and cannot be attached automatically.",
+      );
+    }
+    const tx = mailer();
+    // 1. The workshop order email, with the production SVG attached.
+    await tx.sendMail({
+      from: mailFrom(),
+      to: order.owner_email_to,
+      subject: order.owner_email_subject,
+      text: order.owner_email_body,
+      attachments: [
+        {
+          filename: `lumenforge-order-${order.id}-production.svg`,
+          content: generation.svg_text,
+          contentType: "image/svg+xml",
+        },
+      ],
+    });
+    // 2. The customer confirmation, no attachment.
+    const customer = composeCustomerEmail(order);
+    await tx.sendMail({
+      from: mailFrom(),
+      to: customer.to,
+      subject: customer.subject,
+      text: customer.body,
+    });
+    updateRow("orders", orderId, { email_status: "sent", email_error: null });
+  } catch (err) {
+    updateRow("orders", orderId, {
+      email_status: "failed",
+      email_error:
+        err instanceof Error ? err.message.slice(0, 500) : "The fulfilment emails could not be sent.",
+    });
+  } finally {
+    sending.delete(orderId);
+  }
+}

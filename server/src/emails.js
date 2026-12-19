@@ -1,0 +1,118 @@
+// Order email composition — the texts are the workshop's, unchanged from
+// the Space version. The full owner email is composed once at order
+// creation and stored on the order row, so the fulfilment send uses it
+// exactly as written; the production SVG travels as an attachment, never
+// as a link.
+import { config } from "./config.js";
+
+export const LETTERING_STYLE_NAMES = {
+  graffiti: "Graffiti",
+  "luxury-calligraphy": "Luxury Calligraphy",
+  "gothic-blackletter": "Gothic Blackletter",
+  "wild-west-western": "Wild West Western",
+  "norse-viking": "Norse Viking",
+  "vintage-cartoon": "Vintage Cartoon",
+  "japanese-ink": "Japanese Ink",
+  "art-nouveau": "Art Nouveau",
+  "cyberpunk-tech": "Cyberpunk Tech",
+  "luxury-monogram": "Luxury Monogram",
+  "celtic-nordic-ornamental": "Celtic Nordic Ornamental",
+};
+
+export const METAL_NAMES = {
+  steel: "Stainless steel",
+  brass: "Brass",
+  copper: "Copper",
+};
+
+export function designDescription(designId) {
+  if (designId.startsWith("lettering:")) {
+    const [styleId] = designId.slice("lettering:".length).split(":");
+    const styleName = (styleId && LETTERING_STYLE_NAMES[styleId]) || styleId || "lettering";
+    return `Lettering — ${styleName} (the name drawn whole by Gemini and traced to the production SVG)`;
+  }
+  return `Design library — "${designId}" (Ideogram Precise Edit of the library artwork)`;
+}
+
+export const eurText = (cents) => `€${(cents / 100).toFixed(2)}`;
+
+// f mirrors the orders table columns (snake_case in the DB).
+export function composeOwnerEmail(f) {
+  const backLines =
+    f.back_option === "text"
+      ? [
+          "Back       : Text & phone (included)",
+          `Back line 1: ${f.back_line1 ?? "—"}`,
+          `Back phone : ${f.back_phone}`,
+        ]
+      : f.back_option === "design"
+        ? [
+            `Back       : Second design (+50%) — library design "${f.back_design_id ?? "?"}"`,
+            `Back phone : ${f.back_phone} (add under the design if it fits)`,
+          ]
+        : [
+            "Back       : Blank (no engraving)",
+            `Back phone : ${f.back_phone} (not engraved — blank back chosen)`,
+          ];
+  const body = [
+    "NEW LUMENFORGE ORDER — paid and ready to make",
+    "==========================================",
+    `Order ID   : ${f.id}`,
+    `Placed     : ${new Date(f.created_at).toISOString()}`,
+    "Payment    : verified with Stripe before this email was sent",
+    "",
+    "CUSTOMER",
+    `Name       : ${f.customer_name}`,
+    `Email      : ${f.customer_email}`,
+    `Address    : ${f.street}, ${f.postcode} ${f.city}, ${f.country} (delivery zone: ${f.zone})`,
+    "",
+    "THE TAG",
+    `Front      : ${designDescription(f.design_id)}`,
+    `Generation : #${f.generation_id} (production SVG attached to this email)`,
+    `Pet name   : ${f.pet_name} (check spelling against the attached artwork)`,
+    `Shape/size : Round, ${f.size_mm} mm`,
+    `Metal      : ${METAL_NAMES[f.metal] ?? f.metal}, 2 mm`,
+    ...backLines,
+    "",
+    "PRICE",
+    `Tag        : ${eurText(f.product_price_cents)}`,
+    `Delivery   : ${eurText(f.delivery_price_cents)}`,
+    `Total paid : ${eurText(f.total_cents)} EUR`,
+    "",
+    "Make time 2–3 business days · split ring + presentation tin included.",
+  ].join("\n");
+  return {
+    to: config.ownerEmail,
+    subject: `LumenForge order ${f.id} — ${f.pet_name}, ${f.size_mm} mm ${METAL_NAMES[f.metal] ?? f.metal}`,
+    body,
+  };
+}
+
+export function composeCustomerEmail(o) {
+  const body = [
+    `Dear ${o.customer_name},`,
+    "",
+    "Thank you — your LumenForge tag is paid for and will be made by hand in our Latvian workshop.",
+    "",
+    `Order ID   : ${o.id}`,
+    `Front      : ${designDescription(o.design_id)}`,
+    `Pet name   : ${o.pet_name}`,
+    `Tag        : Round, ${o.size_mm} mm, ${METAL_NAMES[o.metal] ?? o.metal}, 2 mm`,
+    o.back_option === "text"
+      ? `Back       : "${o.back_line1 ?? ""}" and ${o.back_phone}`
+      : o.back_option === "design"
+        ? "Back       : second design"
+        : "Back       : blank",
+    `Total paid : ${eurText(o.total_cents)} EUR (delivery included)`,
+    `Delivery to: ${o.street}, ${o.postcode} ${o.city}, ${o.country}`,
+    "",
+    "Made to order in 2–3 business days, then posted with tracking. We will email you again when it ships.",
+    "",
+    "— LumenForge",
+  ].join("\n");
+  return {
+    to: o.customer_email,
+    subject: `Your LumenForge tag is being made — order ${o.id}`,
+    body,
+  };
+}

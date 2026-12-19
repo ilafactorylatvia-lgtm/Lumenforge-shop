@@ -1,0 +1,194 @@
+// Generation job runner: the in-process replacement for the Space's
+// spawned background tasks. Starting a job spawns the same Python
+// pipeline scripts as child processes; when a pipeline exits, its result
+// is settled exactly once — the composite PNG and production SVG are
+// stored as the customer's generation, or the reserved attempt is
+// refunded with the pipeline's own error message.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { config } from "./config.js";
+import {
+  getJob,
+  getSessionRow,
+  insertRow,
+  jobsDir,
+  putBlob,
+  updateRow,
+} from "./db.js";
+import { LETTERING_STYLE_NAMES } from "./emails.js";
+
+// The sample name engraved in each library design's source artwork. The
+// Ideogram edit replaces exactly this word, inside that design's mask.
+export const SAMPLE_NAMES = {
+  frode: "FRODE",
+  ragnar: "RAGNAR",
+  saga: "SAGA",
+  skadi: "SKADI",
+  ivar: "IVAR",
+  milo: "MILO",
+  thor: "THOR",
+  odin: "ODIN",
+  bjorn: "BJORN",
+  freya: "FREYA",
+  luna: "LUNA",
+  sigrid: "SIGRID",
+};
+
+export function saveSession(id, s) {
+  const values = {
+    id,
+    used: s.used,
+    cooldown_until: s.cooldownUntil ?? null,
+    updated_at: Date.now(),
+  };
+  if (getSessionRow(id)) updateRow("gen_sessions", id, values);
+  else insertRow("gen_sessions", values);
+}
+
+export function loadSession(id) {
+  const row = getSessionRow(id);
+  if (!row) return { used: 0, cooldownUntil: null };
+  // A cooldown that has run out starts a fresh batch of 3.
+  if (row.cooldown_until !== null && row.cooldown_until <= Date.now()) {
+    saveSession(id, { used: 0, cooldownUntil: null });
+    return { used: 0, cooldownUntil: null };
+  }
+  return { used: row.used, cooldownUntil: row.cooldown_until };
+}
+
+export function refundAttempt(sessionId) {
+  const s = loadSession(sessionId);
+  if (s.used > 0) saveSession(sessionId, { used: s.used - 1, cooldownUntil: null });
+}
+
+const running = new Set();
+
+export function startGenerationJob(job) {
+  if (running.has(job.id)) return;
+  running.add(job.id);
+  const jobDir = path.join(jobsDir, job.id);
+  fs.mkdirSync(jobDir, { recursive: true });
+
+  let script;
+  let args;
+  if (job.design_id.startsWith("lettering:")) {
+    const [, styleId, shape] = job.design_id.split(":");
+    script = path.join(config.pipelinesDir, "lettering_pipeline.py");
+    args = [
+      "run",
+      "--job-dir", jobDir,
+      "--name", job.pet_name,
+      "--style", LETTERING_STYLE_NAMES[styleId] ?? "",
+      "--size", "2K",
+      "--shape", shape || "round",
+    ];
+  } else {
+    script = path.join(config.pipelinesDir, "ideogram_pipeline.py");
+    args = [
+      "run",
+      "--job-dir", jobDir,
+      "--design-id", job.design_id,
+      "--old-name", SAMPLE_NAMES[job.design_id] ?? "",
+      "--new-name", job.pet_name.toUpperCase(),
+      "--quality", job.quality,
+    ];
+  }
+
+  let stderrTail = "";
+  const child = spawn(config.pythonBin, [script, ...args], {
+    env: { ...process.env },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  child.stdout.on("data", () => {});
+  child.stderr.on("data", (d) => {
+    stderrTail = (stderrTail + d.toString()).slice(-2000);
+  });
+  child.on("error", (err) => {
+    running.delete(job.id);
+    settleJob(job, jobDir, false, `The generation could not be started (${err.message}).`);
+  });
+  child.on("close", (code) => {
+    running.delete(job.id);
+    if (code === 0) {
+      settleJob(job, jobDir, true, null);
+    } else {
+      let message = null;
+      try {
+        const status = JSON.parse(fs.readFileSync(path.join(jobDir, "status.json"), "utf8"));
+        message = status.error ?? null;
+      } catch {
+        // fall through to the generic message
+      }
+      settleJob(
+        job,
+        jobDir,
+        false,
+        message ?? "The generation did not come through, and it did not use one of your attempts. Please try again.",
+      );
+    }
+  });
+}
+
+// Settles a finished job exactly once (the stored generationId / error
+// marks it settled): stores the artwork on success, refunds on failure.
+function settleJob(job, jobDir, ok, errorMessage) {
+  const fresh = getJob(job.id);
+  if (!fresh) return;
+  if (fresh.generation_id !== null) return;
+  if (fresh.error !== null || fresh.status === "failed") return;
+
+  if (!ok) {
+    refundAttempt(fresh.session_id);
+    updateRow("generation_jobs", fresh.id, {
+      status: "failed",
+      error: errorMessage ?? "The generation did not come through, and it did not use one of your attempts. Please try again.",
+      updated_at: Date.now(),
+    });
+    return;
+  }
+
+  let png;
+  let svgText;
+  try {
+    png = fs.readFileSync(path.join(jobDir, "composite.png"));
+    svgText = fs.readFileSync(path.join(jobDir, "production.svg"), "utf8");
+  } catch {
+    refundAttempt(fresh.session_id);
+    updateRow("generation_jobs", fresh.id, {
+      status: "failed",
+      error: "The generation did not come through, and it did not use one of your attempts. Please try again.",
+      updated_at: Date.now(),
+    });
+    return;
+  }
+  if (!svgText.includes("<svg")) {
+    refundAttempt(fresh.session_id);
+    updateRow("generation_jobs", fresh.id, {
+      status: "failed",
+      error: "The engraving file came back unreadable, and the generation did not use one of your attempts. Please try again.",
+      updated_at: Date.now(),
+    });
+    return;
+  }
+
+  const pngKey = `generations/${fresh.session_id}/${fresh.id}.png`;
+  const svgKey = `generations/${fresh.session_id}/${fresh.id}.svg`;
+  putBlob(pngKey, png);
+  putBlob(svgKey, svgText);
+  const info = insertRow("generations", {
+    session_id: fresh.session_id,
+    design_id: fresh.design_id,
+    pet_name: fresh.pet_name,
+    blob_key: pngKey,
+    svg_blob_key: svgKey,
+    svg_text: svgText,
+    quality: fresh.quality,
+    created_at: Date.now(),
+  });
+  updateRow("generation_jobs", fresh.id, {
+    status: "done",
+    generation_id: Number(info.lastInsertRowid),
+    updated_at: Date.now(),
+  });
+}

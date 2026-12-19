@@ -1,0 +1,8 @@
+# Python dependencies for the two generation pipelines.
+# Versions match the ones the pipelines were developed and tested against.
+opencv-python-headless==5.1.0.95
+google-genai==3.12.0
+vtracer==1.0.0
+cairosvg==2.9.1
+pillow==13.0.0
+numpy==2.5.5

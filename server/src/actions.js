@@ -1,0 +1,525 @@
+// The shop's operations, ported one-for-one from the Space's server
+// actions. The HTTP layer (index.js) exposes them as POST /api/<name>
+// with the same request/response shapes the client was built against.
+//
+// Differences from the Space version, all below the API surface:
+//  - no viewer identity exists on a standalone host, so the sessionId
+//    the client sends is used exactly as sent;
+//  - background work runs in-process (jobs.js spawns the Python
+//    pipelines; Stripe and email are called directly through their
+//    SDKs) instead of through spawned agent tasks with token callbacks;
+//  - checkout link creation happens synchronously inside createOrder,
+//    so a fresh order usually returns its Stripe Payment Link at once
+//    (the client's polling path still covers the failure case).
+import { z } from "zod";
+import { config, newFulfilmentToken } from "./config.js";
+import {
+  blobUrl,
+  getGeneration,
+  getJob,
+  getOrder,
+  insertRow,
+  listGenerations,
+  listRecentJobs,
+  updateRow,
+} from "./db.js";
+import { centsToEur, priceOrder } from "./pricing.js";
+import { composeOwnerEmail } from "./emails.js";
+import { loadSession, refundAttempt, saveSession, startGenerationJob } from "./jobs.js";
+import { createPaymentLinkForOrder, verifyPaymentLink } from "./stripe.js";
+import { sendFulfilmentEmails } from "./mailer.js";
+
+const LIMIT = 3;
+const COOLDOWN_MS = 30 * 60 * 1000;
+// A generation job that has not reported back within this window is treated
+// as lost: the attempt is refunded and the customer can try again.
+const JOB_TIMEOUT_MS = 10 * 60 * 1000;
+
+const DESIGN_IDS = [
+  "frode", "ragnar", "saga", "skadi", "ivar", "milo",
+  "thor", "odin", "bjorn", "freya", "luna", "sigrid",
+];
+
+const LETTERING_STYLE_IDS = [
+  "graffiti", "luxury-calligraphy", "gothic-blackletter", "wild-west-western",
+  "norse-viking", "vintage-cartoon", "japanese-ink", "art-nouveau",
+  "cyberpunk-tech", "luxury-monogram", "celtic-nordic-ornamental",
+];
+
+// Names carrying Latvian diacritics are edited at Ideogram's high quality:
+// at medium the carons and macrons were the one thing the test runs got
+// wrong. The preview still has to be checked letter by letter either way.
+const DIACRITICS = /[āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ]/;
+
+const NAME_RULE = /^[\p{L}][\p{L} '-]*$/u;
+const nameSchema = z
+  .string()
+  .trim()
+  .min(1, "Add a name first — it is the whole point of the tag.")
+  .max(14)
+  .regex(NAME_RULE, "Letters only, please — spaces, hyphens and apostrophes are fine.");
+const sessionIdSchema = z.string().min(8).max(80);
+
+// Jobs whose worker never reported back within the timeout are failed and
+// their reserved attempt refunded, exactly once (the stored error marks
+// the job as settled).
+function expireStaleJobs(sessionId) {
+  for (const job of listRecentJobs(sessionId, 6)) {
+    if (job.status !== "running" || job.error !== null || job.generation_id !== null) continue;
+    if (Date.now() - job.created_at < JOB_TIMEOUT_MS) continue;
+    refundAttempt(sessionId);
+    updateRow("generation_jobs", job.id, {
+      status: "failed",
+      error:
+        "The generation took too long and was cancelled. It did not use one of your attempts — please try again.",
+      updated_at: Date.now(),
+    });
+  }
+}
+
+function generationOut(r) {
+  return {
+    id: r.id,
+    designId: r.design_id,
+    petName: r.pet_name,
+    url: blobUrl(r.blob_key),
+    // The production SVG is the workshop's paid-for file: it is never
+    // exposed to the client. Fulfilment reads it server-side only.
+    svgUrl: null,
+    quality: r.quality ?? null,
+    createdAt: r.created_at,
+  };
+}
+
+function stateFor(sessionId, s) {
+  const generations = listGenerations(sessionId, 24).map(generationOut);
+  const cooling = s.cooldownUntil !== null && s.cooldownUntil > Date.now();
+  return {
+    used: s.used,
+    limit: LIMIT,
+    remaining: cooling ? 0 : Math.max(0, LIMIT - s.used),
+    cooldownUntil: cooling ? s.cooldownUntil : null,
+    serverNow: Date.now(),
+    generations,
+  };
+}
+
+function orderSummary(r) {
+  return {
+    id: r.id,
+    status: r.status,
+    emailStatus: r.email_status,
+    designId: r.design_id,
+    petName: r.pet_name,
+    sizeMm: r.size_mm,
+    metal: r.metal,
+    backOption: r.back_option,
+    productPriceEur: centsToEur(r.product_price_cents),
+    deliveryPriceEur: centsToEur(r.delivery_price_cents),
+    totalEur: centsToEur(r.total_cents),
+    currency: r.currency,
+    createdAt: r.created_at,
+    paidAt: r.paid_at ?? null,
+    // The hosted Stripe Payment Link URL (null until checkout creation
+    // has produced it) and the creation failure reason, if any. The
+    // Payment Link id and the fulfilment token are never exposed here.
+    checkoutUrl: r.checkout_url ?? null,
+    checkoutError: r.checkout_error ?? null,
+  };
+}
+
+// Shared first half of generateDesign / generateLettering: limit +
+// cooldown enforcement and attempt reservation. Returns either a blocked
+// response object or the reserved session.
+function reserveAttempt(sessionId) {
+  const session = loadSession(sessionId);
+  const now = Date.now();
+  const blocked = (s) => ({
+    blocked: {
+      ok: false,
+      pending: false,
+      jobId: null,
+      quality: null,
+      error: "All 3 generations are used. The forge needs a short rest — try again when the countdown ends.",
+      generation: null,
+      state: stateFor(sessionId, s),
+    },
+  });
+  if (session.cooldownUntil !== null && session.cooldownUntil > now) return blocked(session);
+  if (session.used >= LIMIT) {
+    const s = { used: LIMIT, cooldownUntil: now + COOLDOWN_MS };
+    saveSession(sessionId, s);
+    return blocked(s);
+  }
+  // Reserve the attempt before the job starts so parallel clicks can
+  // never exceed the limit; refund it if the job fails or times out.
+  const used = session.used + 1;
+  const reserved = { used, cooldownUntil: used >= LIMIT ? now + COOLDOWN_MS : null };
+  saveSession(sessionId, reserved);
+  return { reserved };
+}
+
+function startJob({ sessionId, designId, petName, quality, reserved }) {
+  const now = Date.now();
+  const jobId = `job-${now.toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+  insertRow("generation_jobs", {
+    id: jobId,
+    session_id: sessionId,
+    design_id: designId,
+    pet_name: petName,
+    quality,
+    status: "running",
+    created_at: now,
+    updated_at: now,
+  });
+  const job = getJob(jobId);
+  startGenerationJob(job);
+  return {
+    ok: true,
+    pending: true,
+    jobId,
+    quality,
+    error: null,
+    generation: null,
+    state: stateFor(sessionId, reserved),
+  };
+}
+
+export const Actions = {
+  getGenerationState: {
+    request: z.object({ sessionId: sessionIdSchema }),
+    handler(args) {
+      expireStaleJobs(args.sessionId);
+      const s = loadSession(args.sessionId);
+      return stateFor(args.sessionId, s);
+    },
+  },
+
+  generateDesign: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      designId: z.enum(DESIGN_IDS),
+      petName: nameSchema,
+    }),
+    handler(args) {
+      const r = reserveAttempt(args.sessionId);
+      if (r.blocked) return r.blocked;
+      const petName = args.petName.trim();
+      const quality = DIACRITICS.test(petName) ? "high" : "medium";
+      return startJob({
+        sessionId: args.sessionId,
+        designId: args.designId,
+        petName,
+        quality,
+        reserved: r.reserved,
+      });
+    },
+  },
+
+  generateLettering: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      styleId: z.enum(LETTERING_STYLE_IDS),
+      shape: z.enum(["round", "octagonal", "hammer"]).default("round"),
+      petName: nameSchema,
+    }),
+    handler(args) {
+      const r = reserveAttempt(args.sessionId);
+      if (r.blocked) return r.blocked;
+      // The name is passed exactly as typed: the lettering prompt
+      // preserves capitalization, unlike the Ideogram name swap which
+      // uppercases.
+      const petName = args.petName.trim();
+      return startJob({
+        sessionId: args.sessionId,
+        designId: `lettering:${args.styleId}:${args.shape}`,
+        petName,
+        quality: "2K",
+        reserved: r.reserved,
+      });
+    },
+  },
+
+  getGenerationJob: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      jobId: z.string().min(8).max(80),
+    }),
+    handler(args) {
+      expireStaleJobs(args.sessionId);
+      const job = getJob(args.jobId);
+      const s = loadSession(args.sessionId);
+      if (!job || job.session_id !== args.sessionId) {
+        return {
+          status: "failed",
+          stage: null,
+          error: "That generation could not be found.",
+          generation: null,
+          state: stateFor(args.sessionId, s),
+        };
+      }
+      if (job.generation_id !== null) {
+        const g = getGeneration(job.generation_id);
+        return {
+          status: "done",
+          stage: null,
+          error: null,
+          generation: g ? generationOut(g) : null,
+          state: stateFor(args.sessionId, s),
+        };
+      }
+      if (job.status === "failed") {
+        return {
+          status: "failed",
+          stage: null,
+          error: job.error ?? "The generation did not come through. Please try again.",
+          generation: null,
+          state: stateFor(args.sessionId, s),
+        };
+      }
+      return {
+        status: "running",
+        stage: null,
+        error: null,
+        generation: null,
+        state: stateFor(args.sessionId, s),
+      };
+    },
+  },
+
+  createOrder: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      // Where Stripe should send the customer back after payment: the
+      // shop page's own URL (origin + path, no query). Optional so the
+      // link can still be created without it.
+      returnUrlBase: z
+        .string()
+        .max(300)
+        .refine((v) => v.startsWith("https://"), "returnUrlBase must start with https://")
+        .optional(),
+      generationId: z.number().int().positive(),
+      sizeMm: z.number().int(),
+      metal: z.enum(["steel", "brass", "copper"]),
+      backOption: z.enum(["text", "design", "none"]),
+      backDesignId: z.string().trim().max(40).nullable().optional(),
+      backLine1: z.string().trim().max(40).nullable().optional(),
+      backPhone: z
+        .string()
+        .trim()
+        .min(5, "Add the phone number for the back of the tag — it is the tag's whole job, so an order cannot be placed without it.")
+        .max(24, "That phone number looks too long — check it and try again.")
+        .regex(/^[+\d][\d\s\-()]*$/, "The phone number may only contain digits, spaces, +, - and brackets.")
+        .refine((v) => (v.match(/\d/g) ?? []).length >= 5, "Add the phone number for the back of the tag — at least 5 digits."),
+      customer: z.object({
+        fullName: z.string().trim().min(1, "Add your full name.").max(120),
+        email: z
+          .string()
+          .trim()
+          .min(1, "Add your email address — your order confirmation goes there.")
+          .email("That email address doesn't look right — check it and try again.")
+          .max(160),
+        street: z.string().trim().min(1, "Add your street address.").max(160),
+        city: z.string().trim().min(1, "Add your city.").max(80),
+        postcode: z.string().trim().min(1, "Add your postcode.").max(20),
+        country: z.string().trim().min(2, "Choose your country.").max(60),
+      }),
+    }),
+    async handler(args) {
+      const sessionId = args.sessionId;
+      const fail = (error) => ({
+        ok: false,
+        orderId: null,
+        status: null,
+        checkoutUrl: null,
+        error,
+        breakdown: null,
+      });
+
+      const generation = getGeneration(args.generationId);
+      if (!generation || generation.session_id !== sessionId) {
+        return fail("That generated design could not be found in your session — generate it again and then order.");
+      }
+      if (!generation.svg_blob_key) {
+        return fail("That generation has no engraving file stored, so it cannot be ordered. Please generate the design again.");
+      }
+
+      const priced = priceOrder({
+        sizeMm: args.sizeMm,
+        backOption: args.backOption,
+        country: args.customer.country,
+      });
+      if (!priced) return fail("That tag size is not on sale — pick one of 20, 25, 30, 35 or 40 mm.");
+
+      const now = Date.now();
+      const orderId = `ord-${now.toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+      const fulfilmentToken = newFulfilmentToken();
+      const backLine1 = args.backLine1?.trim() ? args.backLine1.trim() : null;
+      const backDesignId = args.backDesignId?.trim() ? args.backDesignId.trim() : null;
+
+      const rowData = {
+        id: orderId,
+        session_id: sessionId,
+        generation_id: generation.id,
+        design_id: generation.design_id,
+        pet_name: generation.pet_name,
+        size_mm: args.sizeMm,
+        metal: args.metal,
+        back_option: args.backOption,
+        back_design_id: backDesignId,
+        back_line1: backLine1,
+        back_phone: args.backPhone,
+        customer_name: args.customer.fullName,
+        customer_email: args.customer.email,
+        street: args.customer.street,
+        city: args.customer.city,
+        postcode: args.customer.postcode,
+        country: args.customer.country,
+        zone: priced.zone,
+        product_price_cents: priced.productPriceCents,
+        delivery_price_cents: priced.deliveryPriceCents,
+        total_cents: priced.totalCents,
+        currency: "EUR",
+        status: "payment_setup_pending",
+        email_status: "not_queued",
+        fulfilment_token: fulfilmentToken,
+        created_at: now,
+      };
+      const ownerEmail = composeOwnerEmail({
+        ...rowData,
+        generation_id: generation.id,
+      });
+      insertRow("orders", {
+        ...rowData,
+        owner_email_to: ownerEmail.to,
+        owner_email_subject: ownerEmail.subject,
+        owner_email_body: ownerEmail.body,
+      });
+      const row = getOrder(orderId);
+      if (!row) return fail("The order could not be saved. Please try again.");
+
+      // Payment: the Stripe Payment Link is created right here (the
+      // standalone server can call Stripe directly). Until it exists the
+      // order stays payment_setup_pending — nothing is charged on this
+      // path — and if creation fails the reason lands in checkoutError
+      // for the customer's "order saved" panel.
+      const successUrl = args.returnUrlBase
+        ? `${args.returnUrlBase}?order=${row.id}&checkout=success`
+        : config.publicBaseUrl
+          ? `${config.publicBaseUrl}/?order=${row.id}&checkout=success`
+          : `https://example.com/order-return?order=${row.id}&checkout=success`;
+      let checkoutUrl = null;
+      let status = row.status;
+      try {
+        const link = await createPaymentLinkForOrder(row, successUrl);
+        updateRow("orders", row.id, {
+          // NOTE: stripe_checkout_session_id holds the Payment Link id
+          // (plink_…), not a Checkout Session id — the link id is the
+          // verification key for the Checkout Sessions lookup.
+          stripe_checkout_session_id: link.paymentLinkId,
+          checkout_url: link.url,
+          status: "awaiting_payment",
+          checkout_error: null,
+        });
+        checkoutUrl = link.url;
+        status = "awaiting_payment";
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "unknown error";
+        updateRow("orders", row.id, {
+          checkout_error: (
+            message.includes("STRIPE_SECRET_KEY") || message.includes("not connected")
+              ? `${message} The order is saved and its details are stored; the workshop can follow up by email.`
+              : `The payment link could not be created (${message}). The order is saved and its details are stored; the workshop can follow up by email.`
+          ).slice(0, 500),
+        });
+      }
+
+      return {
+        ok: true,
+        orderId: row.id,
+        status,
+        checkoutUrl,
+        error: null,
+        breakdown: {
+          productPriceEur: centsToEur(row.product_price_cents),
+          deliveryPriceEur: centsToEur(row.delivery_price_cents),
+          totalEur: centsToEur(row.total_cents),
+          currency: row.currency,
+          zone: row.zone,
+        },
+      };
+    },
+  },
+
+  confirmOrderPayment: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      orderId: z.string().min(8).max(80),
+    }),
+    async handler(args) {
+      const order = getOrder(args.orderId);
+      if (!order || order.session_id !== args.sessionId) return { found: false, order: null };
+      if (order.status === "paid") return { found: true, order: orderSummary(order) };
+
+      if (order.status === "awaiting_payment" && order.stripe_checkout_session_id) {
+        // Verify with Stripe directly: only a session Stripe reports as
+        // paid + complete may mark the order paid and queue the
+        // fulfilment emails. A Stripe error verifies nothing — the
+        // order's status stands exactly as it was.
+        try {
+          const verdict = await verifyPaymentLink(order.stripe_checkout_session_id);
+          if (verdict.paid) {
+            updateRow("orders", order.id, {
+              status: "paid",
+              paid_at: Date.now(),
+              stripe_payment_ref: verdict.paymentRef,
+              email_status: "queued",
+              email_error: null,
+            });
+            // Fire-and-forget: the send is guarded exactly-once inside
+            // the mailer and its outcome lands on the order row.
+            void sendFulfilmentEmails(order.id);
+            const after = getOrder(order.id);
+            return { found: true, order: orderSummary(after ?? order) };
+          }
+        } catch {
+          // Stripe unreachable: nothing is verified, nothing is emailed.
+        }
+        const current = getOrder(order.id);
+        return { found: true, order: orderSummary(current ?? order) };
+      }
+      // payment_setup_pending (checkout could not be created) and every
+      // other state: return the summary exactly as it stands.
+      return { found: true, order: orderSummary(order) };
+    },
+  },
+
+  getOrder: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      orderId: z.string().min(8).max(80),
+    }),
+    handler(args) {
+      const order = getOrder(args.orderId);
+      if (!order || order.session_id !== args.sessionId) return { found: false, order: null };
+      return { found: true, order: orderSummary(order) };
+    },
+  },
+};
+
+// POST /api/<name> dispatch: validates the request against the action's
+// zod schema (a failure answers 400 with the schema's own first message,
+// which is the customer-facing wording) and runs the handler.
+export async function dispatchAction(name, body) {
+  const action = Actions[name];
+  if (!action) {
+    return { status: 404, body: { error: `Unknown action: ${name}` } };
+  }
+  const parsed = action.request.safeParse(body ?? {});
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    return { status: 400, body: { error: first ? first.message : "Invalid request." } };
+  }
+  const result = await action.handler(parsed.data);
+  return { status: 200, body: result };
+}

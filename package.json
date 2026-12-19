@@ -1,0 +1,1 @@
+{"description":"LumenForge standalone shop — configurator, AI name generation, Stripe ordering. See README.md.","name":"lumenforge-shop","private":true,"scripts":{"build:client":"cd client && npm run build","dev:client":"cd client && npm run dev","install:all":"cd server && npm install && cd ../client && npm install","start":"cd server && npm start"},"version":"1.0.0"}
