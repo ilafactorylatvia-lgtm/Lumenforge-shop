@@ -1595,6 +1595,32 @@ export function App() {
         Deep-engraved pet tags · Handmade in Latvia · Also on{" "}
         <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">Etsy</a> and
         Instagram @lumen_forgeeu
+        <div className="foot-info">
+          <p>
+            <b>Contact</b> — Questions about an order? Write to{" "}
+            <a href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a>.
+          </p>
+          <p>
+            <b>Made to order</b> — Every tag is personalised and made to order in 2–3 business
+            days. Because each tag is made to your specification, it cannot be returned or
+            exchanged unless it arrives faulty or different from what you ordered. If something
+            is wrong, contact us within 14 days of delivery and we will remake or refund it.
+          </p>
+          <p>
+            <b>Delivery</b> — Latvia €5.90 · EU €9.70 · UK &amp; Norway €9.90 · USA €20.00 ·
+            rest of world €20.00. Delivery times depend on the destination and postal service;
+            customs charges outside the EU, if any, are the buyer&rsquo;s.
+          </p>
+          <p>
+            <b>Privacy</b> — We use your name, address, email and phone number only to make and
+            deliver your order and to contact you about it. Payment is processed by Stripe; we
+            never see your card details. We do not sell your data.
+          </p>
+          <p>
+            LumenForge is operated by SIA ILA Factory, reg. no. 50203161981, Nākotnes iela 1,
+            Ķekava, LV-2123, Latvia.
+          </p>
+        </div>
       </footer>
     </div>
   );
