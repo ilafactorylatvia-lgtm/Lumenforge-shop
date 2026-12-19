@@ -6,11 +6,13 @@
 // never drift on floating point.
 
 export const TAG_PRICES_EUR = {
-  20: 42,
-  25: 45,
-  30: 48,
-  35: 56,
-  40: 58,
+  // TEMPORARY test price (owner, 2026-12-19): all sizes €5 for a live
+  // test purchase. Normal prices: 20: 42, 25: 45, 30: 48, 35: 56, 40: 58.
+  20: 5,
+  25: 5,
+  30: 5,
+  35: 5,
+  40: 5,
 };
 
 export const TAG_SIZES_MM = [20, 25, 30, 35, 40];
