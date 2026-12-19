@@ -47,7 +47,7 @@ export function composeOwnerEmail(f) {
         ]
       : f.back_option === "design"
         ? [
-            `Back       : Second design (+50%) — library design "${f.back_design_id ?? "?"}"`,
+            `Back       : Design on the back (+50%) — library design "${f.back_design_id ?? "?"}"`,
             `Back phone : ${f.back_phone} (add under the design if it fits)`,
           ]
         : [
@@ -101,7 +101,7 @@ export function composeCustomerEmail(o) {
     o.back_option === "text"
       ? `Back       : "${o.back_line1 ?? ""}" and ${o.back_phone}`
       : o.back_option === "design"
-        ? "Back       : second design"
+        ? "Back       : design on the back"
         : "Back       : blank",
     `Total paid : ${eurText(o.total_cents)} EUR (delivery included)`,
     `Delivery to: ${o.street}, ${o.postcode} ${o.city}, ${o.country}`,

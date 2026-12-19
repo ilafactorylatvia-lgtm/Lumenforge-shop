@@ -18,7 +18,7 @@ const SNAPSHOT_TIMEOUT_MS = 90 * 1000;
 // The caption's back line, mirroring composeOwnerEmail's wording.
 function backText(order) {
   if (order.back_option === "design") {
-    return `Second design — library design "${order.back_design_id ?? "?"}"`;
+    return `Design on the back — library design "${order.back_design_id ?? "?"}"`;
   }
   if (order.back_option === "text") return "Text & phone";
   return "Blank";

@@ -123,9 +123,9 @@ const METALS = [
   { id: "copper", name: "Copper", sub: "Rich red-brown patina", sw: "linear-gradient(135deg,#f2c3a5,#9c5a3c)" },
 ] as const;
 const BACKS = [
-  { id: "text", name: "Text & phone", sub: "Included" },
-  { id: "design", name: "Second design", sub: "+50%" },
-  { id: "none", name: "Blank", sub: "No engraving" },
+  { id: "text", name: "Text & phone on the back", sub: "Included" },
+  { id: "design", name: "Design on both sides", sub: "Same tag, +50%" },
+  { id: "none", name: "Blank back", sub: "Front only" },
 ] as const;
 
 // Delivery: mirrored from the server's pricing.ts for display only — the
@@ -1093,7 +1093,7 @@ export function App() {
                     onChange={(e) => setScale(Number(e.target.value))}
                   />
                   <div className="ends"><span>70% · more metal around it</span><span>130% · fills the tag</span></div>
-                  <p>Scales the artwork — name included — inside the tag. The same scale is used if you add a second design on the back.</p>
+                  <p>Scales the artwork — name included — inside the tag. The same scale is used if you add a design on the back as well.</p>
                 </div>
               </section>
 
@@ -1361,7 +1361,7 @@ export function App() {
                 {back === "design" && (
                   <>
                     <p className="hint" style={{ marginTop: 14 }}>
-                      Pick the second design by theme. It is engraved as the library artwork; a phone number
+                      Pick the design for the back by theme. It is engraved as the library artwork; a phone number
                       can be added under it in the workshop if you ask.
                     </p>
                     <DesignLibrary
@@ -1400,7 +1400,7 @@ export function App() {
                   <tr><td>Metal</td><td>{labelOf(METALS, metal)}, 2 mm</td></tr>
                   <tr><td>Back</td><td>{backDesc}</td></tr>
                   <tr><td>Tag</td><td className="r">{eur(base)}</td></tr>
-                  {back === "design" && <tr><td>Second design</td><td className="r">{eur(base * 0.5)}</td></tr>}
+                  {back === "design" && <tr><td>Design on the back</td><td className="r">{eur(base * 0.5)}</td></tr>}
                   <tr><td>Delivery to {countryName(custCountry)}</td><td className="r">{eur(delivery)}</td></tr>
                   <tr className="total"><td>Total</td><td className="r">{eur(grandTotal)}</td></tr>
                 </tbody>
@@ -1551,7 +1551,7 @@ export function App() {
                   </label>
                 </div>
                 <div className="checkout-breakdown" aria-live="polite">
-                  <div><span>Tag — {effectiveSize} mm, {labelOf(METALS, metal)}{back === "design" ? ", second design on the back" : ""}</span><b>{eur(total)}</b></div>
+                  <div><span>Tag — {effectiveSize} mm, {labelOf(METALS, metal)}{back === "design" ? ", design on both sides" : ""}</span><b>{eur(total)}</b></div>
                   <div><span>Delivery to {countryName(custCountry)}</span><b>{eur(delivery)}</b></div>
                   <div className="grand"><span>Total</span><b>{eur(grandTotal)}</b></div>
                 </div>
