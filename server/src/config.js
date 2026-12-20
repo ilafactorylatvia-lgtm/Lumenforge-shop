@@ -27,6 +27,10 @@ export const config = {
   pipelinesDir: path.join(rootDir, "pipelines"),
   clientDist: path.join(rootDir, "client", "dist"),
   stripeSecretKey: env("STRIPE_SECRET_KEY"),
+  // Token for the getStats funnel-counter action. Empty (the default)
+  // disables that action entirely — it answers 404 like any unknown
+  // action name.
+  statsToken: env("STATS_TOKEN"),
   smtp: {
     host: env("SMTP_HOST"),
     port: Number(env("SMTP_PORT", "587")),

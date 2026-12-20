@@ -88,6 +88,12 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+CREATE TABLE IF NOT EXISTS event_counts (
+  day TEXT NOT NULL,
+  event TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, event)
+);
 `);
 
 // Column additions for databases created before they existed (the
@@ -150,6 +156,36 @@ export function listRecentJobs(sessionId, limit = 6) {
   return db
     .prepare("SELECT * FROM generation_jobs WHERE session_id = ? ORDER BY created_at DESC LIMIT ?")
     .all(sessionId, limit);
+}
+
+// --- funnel event counters -------------------------------------------------
+// Daily counts of the shop's funnel events (design_generated,
+// lettering_generated, order_created, order_paid), read back through the
+// token-guarded getStats action. Counts only — no customer data is ever
+// stored here. The day is the Europe/Riga calendar date, so a "day" of
+// shop activity matches the workshop's day.
+const rigaDateParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Riga",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+export function rigaDay(date = new Date()) {
+  const parts = Object.fromEntries(
+    rigaDateParts.formatToParts(date).map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+export function bumpEvent(event) {
+  db.prepare(
+    `INSERT INTO event_counts (day, event, count) VALUES (?, ?, 1)
+     ON CONFLICT(day, event) DO UPDATE SET count = count + 1`,
+  ).run(rigaDay(), event);
+}
+export function listEventCounts(sinceDay) {
+  return db
+    .prepare("SELECT day, event, count FROM event_counts WHERE day >= ? ORDER BY day ASC")
+    .all(sinceDay);
 }
 
 // --- blobs -----------------------------------------------------------------

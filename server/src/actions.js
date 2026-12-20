@@ -11,16 +11,20 @@
 //  - checkout link creation happens synchronously inside createOrder,
 //    so a fresh order usually returns its Stripe Payment Link at once
 //    (the client's polling path still covers the failure case).
+import crypto from "node:crypto";
 import { z } from "zod";
 import { config, newFulfilmentToken } from "./config.js";
 import {
   blobUrl,
+  bumpEvent,
   getGeneration,
   getJob,
   getOrder,
   insertRow,
+  listEventCounts,
   listGenerations,
   listRecentJobs,
+  rigaDay,
   updateRow,
 } from "./db.js";
 import { centsToEur, priceOrder } from "./pricing.js";
@@ -50,6 +54,52 @@ const LETTERING_STYLE_IDS = [
 // at medium the carons and macrons were the one thing the test runs got
 // wrong. The preview still has to be checked letter by letter either way.
 const DIACRITICS = /[āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ]/;
+
+// The funnel events counted in event_counts (see db.js). getStats
+// reports exactly these, in this order.
+const STAT_EVENTS = ["design_generated", "lettering_generated", "order_created", "order_paid"];
+
+// The last n Europe/Riga day strings (YYYY-MM-DD), oldest first. The
+// calendar arithmetic runs on the day string itself (via a UTC date),
+// never on local timestamps, so DST cannot shift a day.
+function recentRigaDays(n) {
+  const [y, m, d] = rigaDay().split("-").map(Number);
+  const days = [];
+  for (let i = n - 1; i >= 0; i--) {
+    days.push(new Date(Date.UTC(y, m - 1, d - i)).toISOString().slice(0, 10));
+  }
+  return days;
+}
+
+function statsBody(days) {
+  const dayList = recentRigaDays(days);
+  const empty = () => Object.fromEntries(STAT_EVENTS.map((e) => [e, 0]));
+  const byDay = new Map(dayList.map((d) => [d, empty()]));
+  const totals = empty();
+  for (const row of listEventCounts(dayList[0])) {
+    const entry = byDay.get(row.day);
+    if (!entry || !(row.event in entry)) continue;
+    entry[row.event] = row.count;
+    totals[row.event] += row.count;
+  }
+  return {
+    days: dayList.map((day) => ({ day, ...byDay.get(day) })),
+    totals,
+  };
+}
+
+// Constant-time token comparison for getStats (a length mismatch still
+// runs a comparison so the timing does not leak the expected length's
+// prefix state).
+function tokenMatches(given, expected) {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) {
+    crypto.timingSafeEqual(b, b);
+    return false;
+  }
+  return crypto.timingSafeEqual(a, b);
+}
 
 const NAME_RULE = /^[\p{L}][\p{L} '-]*$/u;
 const nameSchema = z
@@ -402,6 +452,9 @@ export const Actions = {
       });
       const row = getOrder(orderId);
       if (!row) return fail("The order could not be saved. Please try again.");
+      // The order row exists from here on — that is a created order,
+      // whatever happens later with its payment link.
+      bumpEvent("order_created");
 
       // Payment: the Stripe Payment Link is created right here (the
       // standalone server can call Stripe directly). Until it exists the
@@ -481,6 +534,10 @@ export const Actions = {
               email_status: "queued",
               email_error: null,
             });
+            // Counted only on the transition to paid: orders already
+            // paid return early at the top of this handler, so repeat
+            // confirm calls never reach this line.
+            bumpEvent("order_paid");
             // Fire-and-forget: the send is guarded exactly-once inside
             // the mailer and its outcome lands on the order row.
             void sendFulfilmentEmails(order.id);
@@ -510,6 +567,20 @@ export const Actions = {
       return { found: true, order: orderSummary(order) };
     },
   },
+
+  // Owner-only funnel counters (counts only, never customer data). The
+  // token itself is checked in dispatchAction below, because this is the
+  // one action that needs real HTTP statuses for its auth: 404 when
+  // STATS_TOKEN is not configured, 403 when the token does not match.
+  getStats: {
+    request: z.object({
+      token: z.string().min(1).max(200),
+      days: z.number().int().min(1).max(90).optional(),
+    }),
+    handler(args) {
+      return statsBody(args.days ?? 14);
+    },
+  },
 };
 
 // POST /api/<name> dispatch: validates the request against the action's
@@ -519,6 +590,19 @@ export async function dispatchAction(name, body) {
   const action = Actions[name];
   if (!action) {
     return { status: 404, body: { error: `Unknown action: ${name}` } };
+  }
+  if (name === "getStats") {
+    // Without STATS_TOKEN the stats action does not exist (same 404 as
+    // an unknown action); with it, a missing or wrong token is a 403.
+    // The check runs on the raw body, before schema validation, so a
+    // bad token can never be told apart from a malformed request.
+    if (!config.statsToken) {
+      return { status: 404, body: { error: `Unknown action: ${name}` } };
+    }
+    const given = typeof body?.token === "string" ? body.token : "";
+    if (!tokenMatches(given, config.statsToken)) {
+      return { status: 403, body: { error: "Forbidden." } };
+    }
   }
   const parsed = action.request.safeParse(body ?? {});
   if (!parsed.success) {

@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { config } from "./config.js";
 import {
+  bumpEvent,
   getJob,
   getSessionRow,
   insertRow,
@@ -191,4 +192,10 @@ function settleJob(job, jobDir, ok, errorMessage) {
     generation_id: Number(info.lastInsertRowid),
     updated_at: Date.now(),
   });
+  // Funnel counter: this is the single success point for a generation —
+  // settleJob runs exactly once per job (the guards at its top see to
+  // that), only reaches here after the artwork is stored and the
+  // generation row exists, so the design is genuinely ready for the
+  // customer at this moment.
+  bumpEvent(fresh.design_id.startsWith("lettering:") ? "lettering_generated" : "design_generated");
 }
