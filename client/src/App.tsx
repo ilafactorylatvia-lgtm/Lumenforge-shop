@@ -420,6 +420,17 @@ function sessionId(): string {
 export function App() {
   const queryClient = useQueryClient();
   const [sid] = useState(sessionId);
+  // Count this visit once per browser session (the funnel's first
+  // step). Fire-and-forget: a failed count must never bother a visitor.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("lumenforge-visit-counted")) return;
+      sessionStorage.setItem("lumenforge-visit-counted", "1");
+    } catch {
+      // storage blocked: still count the visit below
+    }
+    void api.recordVisit().catch(() => {});
+  }, []);
   // Round-only shop: there is no shape picker anywhere in the flow, and
   // this never changes. The dormant octagonal/hammer support stays in
   // the server pipeline and in tagView's mask branch for later.

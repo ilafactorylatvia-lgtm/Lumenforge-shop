@@ -123,6 +123,7 @@ async function call<T>(name: string, args: unknown): Promise<T> {
 }
 
 export const api = {
+  recordVisit: () => call<{ ok: boolean }>("recordVisit", {}),
   getGenerationState: (args: { sessionId: string }) => call<GenState>("getGenerationState", args),
   generateDesign: (args: { sessionId: string; designId: string; petName: string }) =>
     call<GenerateResult>("generateDesign", args),

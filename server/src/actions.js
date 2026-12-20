@@ -57,7 +57,7 @@ const DIACRITICS = /[āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ]/;
 
 // The funnel events counted in event_counts (see db.js). getStats
 // reports exactly these, in this order.
-const STAT_EVENTS = ["design_generated", "lettering_generated", "order_created", "order_paid"];
+const STAT_EVENTS = ["page_visit", "design_generated", "lettering_generated", "order_created", "order_paid"];
 
 // The last n Europe/Riga day strings (YYYY-MM-DD), oldest first. The
 // calendar arithmetic runs on the day string itself (via a UTC date),
@@ -565,6 +565,19 @@ export const Actions = {
       const order = getOrder(args.orderId);
       if (!order || order.session_id !== args.sessionId) return { found: false, order: null };
       return { found: true, order: orderSummary(order) };
+    },
+  },
+
+  // One count per browser session that actually loaded the shop page
+  // (the client guards repeats with sessionStorage). This is the
+  // funnel's denominator: without it, a day with few generations
+  // cannot be told apart from a day with few visitors. Counts only —
+  // no session id, address or any other visitor data is stored.
+  recordVisit: {
+    request: z.object({}),
+    handler() {
+      bumpEvent("page_visit");
+      return { ok: true };
     },
   },
 
