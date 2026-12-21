@@ -294,7 +294,10 @@ export const Actions = {
       // the order and the workshop email all carry it. It is not a
       // separate attempt: line and relief draw from the same pool.
       technique: z.enum(["line", "relief"]).default("line"),
-      shape: z.enum(["round", "octagonal", "hammer"]).default("round"),
+      // The three tag shapes the shop sells (owner, 2026-12-21):
+      // round, octagon and square (1 mm corner radius). Lettering
+      // only — the design library above stays round-only.
+      shape: z.enum(["round", "octagon", "square"]).default("round"),
       petName: nameSchema,
     }),
     handler(args) {

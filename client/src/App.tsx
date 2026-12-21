@@ -23,7 +23,6 @@ function SafeAreaTopScrim(_props: { backgroundColor?: string }) {
 import heroImg from "./assets/hero.jpg";
 import sizesImg from "./assets/sizes.jpg";
 import collarImg from "./assets/collar.jpg";
-import { HAMMER_CONTOUR_D, HAMMER_CONTOUR_VIEWBOX, HAMMER_HOLE_D } from "./hammer-contour";
 import dFrode from "./assets/d-frode.jpg";
 import dRagnar from "./assets/d-ragnar.jpg";
 import dSaga from "./assets/d-saga.jpg";
@@ -185,11 +184,6 @@ const letteringTechniqueOf = (designId: string): Technique => {
   return parts[1] === "relief" ? "relief" : "line";
 };
 
-const SHAPES = [
-  { id: "round", name: "Round", sub: "The classic" },
-  { id: "oct", name: "Octagonal", sub: "Cut corners, bold edge" },
-  { id: "hammer", name: "Thor's hammer", sub: "25 / 30 mm only" },
-] as const;
 const PRICES: Record<number, number> = { 20: 27, 25: 30, 30: 33, 35: 41, 40: 43 }; // lowered by €15 (owner, 2026-12-19)
 const METALS = [
   { id: "steel", name: "Stainless steel", sub: "Never tarnishes", sw: "linear-gradient(135deg,#e8eaec,#98a0a8)" },
@@ -269,37 +263,37 @@ const COUNTRIES = [
 ] as const;
 const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.name ?? code;
 
-// The shop sells the round tag only for now (owner's decision), so the
-// shape is pinned to "round" in App and the lettering calls below always
-// send "round". The pipeline's other shape vocabularies stay dormant:
-// the lettering pipeline and its generation ids name the eight-sided
-// shape "octagonal" where the old step-01 picker called it "oct", and
-// these helpers translate between the vocabularies so the dormant shape
-// support can be switched back on later.
-type LetteringShape = "round" | "octagonal" | "hammer";
+// The tag shapes the shop sells (owner, 2026-12-21): exactly three —
+// round, octagon and square (the square's corners carry a 1 mm
+// radius). The shape is a lettering choice: it rides inside the
+// generation id (lettering:<style>:<technique>:<shape>) and steers
+// both the generation's composition and the preview's blank. The
+// design library stays round-only. Ids from the dormant multi-shape
+// days may carry "octagonal" or "hammer"; they normalise to octagon /
+// round here, the same way the server treats them.
 // The shapes' display names live in the locale dictionaries
 // (lshape_* keys), since they are shown in the order summary.
-const letteringShapeOf = (shape: string): LetteringShape =>
-  shape === "oct" ? "octagonal" : shape === "hammer" ? "hammer" : "round";
-
-// The hammer tag preview is masked by the owner's exact blank contour
-// (hammer-contour.ts, from HAMMER-Contour.svg) in that file's own tight
-// viewBox — the same frame the lettering pipeline fits hammer artwork
-// into: the silhouette path filled white, the ring hole punched back out
-// with an even-odd subpath, everything else transparent.
-const HAMMER_MASK_URL = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${HAMMER_CONTOUR_VIEWBOX}"><path fill="#ffffff" fill-rule="evenodd" d="${HAMMER_CONTOUR_D} ${HAMMER_HOLE_D}"/></svg>`,
-)}")`;
+type TagShape = "round" | "octagon" | "square";
+const TAG_SHAPES: readonly TagShape[] = ["round", "octagon", "square"];
+const isTagShape = (v: unknown): v is TagShape =>
+  v === "round" || v === "octagon" || v === "square";
+const letteringStyleIdOf = (designId: string): string =>
+  designId.slice("lettering:".length).split(":")[0] ?? "";
+const tagShapeOfDesignId = (designId: string): TagShape => {
+  if (!designId.startsWith("lettering:")) return "round";
+  const parts = designId.slice("lettering:".length).split(":");
+  // Current ids: <style>:<technique>:<shape>; legacy: <style>:<shape>.
+  const raw = parts[1] === "line" || parts[1] === "relief" ? parts[2] : parts[1];
+  return raw === "octagon" || raw === "octagonal" ? "octagon" : raw === "square" ? "square" : "round";
+};
 
 const eur = (n: number) => "€" + (n % 1 ? n.toFixed(2) : n);
 const eurExact = (n: number) => "€" + n.toFixed(2);
 const designOf = (id: string) => DESIGNS.find((d) => d.id === id) ?? DESIGNS[0];
 // One label for a generation wherever it is shown: a library design reads
 // as its design name, a lettering generation as "Lettering — <Style>".
-// Lettering generation ids may still carry a shape suffix
-// (lettering:<style>:<shape>) from the multi-shape days; the shop is
-// round-only now, so the label never names a shape. The label is built
-// inside App, where the translator lives (see generationLabel there).
+// The label is built inside App, where the translator lives (see
+// generationLabel there).
 
 // Each lettering style's card description is translated; the style
 // names themselves are the owner's exact names and stay as they are.
@@ -593,6 +587,8 @@ type FrontChoice = {
   // The lettering engraving technique (line | relief), restored with
   // the rest of the lettering choice.
   technique?: string;
+  // The lettering tag shape (round | octagon | square), likewise.
+  shape?: string;
   name?: string;
   size?: number;
   metal?: string;
@@ -685,10 +681,8 @@ export function App() {
     name: t(`back_${b.id}_name` as DictKey),
     sub: t(`back_${b.id}_sub` as DictKey),
   }));
-  const shapeName = (id: string) =>
-    t(id === "oct" ? "shape_oct" : id === "hammer" ? "shape_hammer_full" : "shape_round");
-  const letteringShapeName = (s: LetteringShape) =>
-    t(s === "octagonal" ? "lshape_octagonal" : s === "hammer" ? "lshape_hammer" : "lshape_round");
+  const tagShapeName = (s: TagShape) =>
+    t(s === "octagon" ? "lshape_octagonal" : s === "square" ? "lshape_square" : "lshape_round");
   const styleSub = (id: string) => t(STYLE_SUB_KEYS[id] ?? "styleSub_graffiti");
   const techniqueName = (tech: Technique) =>
     t(tech === "relief" ? "technique_relief" : "technique_line");
@@ -701,10 +695,6 @@ export function App() {
     }
     return designOf(designId).name;
   };
-  // Round-only shop: there is no shape picker anywhere in the flow, and
-  // this never changes. The dormant octagonal/hammer support stays in
-  // the server pipeline and in tagView's mask branch for later.
-  const shape: string = "round";
   const [savedFront] = useState(loadFrontChoice);
   const [size, setSize] = useState(() =>
     typeof savedFront.size === "number" && savedFront.size in PRICES ? savedFront.size : 30,
@@ -726,6 +716,14 @@ export function App() {
   const [technique, setTechnique] = useState<Technique>(() =>
     savedFront.technique === "relief" ? "relief" : "line",
   );
+  // The lettering tag shape. It is a lettering-only choice — the
+  // library's tags are always round — so the effective shape used by
+  // the preview and the summary is derived from the mode further
+  // below; this state is what the shape picker edits and what the
+  // lettering generation sends.
+  const [tagShape, setTagShape] = useState<TagShape>(() =>
+    isTagShape(savedFront.shape) ? savedFront.shape : "round",
+  );
   // The scale belongs to the front it was set on: it is restored
   // only when the stored front key matches the restored mode +
   // design/style, and only inside the slider's 70–130 range.
@@ -737,9 +735,10 @@ export function App() {
       ? savedFront.styleId
       : "norse-viking";
     const restoredTechnique = savedFront.technique === "relief" ? "relief" : "line";
+    const restoredShape = isTagShape(savedFront.shape) ? savedFront.shape : "round";
     const restoredKey =
       savedFront.mode === "lettering"
-        ? `lettering:${restoredStyle}:${restoredTechnique}`
+        ? `lettering:${restoredStyle}:${restoredTechnique}:${restoredShape}`
         : restoredDesign;
     return savedFront.scaleFor === restoredKey &&
       typeof savedFront.scale === "number" &&
@@ -797,14 +796,15 @@ export function App() {
   // only the design silently changed the total after a reload (UX
   // audit v6: €52.70 became €38.90).
   // The key of the front the scale belongs to: the library design,
-  // or the lettering style + technique in lettering mode.
-  const frontKey = mode === "lettering" ? `lettering:${styleId}:${technique}` : design;
+  // or the lettering style + technique + shape in lettering mode.
+  const frontKey = mode === "lettering" ? `lettering:${styleId}:${technique}:${tagShape}` : design;
   useEffect(() => {
     saveFrontChoice({
       mode,
       design,
       styleId,
       technique,
+      shape: tagShape,
       name,
       size,
       metal,
@@ -817,7 +817,7 @@ export function App() {
       genId: activeGenId,
     });
   }, [
-    mode, design, styleId, technique, name, size, metal, back, backDesign, custCountry,
+    mode, design, styleId, technique, tagShape, name, size, metal, back, backDesign, custCountry,
     scale, frontKey, line1, line1Edited, activeGenId,
   ]);
   // The one and only engraving-phone value. It is edited in exactly one
@@ -915,9 +915,10 @@ export function App() {
         sessionId: sid,
         styleId,
         technique,
-        // Round-only shop: always "round". The server still accepts the
-        // other shapes; they are simply never sent from this UI.
-        shape: "round",
+        // The shape picker in step 02 is the generation trigger's
+        // shape: the pipeline composes the artwork inside the chosen
+        // blank (round, octagon or square).
+        shape: tagShape,
         petName: name.trim(),
       }),
     onMutate: () => {
@@ -1103,11 +1104,16 @@ export function App() {
   }, [gs, activeGenId]);
   // The front shows the active generation only when it belongs to what is
   // currently chosen: the picked library design, or the picked lettering
-  // style in lettering mode.
-  const letteringShape = letteringShapeOf(shape);
+  // style + technique + shape in lettering mode. The match is parsed
+  // from the generation id rather than compared as a string, so legacy
+  // ids (with the dormant shape words) still match their shape.
   const frontGen =
     mode === "lettering"
-      ? activeGen && activeGen.designId === `lettering:${styleId}:${technique}:${letteringShape}`
+      ? activeGen &&
+        activeGen.designId.startsWith("lettering:") &&
+        letteringStyleIdOf(activeGen.designId) === styleId &&
+        letteringTechniqueOf(activeGen.designId) === technique &&
+        tagShapeOfDesignId(activeGen.designId) === tagShape
         ? activeGen
         : undefined
       : activeGen && activeGen.designId === design
@@ -1116,8 +1122,11 @@ export function App() {
   const nameMatches =
     !!frontGen && frontGen.petName.trim().toLowerCase() === name.trim().toLowerCase();
 
-  // The round tag comes in every size; the old hammer 25/30 mm clamp is
-  // dormant with the shape pinned to "round".
+  // The shape the preview and the summary describe: the lettering
+  // pick in lettering mode, round for the library (its tags are only
+  // ever round). Every size is sold in every shape — the size is the
+  // width across the blank.
+  const shape: TagShape = mode === "lettering" ? tagShape : "round";
   const effectiveSize = size;
   const base = PRICES[effectiveSize] ?? 48;
   const total = back === "design" ? base * 1.5 : base;
@@ -1138,7 +1147,7 @@ export function App() {
     setStyleId(next);
     setSide("front");
     setConfirming(false);
-    if (activeGen && activeGen.designId !== `lettering:${next}:${technique}:${letteringShape}`) setActiveGenId(null);
+    if (activeGen && activeGen.designId !== `lettering:${next}:${technique}:${tagShape}`) setActiveGenId(null);
   }
 
   function pickTechnique(next: Technique) {
@@ -1146,7 +1155,15 @@ export function App() {
     setTechnique(next);
     setSide("front");
     setConfirming(false);
-    if (activeGen && activeGen.designId !== `lettering:${styleId}:${next}:${letteringShape}`) setActiveGenId(null);
+    if (activeGen && activeGen.designId !== `lettering:${styleId}:${next}:${tagShape}`) setActiveGenId(null);
+  }
+
+  function pickShape(next: TagShape) {
+    if (next !== tagShape) setScale(100);
+    setTagShape(next);
+    setSide("front");
+    setConfirming(false);
+    if (activeGen && activeGen.designId !== `lettering:${styleId}:${technique}:${next}`) setActiveGenId(null);
   }
 
   function pickMode(next: "library" | "lettering") {
@@ -1252,22 +1269,18 @@ export function App() {
     } else {
       inner = <div className="blanknote">{t("blankBackNote")}</div>;
     }
-    const mask =
-      shape === "hammer"
-        ? {
-            WebkitMaskImage: HAMMER_MASK_URL,
-            maskImage: HAMMER_MASK_URL,
-            WebkitMaskSize: "contain",
-            maskSize: "contain",
-            WebkitMaskPosition: "center",
-            maskPosition: "center",
-            WebkitMaskRepeat: "no-repeat",
-            maskRepeat: "no-repeat",
-          }
+    // The blank's silhouette comes from the .tag.<shape> CSS (round:
+    // border-radius 50%, octagon: the regular-octagon clip-path). The
+    // square's corner radius is exactly 1 mm at the chosen size, so it
+    // is set inline as a percentage of the blank's width — 100/size %
+    // — rather than as one fixed CSS radius for every size.
+    const metalStyle =
+      shape === "square"
+        ? { borderRadius: `${100 / effectiveSize}%` }
         : undefined;
     return (
       <div className={`tag ${shape} ${metal}`}>
-        <div className="metal" style={mask}>
+        <div className="metal" style={metalStyle}>
           {inner}
           <div className="hole" />
         </div>
@@ -1482,7 +1495,7 @@ export function App() {
               </div>
               <div className="stage-meta">
                 <span className="what">
-                  {shapeName(shape)} · {effectiveSize} mm · {metalName(metal)}
+                  {tagShapeName(shape)} · {effectiveSize} mm · {metalName(metal)}
                   {scale !== 100 ? ` · ${t("stageDesignScale", { scale })}` : ""}
                 </span>
                 <span className="price">{eur(total)}</span>
@@ -1565,6 +1578,16 @@ export function App() {
                       ],
                       technique,
                       (id) => pickTechnique(id as Technique),
+                    )}
+                    <p className="group-label">{t("groupShape")}</p>
+                    {opts(
+                      TAG_SHAPES.map((s) => ({
+                        id: s,
+                        name: tagShapeName(s),
+                        sub: t(`shapeSub_${s}` as DictKey),
+                      })),
+                      tagShape,
+                      (id) => pickShape(id as TagShape),
                     )}
                     <div className="style-cards" role="group" aria-label={t("ariaLetteringStyles")}>
                       {LETTERING_STYLES.map((s) => (
@@ -1788,9 +1811,10 @@ export function App() {
                               // it, so the preview matches the result
                               // the customer picked.
                               setTechnique(letteringTechniqueOf(g.designId));
-                              // Generations may carry a shape suffix from
-                              // the multi-shape days; the shop is round-only
-                              // now, so picking one never changes the shape.
+                              // And its shape likewise: picking a
+                              // generation restores the blank it was
+                              // composed for.
+                              setTagShape(tagShapeOfDesignId(g.designId));
                               setMode("lettering");
                             } else {
                               setDesign(g.designId as DesignId);
@@ -1892,14 +1916,14 @@ export function App() {
                         ? t("sumDesignLettering", {
                             style: labelOf(LETTERING_STYLES, styleId),
                             technique: techniqueName(technique),
-                            shape: letteringShapeName(letteringShape),
+                            shape: tagShapeName(tagShape),
                           })
                         : designOf(design).name}
                     </td>
                   </tr>
                   <tr><td>{t("sumScale")}</td><td>{scale}%</td></tr>
                   <tr><td>{t("sumName")}</td><td>{nameDesc}</td></tr>
-                  <tr><td>{t("sumShapeSize")}</td><td>{shapeName(shape)}, {effectiveSize} mm</td></tr>
+                  <tr><td>{t("sumShapeSize")}</td><td>{tagShapeName(shape)}, {effectiveSize} mm</td></tr>
                   <tr><td>{t("sumMetal")}</td><td>{t("sumMetalValue", { metal: metalName(metal) })}</td></tr>
                   <tr>
                     <td>{t("sumBack")}</td>

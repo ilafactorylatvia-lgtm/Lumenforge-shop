@@ -12,6 +12,7 @@ import path from "node:path";
 import { config } from "./config.js";
 import { blobFilePath, getGeneration, jobsDir, putBlob, updateRow } from "./db.js";
 import { METAL_NAMES } from "./emails.js";
+import { shapeOfDesignId } from "./production.js";
 
 const SNAPSHOT_TIMEOUT_MS = 90 * 1000;
 
@@ -100,6 +101,10 @@ export async function ensureOrderSnapshot(order) {
     if (generation.design_id?.startsWith("lettering:")) {
       args.push("--blend", "engraved");
     }
+    // The blank's shape comes from the front's design id (lettering
+    // carries it; library fronts are round). Both discs are drawn on
+    // it — the back is the same physical tag.
+    args.push("--shape", shapeOfDesignId(generation.design_id));
     if (backPath) args.push("--back", backPath);
     await runSnapshotScript(args);
 

@@ -3,13 +3,18 @@
 
 Composes ONE image recording how a customer's chosen design looked on
 the shop's tag preview at purchase time: the generated artwork placed
-on a round metal tag disc, mirroring the client preview's own geometry
+on a metal tag blank, mirroring the client preview's own geometry
 (client/src/App.tsx `tagView` + client/src/theme.css `.tag` rules):
 
-  - the disc is the square tag box clipped to a circle
-    (.tag.round .metal { border-radius: 50% }), filled with the metal's
+  - the blank is the square tag box clipped to the tag's shape
+    (.tag.round .metal { border-radius: 50% }, .tag.octagon .metal
+    { clip-path: polygon(...) }, .tag.square .metal with a 1 mm corner
+    radius at the ordered size), filled with the metal's
     CSS linear-gradient(135deg, ...) — the exact colour stops from
-    theme.css for steel / brass / copper;
+    theme.css for steel / brass / copper. The shape comes from the
+    front generation's design id (lettering orders only — the design
+    library is round-only) and applies to both discs, since the back
+    is the same physical tag;
   - the artwork layer (.artwrap) sits inset 3.5% (93% of the disc),
     the image object-fit: contain inside it, scaled by the customer's
     design-scale percent around the centre (CSS transform: scale(),
@@ -38,6 +43,7 @@ Usage:
       --out OUT.png --pet-name NAME --size-mm 30 --metal steel
       --metal-name "Stainless steel" --back-text "Text & phone"
       --order-id ord-... [--scale 100] [--blend multiply|engraved]
+      [--shape round|octagon|square]
 
 Exit code 0 and a JSON line on stdout on success; non-zero with the
 reason on stderr on failure. The server treats every failure as
@@ -104,8 +110,42 @@ def gradient_color(stops, t):
     return stops[-1][1]
 
 
-def metal_disc(metal):
-    """The bare tag disc: diagonal CSS gradient clipped to a circle."""
+def shape_mask(shape, size_mm, d):
+    """The blank's silhouette at render size d (the tag box is d x d):
+    a circle for round, the regular octagon of the preview's clip-path
+    for octagon, and a square whose corner radius is exactly 1 mm at
+    the ordered size for square (d pixels stand for size_mm mm)."""
+    mask = Image.new("L", (d, d), 0)
+    draw = ImageDraw.Draw(mask)
+    if shape == "octagon":
+        # The preview's clip-path cuts each corner at 29% — the regular
+        # octagon inscribed in the box cuts at 1/(2+sqrt(2)) = 29.29%.
+        import math
+
+        a = d / (2 + math.sqrt(2))
+        draw.polygon(
+            [
+                (a, 0),
+                (d - a, 0),
+                (d, a),
+                (d, d - a),
+                (d - a, d),
+                (a, d),
+                (0, d - a),
+                (0, a),
+            ],
+            fill=255,
+        )
+    elif shape == "square":
+        radius = max(1, round(d / size_mm))  # 1 mm at the ordered size
+        draw.rounded_rectangle([0, 0, d - 1, d - 1], radius=radius, fill=255)
+    else:
+        draw.ellipse([0, 0, d - 1, d - 1], fill=255)
+    return mask
+
+
+def metal_disc(metal, shape="round", size_mm=30):
+    """The bare tag blank: diagonal CSS gradient clipped to the shape."""
     d = DISC * SS
     stops = METAL_GRADIENTS.get(metal, METAL_GRADIENTS["steel"])
     img = Image.new("RGB", (d, d), stops[0][1])
@@ -116,10 +156,8 @@ def metal_disc(metal):
     for s in range(2 * d - 1):
         color = gradient_color(stops, s / (2 * d - 2))
         draw.line([(s, 0), (0, s)], fill=color)
-    mask = Image.new("L", (d, d), 0)
-    ImageDraw.Draw(mask).ellipse([0, 0, d - 1, d - 1], fill=255)
     out = Image.new("RGBA", (d, d), (0, 0, 0, 0))
-    out.paste(img, (0, 0), mask)
+    out.paste(img, (0, 0), shape_mask(shape, size_mm, d))
     return out
 
 
@@ -191,11 +229,11 @@ def engraved_blend(base, layer):
     return lit
 
 
-def render_disc(art_path, metal, scale_pct, blend="multiply"):
+def render_disc(art_path, metal, scale_pct, blend="multiply", shape="round", size_mm=30):
     """One tag side, exactly as the preview composes it."""
     d = DISC * SS
-    disc = metal_disc(metal)
-    base = disc.convert("RGB")  # the gradient, opaque inside the circle
+    disc = metal_disc(metal, shape, size_mm)
+    base = disc.convert("RGB")  # the gradient, opaque inside the silhouette
 
     # .artwrap: inset 3.5% → a centred box of 93% of the disc. The
     # artwork is object-fit: contain inside it on white (white is what
@@ -264,10 +302,18 @@ def text_width(draw, text, font):
 
 
 def compose(args):
-    front = render_disc(args.front, args.metal, args.scale, args.blend)
+    front = render_disc(
+        args.front, args.metal, args.scale, args.blend, args.shape, args.size_mm
+    )
     # The back is always a library design (or text / blank), so it
-    # keeps the library's multiply rendering whatever the front uses.
-    back = render_disc(args.back, args.metal, args.scale) if args.back else None
+    # keeps the library's multiply rendering whatever the front uses —
+    # but it is engraved on the same physical tag, so it takes the
+    # front's blank shape.
+    back = (
+        render_disc(args.back, args.metal, args.scale, "multiply", args.shape, args.size_mm)
+        if args.back
+        else None
+    )
 
     label_font = load_font(30, bold=True)
     caption_font = load_font(42, bold=True)
@@ -292,9 +338,10 @@ def compose(args):
     x = pad
     disc_y = pad + label_h
     for label, disc_img in discs:
-        # Soft drop shadow under the disc, like .tag's drop-shadow.
+        # Soft drop shadow under the blank, like .tag's drop-shadow:
+        # the disc's own silhouette, so the shadow follows the shape.
         shadow = Image.new("RGBA", (DISC, DISC), (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).ellipse([8, 8, DISC - 8, DISC - 8], fill=(0, 0, 0, 140))
+        shadow.paste((0, 0, 0, 140), (0, 0), disc_img.split()[3])
         shadow = shadow.filter(ImageFilter.GaussianBlur(18))
         canvas.alpha_composite(shadow, (x, disc_y + 16))
         canvas.alpha_composite(disc_img, (x, disc_y))
@@ -330,6 +377,7 @@ def main():
     parser.add_argument("--order-id", required=True)
     parser.add_argument("--scale", type=int, default=100)
     parser.add_argument("--blend", choices=["multiply", "engraved"], default="multiply")
+    parser.add_argument("--shape", choices=["round", "octagon", "square"], default="round")
     args = parser.parse_args()
 
     if not args.front.exists():

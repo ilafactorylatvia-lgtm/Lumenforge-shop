@@ -8,6 +8,7 @@ import nodemailer from "nodemailer";
 import { config } from "./config.js";
 import { blobFilePath, getGeneration, getOrder, updateRow } from "./db.js";
 import { composeCustomerEmail } from "./emails.js";
+import { assembleProductionSvg } from "./production.js";
 import { ensureOrderSnapshot } from "./snapshot.js";
 
 let transporter = null;
@@ -59,7 +60,12 @@ export async function sendFulfilmentEmails(orderId) {
     const attachments = [
       {
         filename: `lumenforge-order-${order.id}-production.svg`,
-        content: generation.svg_text,
+        // The stored generation SVG is the pipeline's raw trace
+        // (pixel frame, no physical size). What the workshop receives
+        // is the production assembly: the same traced design fitted
+        // into the ordered shape's contour at the ordered size, in
+        // millimetres (see production.js).
+        content: assembleProductionSvg(generation.svg_text, order.design_id, order.size_mm),
         contentType: "image/svg+xml",
       },
     ];

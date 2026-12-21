@@ -4,6 +4,7 @@
 // exactly as written; the production SVG travels as an attachment, never
 // as a link.
 import { config } from "./config.js";
+import { shapeOfDesignId } from "./production.js";
 
 export const LETTERING_STYLE_NAMES = {
   graffiti: "Graffiti",
@@ -34,6 +35,23 @@ export const METAL_NAMES = {
   copper: "Copper",
 };
 
+// The tag shapes the shop sells (owner, 2026-12-21): exactly these
+// three, lettering only — the design library is round-only. The square
+// name carries its corner radius because that is part of the shape's
+// definition, not a size option.
+export const SHAPE_NAMES = {
+  round: "Round",
+  octagon: "Octagon",
+  square: "Square (1 mm corners)",
+};
+
+// The shape an order's front is engraved on, read from its design id
+// (production.js holds the one parser; legacy ids with the dormant
+// "octagonal" / "hammer" words normalise there too).
+export function shapeNameForDesign(designId) {
+  return SHAPE_NAMES[shapeOfDesignId(designId)] ?? "Round";
+}
+
 export function designDescription(designId) {
   if (designId.startsWith("lettering:")) {
     // Current ids: lettering:<style>:<technique>:<shape>; legacy ids
@@ -41,12 +59,13 @@ export function designDescription(designId) {
     // were all made in the line technique. The technique is named in
     // the description because the workshop engraves the two
     // differently: line cuts the strokes, relief cuts the whole field
-    // away and leaves the name raised.
+    // away and leaves the name raised. The shape is named too, so the
+    // workshop picks the right blank before reading any further.
     const parts = designId.slice("lettering:".length).split(":");
     const styleId = parts[0];
     const technique = parts[1] === "relief" ? "Relief" : "Line";
     const styleName = (styleId && LETTERING_STYLE_NAMES[styleId]) || styleId || "lettering";
-    return `Lettering — ${styleName}, ${technique} technique (the name drawn whole by AI and traced to the production SVG)`;
+    return `Lettering — ${styleName}, ${technique} technique, ${shapeNameForDesign(designId)} shape (the name drawn whole by AI and traced to the production SVG)`;
   }
   return `Design library — "${designId}" (AI edit of the library artwork)`;
 }
@@ -87,7 +106,7 @@ export function composeOwnerEmail(f) {
     `Front      : ${designDescription(f.design_id)}`,
     `Generation : #${f.generation_id} (production SVG attached to this email)`,
     `Pet name   : ${f.pet_name} (check spelling against the attached artwork)`,
-    `Shape/size : Round, ${f.size_mm} mm`,
+    `Shape/size : ${shapeNameForDesign(f.design_id)}, ${f.size_mm} mm`,
     `Metal      : ${METAL_NAMES[f.metal] ?? f.metal}, 2 mm`,
     ...backLines,
     "",
@@ -114,7 +133,7 @@ export function composeCustomerEmail(o) {
     `Order ID   : ${o.id}`,
     `Front      : ${designDescription(o.design_id)}`,
     `Pet name   : ${o.pet_name}`,
-    `Tag        : Round, ${o.size_mm} mm, ${METAL_NAMES[o.metal] ?? o.metal}, 2 mm`,
+    `Tag        : ${shapeNameForDesign(o.design_id)}, ${o.size_mm} mm, ${METAL_NAMES[o.metal] ?? o.metal}, 2 mm`,
     o.back_option === "text"
       ? `Back       : "${o.back_line1 ?? ""}" and ${o.back_phone}`
       : o.back_option === "design"

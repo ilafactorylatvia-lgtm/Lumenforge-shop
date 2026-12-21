@@ -43,7 +43,7 @@ export const it: Dict = {
   labelLetteringStyle: "Lettering — {style}",
 
   step1Title: "Misura & metallo",
-  step1Hint: "Ogni medaglietta è il classico disco rotondo — scegli il diametro adatto al tuo cane.",
+  step1Hint: "Scegli la misura adatta al tuo cane. I design con lettere sono disponibili anche su medagliette ottagonali e quadrate — la forma si sceglie al passo 02.",
   groupSize: "Misura",
   sizeHelpSummary: "Quale misura per il mio cane?",
   altSizes:
@@ -66,6 +66,7 @@ export const it: Dict = {
   lshape_round: "Rotonda",
   lshape_octagonal: "Ottagonale",
   lshape_hammer: "Martello",
+  lshape_square: "Quadrata",
 
   step2Title: "Scegli un motivo",
   ariaFrontMode: "Come viene realizzato il motivo del davanti",
@@ -78,6 +79,11 @@ export const it: Dict = {
   technique_line_sub: "Linee incise scure su metallo lucidato",
   technique_relief: "Rilievo",
   technique_relief_sub: "Nome lucidato in rilievo su campo scuro profondo",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Forma della medaglietta",
+  shapeSub_round: "La classica",
+  shapeSub_octagon: "Angoli tagliati, bordo deciso",
+  shapeSub_square: "Angoli arrotondati di 1 mm",
   libraryHint:
     "Sfoglia la libreria del laboratorio — i nomi nelle foto sono esempi; il tuo prende il loro posto.",
   letteringHint:

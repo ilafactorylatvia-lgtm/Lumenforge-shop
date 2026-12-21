@@ -43,7 +43,7 @@ export const fr: Dict = {
   labelLetteringStyle: "Lettrage — {style}",
 
   step1Title: "Taille & métal",
-  step1Hint: "Chaque médaille est le disque rond classique — choisissez le diamètre adapté à votre chien.",
+  step1Hint: "Choisissez la taille adaptée à votre chien. Les designs en lettres existent aussi sur des médailles octogonales et carrées — la forme se choisit à l'étape 02.",
   groupSize: "Taille",
   sizeHelpSummary: "Quelle taille pour mon chien ?",
   altSizes:
@@ -66,6 +66,7 @@ export const fr: Dict = {
   lshape_round: "Ronde",
   lshape_octagonal: "Octogonale",
   lshape_hammer: "Marteau",
+  lshape_square: "Carrée",
 
   step2Title: "Choisissez un motif",
   ariaFrontMode: "Comment le motif du recto est réalisé",
@@ -78,6 +79,11 @@ export const fr: Dict = {
   technique_line_sub: "Lignes gravées sombres sur métal poli",
   technique_relief: "Relief",
   technique_relief_sub: "Nom poli en relief sur fond sombre profond",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Forme de la médaille",
+  shapeSub_round: "La classique",
+  shapeSub_octagon: "Coins coupés, bord franc",
+  shapeSub_square: "Coins arrondis à 1 mm",
   libraryHint:
     "Parcourez la bibliothèque de l'atelier — les noms sur les photos sont des exemples ; le vôtre prend leur place.",
   letteringHint:

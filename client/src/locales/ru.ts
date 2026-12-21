@@ -49,7 +49,7 @@ export const ru: Dict = {
 
   step1Title: "Размер и металл",
   step1Hint:
-    "Каждый жетон — классический круглый диск: выберите диаметр, подходящий Вашей собаке.",
+    "Выберите размер, подходящий Вашей собаке. Дизайны с надписями можно сделать и на восьмиугольных и квадратных жетонах — форма выбирается на шаге 02.",
   groupSize: "Размер",
   sizeHelpSummary: "Какой размер подойдёт моей собаке?",
   altSizes:
@@ -72,6 +72,7 @@ export const ru: Dict = {
   lshape_round: "Круглый",
   lshape_octagonal: "Восьмиугольный",
   lshape_hammer: "Молот",
+  lshape_square: "Квадратный",
 
   step2Title: "Выберите дизайн",
   ariaFrontMode: "Как создаётся рисунок лицевой стороны",
@@ -84,6 +85,11 @@ export const ru: Dict = {
   technique_line_sub: "Тёмные гравированные линии на полированном металле",
   technique_relief: "Рельеф",
   technique_relief_sub: "Приподнятое полированное имя на глубоком тёмном поле",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Форма жетона",
+  shapeSub_round: "Классика",
+  shapeSub_octagon: "Срезанные углы, строгий край",
+  shapeSub_square: "Углы скруглены на 1 мм",
   libraryHint:
     "Просмотрите библиотеку мастерской — имена на фотографиях приведены для примера; Ваше займёт их место.",
   letteringHint:

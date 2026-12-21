@@ -52,7 +52,7 @@ export const en = {
 
   // Step 01 — size & metal
   step1Title: "Size & metal",
-  step1Hint: "Every tag is the classic round disc — pick the diameter that suits your dog.",
+  step1Hint: "Pick the size that suits your dog. Lettering designs can also be cut on octagonal and square tags — the shape is chosen in step 02.",
   groupSize: "Size",
   sizeHelpSummary: "Which size for my dog?",
   altSizes:
@@ -69,13 +69,16 @@ export const en = {
   metal_copper_name: "Copper",
   metal_copper_sub: "Rich red-brown patina",
 
-  // Shapes (names only; there is no shape picker)
+  // Shapes. The shape_* keys name the step-01 vocabulary of the old
+  // multi-shape days; the lshape_* keys name the lettering shapes,
+  // which have a picker in step 02 and appear in the order summary.
   shape_round: "Round",
   shape_oct: "Octagonal",
   shape_hammer_full: "Thor's hammer",
   lshape_round: "Round",
   lshape_octagonal: "Octagonal",
   lshape_hammer: "Hammer",
+  lshape_square: "Square",
 
   // Step 02 — design choice
   step2Title: "Choose a design",
@@ -90,6 +93,11 @@ export const en = {
   technique_line_sub: "Dark engraved lines on polished metal",
   technique_relief: "Relief",
   technique_relief_sub: "Raised polished name on a deep dark field",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Tag shape",
+  shapeSub_round: "The classic",
+  shapeSub_octagon: "Cut corners, bold edge",
+  shapeSub_square: "Corners rounded by 1 mm",
   libraryHint:
     "Browse the workshop library — the names in the photos are examples; yours takes their place.",
   letteringHint:

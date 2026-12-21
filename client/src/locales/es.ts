@@ -43,7 +43,7 @@ export const es: Dict = {
   labelLetteringStyle: "Lettering — {style}",
 
   step1Title: "Tamaño & metal",
-  step1Hint: "Cada placa es el clásico disco redondo — elige el diámetro que le va a tu perro.",
+  step1Hint: "Elige el tamaño que le va a tu perro. Los diseños de letras también se pueden hacer en placas octogonales y cuadradas — la forma se elige en el paso 02.",
   groupSize: "Tamaño",
   sizeHelpSummary: "¿Qué tamaño para mi perro?",
   altSizes:
@@ -66,6 +66,7 @@ export const es: Dict = {
   lshape_round: "Redonda",
   lshape_octagonal: "Octogonal",
   lshape_hammer: "Martillo",
+  lshape_square: "Cuadrada",
 
   step2Title: "Elige un diseño",
   ariaFrontMode: "Cómo se hace el diseño del anverso",
@@ -78,6 +79,11 @@ export const es: Dict = {
   technique_line_sub: "Líneas grabadas oscuras sobre metal pulido",
   technique_relief: "Relieve",
   technique_relief_sub: "Nombre pulido en relieve sobre un campo oscuro profundo",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Forma de la placa",
+  shapeSub_round: "La clásica",
+  shapeSub_octagon: "Esquinas cortadas, borde marcado",
+  shapeSub_square: "Esquinas redondeadas 1 mm",
   libraryHint:
     "Explora la biblioteca del taller — los nombres de las fotos son ejemplos; el tuyo ocupa su lugar.",
   letteringHint:

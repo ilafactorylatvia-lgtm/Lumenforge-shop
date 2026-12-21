@@ -91,7 +91,12 @@ export function startGenerationJob(job) {
     const styleId = parts[1];
     const hasTechnique = parts[2] === "line" || parts[2] === "relief";
     const technique = hasTechnique ? parts[2] : "line";
-    const shape = (hasTechnique ? parts[3] : parts[2]) || "round";
+    // Legacy ids may carry the dormant shape words ("octagonal",
+    // "hammer"); the pipeline knows only the three shapes the shop
+    // sells now, so translate before spawning.
+    const rawShape = (hasTechnique ? parts[3] : parts[2]) || "round";
+    const shape =
+      rawShape === "octagonal" ? "octagon" : rawShape === "hammer" ? "round" : rawShape;
     script = path.join(config.pipelinesDir, "lettering_pipeline.py");
     args = [
       "run",

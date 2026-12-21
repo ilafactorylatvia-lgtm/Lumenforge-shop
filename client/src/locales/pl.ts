@@ -43,7 +43,7 @@ export const pl: Dict = {
   labelLetteringStyle: "Lettering — {style}",
 
   step1Title: "Rozmiar i metal",
-  step1Hint: "Każdy identyfikator to klasyczny okrągły krążek — wybierz średnicę odpowiednią dla swojego psa.",
+  step1Hint: "Wybierz rozmiar odpowiedni dla swojego psa. Wzory z literami dostępne są także na identyfikatorach ośmiokątnych i kwadratowych — kształt wybierzesz w kroku 02.",
   groupSize: "Rozmiar",
   sizeHelpSummary: "Jaki rozmiar dla mojego psa?",
   altSizes:
@@ -66,6 +66,7 @@ export const pl: Dict = {
   lshape_round: "Okrągły",
   lshape_octagonal: "Ośmiokątny",
   lshape_hammer: "Młot",
+  lshape_square: "Kwadratowy",
 
   step2Title: "Wybierz wzór",
   ariaFrontMode: "Jak powstaje grafika przodu",
@@ -78,6 +79,11 @@ export const pl: Dict = {
   technique_line_sub: "Ciemne grawerowane linie na polerowanym metalu",
   technique_relief: "Relief",
   technique_relief_sub: "Wypukłe polerowane imię na głębokim ciemnym polu",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Kształt identyfikatora",
+  shapeSub_round: "Klasyk",
+  shapeSub_octagon: "Ścięte rogi, wyrazista krawędź",
+  shapeSub_square: "Rogi zaokrąglone o 1 mm",
   libraryHint:
     "Przeglądaj bibliotekę warsztatu — imiona na zdjęciach to przykłady; Twoje zajmie ich miejsce.",
   letteringHint:

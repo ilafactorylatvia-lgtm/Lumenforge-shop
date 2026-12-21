@@ -43,7 +43,7 @@ export const lv: Dict = {
   labelLetteringStyle: "Burtu stils — {style}",
 
   step1Title: "Izmērs un metāls",
-  step1Hint: "Katrs žetons ir klasiskais apaļais disks — izvēlies diametru, kas der tavam sunim.",
+  step1Hint: "Izvēlies izmēru, kas der tavam sunim. Burtu dizainus var izgatavot arī uz astoņstūru un kvadrātveida žetoniem — formu izvēlas 02. solī.",
   groupSize: "Izmērs",
   sizeHelpSummary: "Kurš izmērs manam sunim?",
   altSizes:
@@ -66,6 +66,7 @@ export const lv: Dict = {
   lshape_round: "Apaļš",
   lshape_octagonal: "Astoņstūru",
   lshape_hammer: "Āmurs",
+  lshape_square: "Kvadrātveida",
 
   step2Title: "Izvēlies dizainu",
   ariaFrontMode: "Kā tiek veidots priekšpuses zīmējums",
@@ -78,6 +79,11 @@ export const lv: Dict = {
   technique_line_sub: "Tumšas gravētas līnijas uz pulēta metāla",
   technique_relief: "Reljefs",
   technique_relief_sub: "Pacelts pulēts vārds uz dziļa tumša lauka",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Žetona forma",
+  shapeSub_round: "Klasiskais",
+  shapeSub_octagon: "Nogriezti stūri, izteikta mala",
+  shapeSub_square: "Stūri noapaļoti par 1 mm",
   libraryHint:
     "Pārlūko darbnīcas bibliotēku — fotogrāfijās redzamie vārdi ir piemēri; tavs ieņems viņu vietu.",
   letteringHint:

@@ -131,7 +131,7 @@ export const api = {
     sessionId: string;
     styleId: string;
     technique?: "line" | "relief";
-    shape?: "round" | "octagonal" | "hammer";
+    shape?: "round" | "octagon" | "square";
     petName: string;
   }) => call<GenerateResult>("generateLettering", args),
   getGenerationJob: (args: { sessionId: string; jobId: string }) =>

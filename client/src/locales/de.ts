@@ -43,7 +43,7 @@ export const de: Dict = {
   labelLetteringStyle: "Lettering — {style}",
 
   step1Title: "Größe & Metall",
-  step1Hint: "Jede Marke ist die klassische runde Scheibe — wähle den Durchmesser, der zu deinem Hund passt.",
+  step1Hint: "Wähle die Größe, die zu deinem Hund passt. Schriftzug-Designs gibt es auch auf achteckigen und quadratischen Marken — die Form wählst du in Schritt 02.",
   groupSize: "Größe",
   sizeHelpSummary: "Welche Größe für meinen Hund?",
   altSizes:
@@ -66,6 +66,7 @@ export const de: Dict = {
   lshape_round: "Rund",
   lshape_octagonal: "Achteckig",
   lshape_hammer: "Hammer",
+  lshape_square: "Quadratisch",
 
   step2Title: "Wähle ein Design",
   ariaFrontMode: "Wie das Motiv der Vorderseite entsteht",
@@ -78,6 +79,11 @@ export const de: Dict = {
   technique_line_sub: "Dunkle gravierte Linien auf poliertem Metall",
   technique_relief: "Relief",
   technique_relief_sub: "Erhabener polierter Name auf tiefem dunklem Feld",
+  // Lettering tag shape (the three blanks the shop sells)
+  groupShape: "Form der Marke",
+  shapeSub_round: "Der Klassiker",
+  shapeSub_octagon: "Abgeschnittene Ecken, markante Kante",
+  shapeSub_square: "Ecken mit 1 mm Radius",
   libraryHint:
     "Stöbere in der Bibliothek der Werkstatt — die Namen auf den Fotos sind Beispiele; deiner nimmt ihren Platz ein.",
   letteringHint:
