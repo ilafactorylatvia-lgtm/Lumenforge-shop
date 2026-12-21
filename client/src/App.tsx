@@ -417,6 +417,7 @@ type FrontChoice = {
   size?: number;
   metal?: string;
   back?: string;
+  backDesign?: string;
   country?: string;
 };
 function loadFrontChoice(): FrontChoice {
@@ -481,7 +482,9 @@ export function App() {
     BACKS.some((b) => b.id === savedFront.back) ? (savedFront.back as string) : "text",
   );
   const [line1, setLine1] = useState("Please call");
-  const [backDesign, setBackDesign] = useState<string>("saga");
+  const [backDesign, setBackDesign] = useState<string>(() =>
+    DESIGNS.some((d) => d.id === savedFront.backDesign) ? (savedFront.backDesign as string) : "saga",
+  );
   const [side, setSide] = useState<"front" | "back">("front");
   const [activeGenId, setActiveGenId] = useState<number | null>(null);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
@@ -504,8 +507,8 @@ export function App() {
   // only the design silently changed the total after a reload (UX
   // audit v6: €52.70 became €38.90).
   useEffect(() => {
-    saveFrontChoice({ mode, design, styleId, name, size, metal, back, country: custCountry });
-  }, [mode, design, styleId, name, size, metal, back, custCountry]);
+    saveFrontChoice({ mode, design, styleId, name, size, metal, back, backDesign, country: custCountry });
+  }, [mode, design, styleId, name, size, metal, back, backDesign, custCountry]);
   // The one and only engraving-phone value. It is edited in exactly one
   // place — the checkout form's phone field — and every other place
   // (step 04, the back preview, the summary) only displays it.
