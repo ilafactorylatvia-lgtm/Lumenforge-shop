@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
+import {
+  DICTS,
+  LOCALES,
+  loadLocale,
+  saveLocale,
+  translate,
+  type Locale,
+  type TranslateFn,
+} from "./i18n";
+import type { DictKey } from "./locales/en";
 
 // Standalone replacements for two Space-platform helpers: the safe-area
 // scrim only matters inside the Muse app shell, and the field-props
@@ -211,11 +221,8 @@ const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.na
 // these helpers translate between the vocabularies so the dormant shape
 // support can be switched back on later.
 type LetteringShape = "round" | "octagonal" | "hammer";
-const LETTERING_SHAPE_NAMES: Record<LetteringShape, string> = {
-  round: "Round",
-  octagonal: "Octagonal",
-  hammer: "Hammer",
-};
+// The shapes' display names live in the locale dictionaries
+// (lshape_* keys), since they are shown in the order summary.
 const letteringShapeOf = (shape: string): LetteringShape =>
   shape === "oct" ? "octagonal" : shape === "hammer" ? "hammer" : "round";
 
@@ -235,15 +242,23 @@ const designOf = (id: string) => DESIGNS.find((d) => d.id === id) ?? DESIGNS[0];
 // as its design name, a lettering generation as "Lettering — <Style>".
 // Lettering generation ids may still carry a shape suffix
 // (lettering:<style>:<shape>) from the multi-shape days; the shop is
-// round-only now, so the label never names a shape.
-const generationLabel = (designId: string): string => {
-  if (designId.startsWith("lettering:")) {
-    const [styleId] = designId.slice("lettering:".length).split(":");
-    const style = LETTERING_STYLES.find((s) => s.id === styleId);
-    if (!style) return "Lettering";
-    return `Lettering — ${style.name}`;
-  }
-  return designOf(designId).name;
+// round-only now, so the label never names a shape. The label is built
+// inside App, where the translator lives (see generationLabel there).
+
+// Each lettering style's card description is translated; the style
+// names themselves are the owner's exact names and stay as they are.
+const STYLE_SUB_KEYS: Record<string, DictKey> = {
+  graffiti: "styleSub_graffiti",
+  "luxury-calligraphy": "styleSub_luxuryCalligraphy",
+  "gothic-blackletter": "styleSub_gothicBlackletter",
+  "wild-west-western": "styleSub_wildWestWestern",
+  "norse-viking": "styleSub_norseViking",
+  "vintage-cartoon": "styleSub_vintageCartoon",
+  "japanese-ink": "styleSub_japaneseInk",
+  "art-nouveau": "styleSub_artNouveau",
+  "cyberpunk-tech": "styleSub_cyberpunkTech",
+  "luxury-monogram": "styleSub_luxuryMonogram",
+  "celtic-nordic-ornamental": "styleSub_celticNordicOrnamental",
 };
 const labelOf = (list: readonly { id: string; name: string }[], id: string) =>
   list.find((i) => i.id === id)?.name ?? id;
@@ -259,10 +274,12 @@ function DesignLibrary({
   current,
   onPick,
   label,
+  t,
 }: {
   current: string;
   onPick: (id: DesignId) => void;
   label: string;
+  t: TranslateFn;
 }) {
   const [page, setPage] = useState(0);
   // The sync below must only react to a selection changed elsewhere
@@ -300,10 +317,14 @@ function DesignLibrary({
       <div className="theme-head">
         <div>
           <h4>{label}</h4>
-          <p>Every design in the library</p>
+          <p>{t("libraryAllDesigns")}</p>
         </div>
         <span className="theme-count">
-          {`${firstShown + 1}–${firstShown + visibleDesigns.length} of ${DESIGNS.length}`}
+          {t("libraryCount", {
+            from: firstShown + 1,
+            to: firstShown + visibleDesigns.length,
+            total: DESIGNS.length,
+          })}
         </span>
       </div>
 
@@ -312,7 +333,7 @@ function DesignLibrary({
           <button key={d.id} type="button" aria-pressed={d.id === current} onClick={() => pick(d.id)}>
             <img
               src={d.photo}
-              alt={`${d.name} design engraved on a steel tag, example name ${d.sub}`}
+              alt={t("altDesignPhoto", { name: d.name, example: d.sub })}
               loading="lazy"
             />
             <span>
@@ -331,10 +352,10 @@ function DesignLibrary({
             disabled={safePage === 0}
             onClick={() => setPage(safePage - 1)}
           >
-            Previous {DESIGNS_PER_VIEW}
+            {t("libraryPrev", { n: DESIGNS_PER_VIEW })}
           </button>
           <span>
-            Page {safePage + 1} of {pageCount}
+            {t("libraryPage", { page: safePage + 1, pages: pageCount })}
           </span>
           <button
             className="ghost"
@@ -342,7 +363,7 @@ function DesignLibrary({
             disabled={safePage === pageCount - 1}
             onClick={() => setPage(safePage + 1)}
           >
-            Next {DESIGNS_PER_VIEW}
+            {t("libraryNext", { n: DESIGNS_PER_VIEW })}
           </button>
         </div>
       )}
@@ -452,6 +473,59 @@ export function App() {
     }
     void api.recordVisit().catch(() => {});
   }, []);
+  // Language: restored from the session (or the browser language on a
+  // first visit), persisted on every change, and mirrored onto the
+  // html lang attribute. All buyer-visible copy goes through t().
+  const [locale, setLocale] = useState<Locale>(loadLocale);
+  const dict = DICTS[locale];
+  const t: TranslateFn = (key, params) => translate(dict, key, params);
+  useEffect(() => {
+    saveLocale(locale);
+    document.documentElement.lang = locale;
+  }, [locale]);
+  // Country names in the delivery pickers follow the chosen language.
+  const regionNames = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: "region" });
+    } catch {
+      return null;
+    }
+  }, [locale]);
+  const countryLabel = (code: string): string => {
+    try {
+      return regionNames?.of(code) ?? countryName(code);
+    } catch {
+      return countryName(code);
+    }
+  };
+  // Localised option lists. The ids (and the metal swatches) stay as
+  // they are; only the names and descriptions are translated.
+  const metalItems = METALS.map((m) => ({
+    id: m.id as string,
+    sw: m.sw,
+    name: t(`metal_${m.id}_name` as DictKey),
+    sub: t(`metal_${m.id}_sub` as DictKey),
+  }));
+  const metalName = (id: string) => metalItems.find((m) => m.id === id)?.name ?? id;
+  const backItems = BACKS.map((b) => ({
+    id: b.id as string,
+    name: t(`back_${b.id}_name` as DictKey),
+    sub: t(`back_${b.id}_sub` as DictKey),
+  }));
+  const shapeName = (id: string) =>
+    t(id === "oct" ? "shape_oct" : id === "hammer" ? "shape_hammer_full" : "shape_round");
+  const letteringShapeName = (s: LetteringShape) =>
+    t(s === "octagonal" ? "lshape_octagonal" : s === "hammer" ? "lshape_hammer" : "lshape_round");
+  const styleSub = (id: string) => t(STYLE_SUB_KEYS[id] ?? "styleSub_graffiti");
+  const generationLabel = (designId: string): string => {
+    if (designId.startsWith("lettering:")) {
+      const [styleId] = designId.slice("lettering:".length).split(":");
+      const style = LETTERING_STYLES.find((s) => s.id === styleId);
+      if (!style) return t("labelLetteringFallback");
+      return t("labelLetteringStyle", { style: style.name });
+    }
+    return designOf(designId).name;
+  };
   // Round-only shop: there is no shape picker anywhere in the flow, and
   // this never changes. The dormant octagonal/hammer support stays in
   // the server pipeline and in tagView's mask branch for later.
@@ -481,7 +555,9 @@ export function App() {
   const [back, setBack] = useState<string>(() =>
     BACKS.some((b) => b.id === savedFront.back) ? (savedFront.back as string) : "text",
   );
-  const [line1, setLine1] = useState("Please call");
+  // The back's first line starts with a suggestion in the shop's
+  // language; it is the buyer's text to edit, engraved as typed.
+  const [line1, setLine1] = useState(() => t("backLine1Default"));
   const [backDesign, setBackDesign] = useState<string>(() =>
     DESIGNS.some((d) => d.id === savedFront.backDesign) ? (savedFront.backDesign as string) : "saga",
   );
@@ -490,6 +566,10 @@ export function App() {
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState("");
+  // Whether the notice is a "done" message. This used to be read off
+  // the English text ("Done — …"), which breaks in translation, so it
+  // is tracked on its own now.
+  const [noticeDone, setNoticeDone] = useState(false);
   const [nameErr, setNameErr] = useState("");
   // Checkout: customer + delivery details, the placed order's server
   // answer, and the order id when returning from the payment page.
@@ -564,6 +644,7 @@ export function App() {
     onMutate: () => {
       setGenStarted(Date.now());
       setNotice("");
+      setNoticeDone(false);
       setConfirming(false);
       setSide("front");
     },
@@ -576,13 +657,21 @@ export function App() {
       } else if (r.ok && r.generation) {
         setActiveGenId(r.generation.id);
         setNotice(
-          `Done — “${r.generation.petName}” now stands in ${generationLabel(r.generation.designId)}. Check the spelling letter by letter before you order.`,
+          t("noticeDoneSpelling", {
+            name: r.generation.petName,
+            label: generationLabel(r.generation.designId),
+          }),
         );
+        setNoticeDone(true);
       } else {
-        setNotice(r.error ?? "The generation did not come through, and it did not use one of your attempts. Please try again.");
+        setNotice(r.error ?? t("noticeFailedAttempt"));
+        setNoticeDone(false);
       }
     },
-    onError: (e) => setNotice(e instanceof Error ? e.message : "The generation did not come through. A failed generation does not use one of your attempts — please try again."),
+    onError: (e) => {
+      setNotice(e instanceof Error ? e.message : t("noticeFailedShort"));
+      setNoticeDone(false);
+    },
     onSettled: (r) => {
       if (!r?.pending) setGenStarted(null);
       queryClient.invalidateQueries({ queryKey: ["generation-state", sid] });
@@ -602,6 +691,7 @@ export function App() {
     onMutate: () => {
       setGenStarted(Date.now());
       setNotice("");
+      setNoticeDone(false);
       setConfirming(false);
       setSide("front");
     },
@@ -614,13 +704,21 @@ export function App() {
       } else if (r.ok && r.generation) {
         setActiveGenId(r.generation.id);
         setNotice(
-          `Done — “${r.generation.petName}” now stands in ${generationLabel(r.generation.designId)}. Check the spelling letter by letter before you order.`,
+          t("noticeDoneSpelling", {
+            name: r.generation.petName,
+            label: generationLabel(r.generation.designId),
+          }),
         );
+        setNoticeDone(true);
       } else {
-        setNotice(r.error ?? "The generation did not come through, and it did not use one of your attempts. Please try again.");
+        setNotice(r.error ?? t("noticeFailedAttempt"));
+        setNoticeDone(false);
       }
     },
-    onError: (e) => setNotice(e instanceof Error ? e.message : "The generation did not come through. A failed generation does not use one of your attempts — please try again."),
+    onError: (e) => {
+      setNotice(e instanceof Error ? e.message : t("noticeFailedShort"));
+      setNoticeDone(false);
+    },
     onSettled: (r) => {
       if (!r?.pending) setGenStarted(null);
       queryClient.invalidateQueries({ queryKey: ["generation-state", sid] });
@@ -641,10 +739,15 @@ export function App() {
     if (d.status === "done" && d.generation) {
       setActiveGenId(d.generation.id);
       setNotice(
-        `Done — “${d.generation.petName}” now stands in ${generationLabel(d.generation.designId)}. Check the name letter by letter — every accent included — before you order.`,
+        t("noticeDoneAccents", {
+          name: d.generation.petName,
+          label: generationLabel(d.generation.designId),
+        }),
       );
+      setNoticeDone(true);
     } else {
-      setNotice(d.error ?? "The generation did not come through, and it did not use one of your attempts. Please try again.");
+      setNotice(d.error ?? t("noticeFailedAttempt"));
+      setNoticeDone(false);
     }
     setActiveJobId(null);
     setGenStarted(null);
@@ -687,7 +790,7 @@ export function App() {
     mutationFn: async (args: CreateOrderArgs) => api.createOrder(args),
     onSuccess: (r) => {
       if (!r.ok) {
-        setCheckoutErr(r.error ?? "The order could not be placed. Please try again.");
+        setCheckoutErr(r.error ?? t("errOrderFailed"));
         return;
       }
       setCheckoutErr("");
@@ -707,7 +810,7 @@ export function App() {
       }
     },
     onError: (e) =>
-      setCheckoutErr(e instanceof Error ? e.message : "The order could not be placed. Please try again."),
+      setCheckoutErr(e instanceof Error ? e.message : t("errOrderFailed")),
   });
 
   // A fresh order's payment link is created by a background task: poll
@@ -802,12 +905,12 @@ export function App() {
 
   function askGenerate() {
     if (!name.trim()) {
-      setNameErr("Add a name first — it is the whole point of the tag.");
+      setNameErr(t("errNameEmpty"));
       nameRef.current?.focus();
       return;
     }
     if (!/^[\p{L}][\p{L} '-]*$/u.test(name.trim())) {
-      setNameErr("Letters only, please — spaces, hyphens and apostrophes are fine.");
+      setNameErr(t("errNameChars"));
       nameRef.current?.focus();
       return;
     }
@@ -847,8 +950,8 @@ export function App() {
         inner = art(
           frontGen.url,
           mode === "lettering"
-            ? `${generationLabel(frontGen.designId)} artwork generated with the name ${frontGen.petName}`
-            : `${designOf(design).name} design generated with the name ${frontGen.petName}`,
+            ? t("altGenLettering", { label: generationLabel(frontGen.designId), name: frontGen.petName })
+            : t("altGenDesign", { design: designOf(design).name, name: frontGen.petName }),
         );
       } else if (mode === "lettering") {
         // Before the customer's own generation exists, the tag carries
@@ -860,13 +963,16 @@ export function App() {
         const style = letteringStyleOf(styleId);
         inner = art(
           style.tagSample,
-          `${style.name} lettering sample on a tag, example name ${style.tagSampleName}`,
+          t("altSampleLettering", { style: style.name, example: style.tagSampleName }),
         );
       } else {
-        inner = art(designOf(design).art, `${designOf(design).name} sample design, example name ${designOf(design).sub}`);
+        inner = art(
+          designOf(design).art,
+          t("altSampleDesign", { design: designOf(design).name, example: designOf(design).sub }),
+        );
       }
     } else if (back === "design") {
-      inner = art(designOf(backDesign).art, `${designOf(backDesign).name} design on the back`);
+      inner = art(designOf(backDesign).art, t("altBackDesign", { design: designOf(backDesign).name }));
     } else if (back === "text") {
       const ph = checkoutPhone.trim();
       inner = (
@@ -877,7 +983,7 @@ export function App() {
         </div>
       );
     } else {
-      inner = <div className="blanknote">blank back</div>;
+      inner = <div className="blanknote">{t("blankBackNote")}</div>;
     }
     const mask =
       shape === "hammer"
@@ -931,10 +1037,10 @@ export function App() {
     if (!frontGen || !nameMatches) {
       setNameErr(
         !name.trim()
-          ? "Add a name first — it is the whole point of the tag."
+          ? t("errNameEmpty")
           : frontGen
-            ? "The name changed since the generation — generate again, or pick the matching result below."
-            : "Generate the design first, so you can see the name in the artwork before ordering.",
+            ? t("errNameChanged")
+            : t("errGenerateFirst"),
       );
       nameRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -942,12 +1048,12 @@ export function App() {
     // Client-side mirror of the server's rules; the server re-checks
     // everything and its error is shown verbatim if it disagrees.
     const phoneTrimmed = checkoutPhone.trim();
-    if (!custName.trim()) return setCheckoutErr("Add your full name.");
+    if (!custName.trim()) return setCheckoutErr(t("errFullName"));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custEmail.trim()))
-      return setCheckoutErr("That email address doesn't look right — check it and try again.");
-    if (!custStreet.trim()) return setCheckoutErr("Add your street address.");
-    if (!custCity.trim()) return setCheckoutErr("Add your city.");
-    if (!custPostcode.trim()) return setCheckoutErr("Add your postcode.");
+      return setCheckoutErr(t("errEmail"));
+    if (!custStreet.trim()) return setCheckoutErr(t("errStreet"));
+    if (!custCity.trim()) return setCheckoutErr(t("errCity"));
+    if (!custPostcode.trim()) return setCheckoutErr(t("errPostcode"));
     // The phone is engraved only on the "text" back, so only that back
     // requires it. For the other backs no number is sent at all — and
     // the server ignores one if it ever arrives — so a number typed
@@ -958,9 +1064,7 @@ export function App() {
         !/^[+\d][\d\s\-()]*$/.test(phoneTrimmed) ||
         (phoneTrimmed.match(/\d/g) ?? []).length < 5)
     )
-      return setCheckoutErr(
-        "Add the phone number for the back of the tag — it is the tag's whole job, so an order cannot be placed without it.",
-      );
+      return setCheckoutErr(t("errPhone"));
     setCheckoutErr("");
     createOrder.mutate({
       sessionId: sid,
@@ -988,10 +1092,10 @@ export function App() {
   const ss = Math.floor((Math.max(0, resetLeft) % 60000) / 1000);
   const backDesc =
     back === "text"
-      ? "Text & phone" + (checkoutPhone.trim() ? ` — ${checkoutPhone.trim()}` : "")
+      ? t("sumBackText") + (checkoutPhone.trim() ? ` — ${checkoutPhone.trim()}` : "")
       : back === "design"
-        ? `${designOf(backDesign).name} (+50%)`
-        : "Blank";
+        ? t("sumBackDesign", { design: designOf(backDesign).name })
+        : t("sumBackBlank");
   // The summary shows the name plainly; whether a preview still has to
   // be made is said once, as a clear next step above the Pay button —
   // not as a confusing "(not generated yet)" beside it.
@@ -999,12 +1103,12 @@ export function App() {
     ? frontGen.petName +
       (nameMatches
         ? frontGen.designId.startsWith("lettering:")
-          ? " (lettering)"
-          : " (design library)"
-        : " (name edited — generate again)")
+          ? t("sumNameLetteringSuffix")
+          : t("sumNameDesignSuffix")
+        : t("sumNameEditedSuffix"))
     : name.trim()
       ? name.trim()
-      : "— not added yet";
+      : t("sumNameNotAdded");
   // Payment opens only with a preview that matches the current name —
   // the server requires a finished generation for every order anyway.
   const previewReady = !!frontGen && nameMatches;
@@ -1025,17 +1129,25 @@ export function App() {
   return (
     <div>
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <div className="proto">Real designs, your name drawn into the artwork — made to order in Latvia.</div>
+      <div className="langbar" role="group" aria-label={t("langSwitcherLabel")}>
+        {LOCALES.map((l) => (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={l === locale}
+            onClick={() => setLocale(l)}
+          >
+            {l.toUpperCase()}
+          </button>
+        ))}
+      </div>
+      <div className="proto">{t("protoBar")}</div>
 
       <header className="hero">
         <div className="hero-copy">
           <span className="brand">LumenForge</span>
-          <h1>A name, cut deep into metal.</h1>
-          <p className="lead">
-            Pet ID tags deep-engraved with a fibre laser in our Latvian workshop — not printed, not
-            surface-marked. Your pet&rsquo;s name is woven into the artwork on the front, your phone number
-            on the back. It will still be readable in ten years.
-          </p>
+          <h1>{t("heroTitle")}</h1>
+          <p className="lead">{t("heroLead")}</p>
           <a
             className="cta"
             href="#create"
@@ -1047,67 +1159,64 @@ export function App() {
               pickStyle("norse-viking");
             }}
           >
-            Create your tag
+            {t("heroCta")}
           </a>
-          <p className="heroline">
-            From €27 • Free text engraving on the back • Made in Latvia • Ready in 2–3 business days
-          </p>
+          <p className="heroline">{t("heroLine")}</p>
           <div className="trust">
-            <div><b>6,371</b><span>tags sold on Etsy</span></div>
-            <div><b>4.9 / 5</b><span>from 1,560 reviews</span></div>
-            <div><b>2–3 days</b><span>made to order</span></div>
+            <div><b>6,371</b><span>{t("trustSoldLabel")}</span></div>
+            <div><b>4.9 / 5</b><span>{t("trustReviewsLabel")}</span></div>
+            <div><b>{t("trustDaysValue")}</b><span>{t("trustMadeLabel")}</span></div>
           </div>
         </div>
-        <img className="hero-img" src={heroImg} alt="Round stainless steel dog tag deep-engraved with the name Leo in Norse knotwork lettering, on dark slate" />
+        <img className="hero-img" src={heroImg} alt={t("altHero")} />
       </header>
 
-      <section className="facts" aria-label="What you get">
-        <div><b>2 mm solid metal</b><span>Stainless steel, brass or copper — no plating to wear off</span></div>
-        <div><b>Deep fibre-laser engraving</b><span>Cut into the metal, readable after years on a collar</span></div>
-        <div><b>Phone number included</b><span>Back text engraving at no extra cost</span></div>
-        <div><b>Ring &amp; gift tin</b><span>Split ring fitted, presented in a metal tin</span></div>
+      <section className="facts" aria-label={t("factsLabel")}>
+        <div><b>{t("fact1Title")}</b><span>{t("fact1Sub")}</span></div>
+        <div><b>{t("fact2Title")}</b><span>{t("fact2Sub")}</span></div>
+        <div><b>{t("fact3Title")}</b><span>{t("fact3Sub")}</span></div>
+        <div><b>{t("fact4Title")}</b><span>{t("fact4Sub")}</span></div>
       </section>
 
       <main className="config" id="create">
         <div className="wrap">
-          <h2>Create your tag</h2>
-          <p className="sub">
-            Pick a design, add your pet&rsquo;s name, and see it in the real artwork before you order.
-          </p>
+          <h2>{t("configTitle")}</h2>
+          <p className="sub">{t("configSub")}</p>
 
           <div className="layout">
-            <div className="stage" aria-label="Live preview">
+            <div className="stage" aria-label={t("ariaLivePreview")}>
               <div className={`stage-tag${generating ? " generating" : ""}`}>{tagView(side)}</div>
               {side === "front" && mode === "lettering" && !frontGen && (
                 <>
                   <p className="stage-ai">
-                    {letteringStyleOf(styleId).name} · Example: {letteringStyleOf(styleId).tagSampleName}
+                    {t("stageExample", {
+                      style: letteringStyleOf(styleId).name,
+                      name: letteringStyleOf(styleId).tagSampleName,
+                    })}
                   </p>
                   <p className="stage-sample-note">
                     {name.trim()
-                      ? `Preview ${name.trim()} in this style.`
-                      : "Enter your pet’s name to preview this style."}
+                      ? t("stagePreviewInStyle", { name: name.trim() })
+                      : t("stageEnterName")}
                   </p>
                 </>
               )}
               {side === "front" && frontGen && (
                 <p className="stage-ai">
-                  {mode === "lettering" ? "Lettering" : "Design library"} · {frontGen.petName}
+                  {mode === "lettering" ? t("stageModeLettering") : t("modeLibraryName")} · {frontGen.petName}
                 </p>
               )}
               {side === "front" && frontGen && (
-                <p className="stage-check">
-                  Check the name in the preview letter by letter — accents included — before ordering.
-                </p>
+                <p className="stage-check">{t("stageCheck")}</p>
               )}
               <div className="side-tabs">
-                <button type="button" aria-pressed={side === "front"} onClick={() => setSide("front")}>Front</button>
-                <button type="button" aria-pressed={side === "back"} onClick={() => setSide("back")}>Back</button>
+                <button type="button" aria-pressed={side === "front"} onClick={() => setSide("front")}>{t("sideFront")}</button>
+                <button type="button" aria-pressed={side === "back"} onClick={() => setSide("back")}>{t("sideBack")}</button>
               </div>
               <div className="stage-meta">
                 <span className="what">
-                  {labelOf(SHAPES, shape)} · {effectiveSize} mm · {labelOf(METALS, metal)}
-                  {scale !== 100 ? ` · design ${scale}%` : ""}
+                  {shapeName(shape)} · {effectiveSize} mm · {metalName(metal)}
+                  {scale !== 100 ? ` · ${t("stageDesignScale", { scale })}` : ""}
                 </span>
                 <span className="price">{eur(total)}</span>
               </div>
@@ -1115,11 +1224,9 @@ export function App() {
 
             <div>
               <section className="step">
-                <h3><span className="n">01</span> Size &amp; metal</h3>
-                <p className="hint">
-                  Every tag is the classic round disc — pick the diameter that suits your dog.
-                </p>
-                <p className="group-label">Size</p>
+                <h3><span className="n">01</span> {t("step1Title")}</h3>
+                <p className="hint">{t("step1Hint")}</p>
+                <p className="group-label">{t("groupSize")}</p>
                 {opts(
                   [20, 25, 30, 35, 40].map((s) => ({
                     id: String(s),
@@ -1130,43 +1237,40 @@ export function App() {
                   (id) => setSize(Number(id)),
                 )}
                 <details className="sizehelp">
-                  <summary>Which size for my dog?</summary>
-                  <img src={sizesImg} alt="Five round tags from 20 to 40 millimetres next to a centimetre ruler, true to scale" />
-                  <p>
-                    20–25 mm suits cats and small dogs, 30 mm is the classic medium-dog size, 35–40 mm gives
-                    large dogs — and long names — room to breathe.
-                  </p>
+                  <summary>{t("sizeHelpSummary")}</summary>
+                  <img src={sizesImg} alt={t("altSizes")} />
+                  <p>{t("sizeHelpText")}</p>
                 </details>
-                <p className="group-label">Metal</p>
-                {opts([...METALS], metal, setMetal)}
+                <p className="group-label">{t("groupMetal")}</p>
+                {opts(metalItems, metal, setMetal)}
                 <label className="field" style={{ maxWidth: 420 }}>
-                  Delivery country
+                  {t("fieldDeliveryCountry")}
                   <select
                     value={custCountry}
                     onChange={(e) => setCustCountry(e.target.value)}
-                    aria-label="Delivery country"
+                    aria-label={t("fieldDeliveryCountry")}
                   >
                     {COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code}>{c.name}</option>
+                      <option key={c.code} value={c.code}>{countryLabel(c.code)}</option>
                     ))}
                   </select>
                 </label>
                 <p className="hint">
-                  Shipping to {countryName(custCountry)}: {eurExact(delivery)}.
+                  {t("shippingTo", { country: countryLabel(custCountry), price: eurExact(delivery) })}
                 </p>
               </section>
 
               <section className="step">
-                <h3><span className="n">02</span> Choose a design</h3>
-                <div className="opts" role="group" aria-label="How the front artwork is made">
+                <h3><span className="n">02</span> {t("step2Title")}</h3>
+                <div className="opts" role="group" aria-label={t("ariaFrontMode")}>
                   <button
                     type="button"
                     className="opt"
                     aria-pressed={mode === "library"}
                     onClick={() => pickMode("library")}
                   >
-                    Design library
-                    <small>A drawn motif, your name edited into it</small>
+                    {t("modeLibraryName")}
+                    <small>{t("modeLibrarySub")}</small>
                   </button>
                   <button
                     type="button"
@@ -1174,25 +1278,19 @@ export function App() {
                     aria-pressed={mode === "lettering"}
                     onClick={() => pickMode("lettering")}
                   >
-                    Lettering style
-                    <small>The name itself, drawn as the artwork</small>
+                    {t("modeLetteringName")}
+                    <small>{t("modeLetteringSub")}</small>
                   </button>
                 </div>
                 {mode === "library" ? (
                   <>
-                    <p className="hint">
-                      Browse the workshop library — the names in the photos are examples; yours takes
-                      their place.
-                    </p>
-                    <DesignLibrary current={design} onPick={pickDesign} label="Front design library" />
+                    <p className="hint">{t("libraryHint")}</p>
+                    <DesignLibrary current={design} onPick={pickDesign} label={t("libraryLabelFront")} t={t} />
                   </>
                 ) : (
                   <>
-                    <p className="hint">
-                      Pick the lettering style your pet&rsquo;s name will be drawn in. Each card shows
-                      the name &ldquo;LumenForge&rdquo; drawn in that style.
-                    </p>
-                    <div className="style-cards" role="group" aria-label="Lettering styles">
+                    <p className="hint">{t("letteringHint")}</p>
+                    <div className="style-cards" role="group" aria-label={t("ariaLetteringStyles")}>
                       {LETTERING_STYLES.map((s) => (
                         <button
                           key={s.id}
@@ -1203,12 +1301,12 @@ export function App() {
                         >
                           <img
                             src={s.sample}
-                            alt={`“LumenForge” drawn in ${s.name} lettering style`}
+                            alt={t("altStyleCard", { style: s.name })}
                             loading="lazy"
                           />
                           <span>
                             {s.name}
-                            <small>{s.sub}</small>
+                            <small>{styleSub(s.id)}</small>
                           </span>
                         </button>
                       ))}
@@ -1217,8 +1315,8 @@ export function App() {
                 )}
                 <div className="scalebox">
                   <div className="row">
-                    <label htmlFor="designScale">Design scale</label>
-                    <button className="reset" type="button" onClick={() => setScale(100)}>Reset</button>
+                    <label htmlFor="designScale">{t("scaleLabel")}</label>
+                    <button className="reset" type="button" onClick={() => setScale(100)}>{t("scaleReset")}</button>
                     <span className="val">{scale}%</span>
                   </div>
                   <input
@@ -1228,41 +1326,36 @@ export function App() {
                     max={130}
                     step={5}
                     value={scale}
-                    aria-label="Design scale, percent"
+                    aria-label={t("scaleAria")}
                     onChange={(e) => setScale(Number(e.target.value))}
                   />
-                  <div className="ends"><span>70% · more metal around it</span><span>130% · fills the tag</span></div>
-                  <p>Scales the artwork — name included — inside the tag. The same scale is used if you add a design on the back as well.</p>
+                  <div className="ends"><span>{t("scaleMin")}</span><span>{t("scaleMax")}</span></div>
+                  <p>{t("scaleNote")}</p>
                 </div>
               </section>
 
               <section className="step">
                 <h3>
                   <span className="n">03</span>{" "}
-                  {mode === "lettering"
-                    ? "Your pet's name, drawn as lettering"
-                    : "Your pet's name, edited into the design"}
+                  {mode === "lettering" ? t("step3TitleLettering") : t("step3TitleLibrary")}
                 </h3>
-                <p className="hint">
-                  Enter your pet&rsquo;s name and preview your personalised design before ordering.
-                  Every design is checked by hand before engraving.
-                </p>
+                <p className="hint">{t("step3Hint")}</p>
                 {mode === "lettering" && (
                   <figure className="style-sample">
                     <img
                       src={letteringStyleOf(styleId).sample}
-                      alt={`“LumenForge” drawn in ${letteringStyleOf(styleId).name} lettering style — sample`}
+                      alt={t("altStyleSample", { style: letteringStyleOf(styleId).name })}
                     />
-                    <figcaption>Sample — your name will be drawn in this style</figcaption>
+                    <figcaption>{t("sampleCaption")}</figcaption>
                   </figure>
                 )}
                 <label className="field">
-                  Name for the front
+                  {t("fieldNameFront")}
                   <input
                     {...FIELDS.generateDesign.petName}
                     ref={nameRef}
                     type="text"
-                    placeholder="e.g. Freya"
+                    placeholder={t("namePlaceholder")}
                     autoComplete="off"
                     value={name}
                     onChange={(e) => {
@@ -1283,54 +1376,41 @@ export function App() {
 
                 <div className="genbox">
                   {mode === "lettering" ? (
-                    <p>
-                      Each preview draws the whole name from scratch, exactly as you type it — so check
-                      the spelling and capitalization first. Every result stays below for you to pick
-                      from.
-                    </p>
+                    <p>{t("genLetteringIntro")}</p>
                   ) : (
-                    <p>
-                      Each preview edits your name into the real design. Every result stays below for
-                      you to pick from.
-                    </p>
+                    <p>{t("genLibraryIntro")}</p>
                   )}
                   {mode === "library" && /[āčēģīķļņšūž]/i.test(name) && (
-                    <p style={{ marginTop: 10 }}>
-                      This name carries Latvian diacritics, so it is generated at a higher
-                      quality — accents are the one thing an edit can still get wrong, so check every
-                      letter and accent in the preview before ordering.
-                    </p>
+                    <p style={{ marginTop: 10 }}>{t("diacriticsNote")}</p>
                   )}
 
                   {exhausted ? (
                     <div className="cooldown">
-                      <div className="clock" aria-label={`Next generations in ${mm} minutes ${ss} seconds`}>
+                      <div className="clock" aria-label={t("ariaCooldown", { mm, ss })}>
                         {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
                       </div>
-                      <p>
-                        All 3 previews are used. The full batch of 3 returns when the countdown ends —
-                        meanwhile you can keep designing, compare your results below, and order with any
-                        of them.
-                      </p>
+                      <p>{t("cooldownText")}</p>
                     </div>
                   ) : confirming ? (
                     <div className="confirmbox">
                       {mode === "lettering" ? (
                         <p>
-                          Preview <b>“{name.trim()}”</b> in <b>{labelOf(LETTERING_STYLES, styleId)}</b>{" "}
-                          lettering? · Use 1 preview
+                          {t("confirmLettering", {
+                            name: name.trim(),
+                            style: labelOf(LETTERING_STYLES, styleId),
+                          })}
                         </p>
                       ) : (
                         <p>
-                          Preview <b>“{name.trim()}”</b> in <b>{designOf(design).name}</b>? · Use 1 preview
+                          {t("confirmLibrary", { name: name.trim(), design: designOf(design).name })}
                         </p>
                       )}
                       {remaining === 1 && (
                         <p>
                           <b>
                             {resetting
-                              ? `Last free preview. All 3 previews return in ${resetMins} min.`
-                              : "Last free preview. More previews will be available in 30 minutes."}
+                              ? t("lastPreviewReset", { mins: resetMins })
+                              : t("lastPreviewPlain")}
                           </b>
                         </p>
                       )}
@@ -1341,10 +1421,10 @@ export function App() {
                           disabled={generating}
                           onClick={() => (mode === "lettering" ? generateLettering : generate).mutate()}
                         >
-                          Use 1 preview
+                          {t("useOnePreview")}
                         </button>
                         <button className="ghost" type="button" onClick={() => setConfirming(false)}>
-                          Edit name
+                          {t("editName")}
                         </button>
                       </div>
                     </div>
@@ -1357,38 +1437,48 @@ export function App() {
                           disabled={generating || stateQuery.isPending}
                           onClick={askGenerate}
                         >
-                          {generating ? "Generating…" : "Preview my design"}
+                          {generating ? t("generatingEllipsis") : t("previewMyDesign")}
                         </button>
                       </div>
                       <p className="preview-counter" aria-live="polite">
                         {stateQuery.isPending
-                          ? "Checking your previews…"
+                          ? t("counterChecking")
                           : resetting
-                            ? `${remaining} free preview${remaining === 1 ? "" : "s"} remaining · All 3 back in ${resetMins} min. A failed preview never uses an attempt.`
-                            : `${remaining} free preview${remaining === 1 ? "" : "s"} remaining · All 3 return 30 minutes after your first preview. A failed preview never uses an attempt.`}
+                            ? remaining === 1
+                              ? t("counterResetOne", { mins: resetMins })
+                              : t("counterResetOther", { count: remaining, mins: resetMins })
+                            : remaining === 1
+                              ? t("counterFullOne")
+                              : t("counterFullOther", { count: remaining })}
                       </p>
                     </>
                   )}
 
                   {generating && (
                     <p className="genstatus" aria-live="polite">
-                      {mode === "lettering" ? (
-                        <>
-                          AI is drawing “{name.trim()}” in {labelOf(LETTERING_STYLES, styleId)} lettering
-                          {genStarted ? ` — ${Math.max(0, Math.floor((now - genStarted) / 1000))}s` : ""}. This
-                          takes a minute or two; the result will appear below when it is ready.
-                        </>
-                      ) : (
-                        <>
-                          AI is editing “{name.trim()}” into {designOf(design).name}
-                          {genStarted ? ` — ${Math.max(0, Math.floor((now - genStarted) / 1000))}s` : ""}. This
-                          takes a minute or two; the result will appear below when it is ready.
-                        </>
-                      )}
+                      {mode === "lettering"
+                        ? t("genStatusLettering", {
+                            name: name.trim(),
+                            style: labelOf(LETTERING_STYLES, styleId),
+                            time: genStarted
+                              ? t("genTimeSuffix", {
+                                  s: Math.max(0, Math.floor((now - genStarted) / 1000)),
+                                })
+                              : "",
+                          })
+                        : t("genStatusLibrary", {
+                            name: name.trim(),
+                            design: designOf(design).name,
+                            time: genStarted
+                              ? t("genTimeSuffix", {
+                                  s: Math.max(0, Math.floor((now - genStarted) / 1000)),
+                                })
+                              : "",
+                          })}
                     </p>
                   )}
                   {!generating && notice && (
-                    <p className={`genstatus${notice.startsWith("Done") ? " done" : ""}`} aria-live="polite">
+                    <p className={`genstatus${noticeDone ? " done" : ""}`} aria-live="polite">
                       {notice}
                     </p>
                   )}
@@ -1396,14 +1486,17 @@ export function App() {
 
                 {generations.length > 0 && (
                   <>
-                    <p className="group-label">Your generations</p>
+                    <p className="group-label">{t("groupYourGenerations")}</p>
                     <div className="history">
                       {generations.map((g) => (
                         <button
                           key={g.id}
                           type="button"
                           aria-pressed={g.id === activeGenId}
-                          aria-label={`Use generation ${g.petName} in ${generationLabel(g.designId)}`}
+                          aria-label={t("ariaUseGeneration", {
+                            name: g.petName,
+                            label: generationLabel(g.designId),
+                          })}
                           onClick={() => {
                             if (g.designId.startsWith("lettering:")) {
                               const [genStyleId] = g.designId
@@ -1438,17 +1531,16 @@ export function App() {
                 )}
 
                 <p className="hint" style={{ marginTop: 14 }}>
-                  Please check every letter and accent before ordering — every design is also checked
-                  by hand before engraving.
+                  {t("checkHintBottom")}
                 </p>
               </section>
 
               <section className="step">
-                <h3><span className="n">04</span> The back</h3>
+                <h3><span className="n">04</span> {t("step4Title")}</h3>
                 {opts(
-                  BACKS.map((option) =>
+                  backItems.map((option) =>
                     option.id === "design"
-                      ? { ...option, sub: `Same tag · Back design +${eurExact(base * 0.5)}` }
+                      ? { ...option, sub: t("backDesignSubPrice", { price: eurExact(base * 0.5) }) }
                       : option,
                   ),
                   back,
@@ -1460,21 +1552,21 @@ export function App() {
                 {back === "text" && (
                   <>
                     <label className="field">
-                      First line
+                      {t("fieldFirstLine")}
                       <input {...FIELDS.createOrder.backLine1} type="text" value={line1} autoComplete="off"
                         onChange={(e) => { setLine1(e.target.value); setSide("back"); }} />
                     </label>
                     <div className="phone-display">
-                      Phone number
+                      {t("phoneLabel")}
                       <p className="phone-value">
                         {checkoutPhone.trim() ? (
                           <b>{checkoutPhone.trim()}</b>
                         ) : (
-                          <span>Not added yet — it is entered once, in the delivery form below.</span>
+                          <span>{t("phoneNotAdded")}</span>
                         )}
                         {checkoutFormVisible && (
                           <button type="button" className="edit-link" onClick={editPhone}>
-                            Edit
+                            {t("edit")}
                           </button>
                         )}
                       </p>
@@ -1484,13 +1576,13 @@ export function App() {
                 {back === "design" && (
                   <>
                     <p className="hint" style={{ marginTop: 14 }}>
-                      Pick the design for the back by theme. It is engraved as the library artwork; a phone number
-                      can be added under it in the workshop if you ask.
+                      {t("backDesignHint")}
                     </p>
                     <DesignLibrary
                       current={backDesign}
                       onPick={(id) => { setBackDesign(id); setSide("back"); }}
-                      label="Back design library"
+                      label={t("libraryLabelBack")}
+                      t={t}
                     />
                   </>
                 )}
@@ -1501,113 +1593,124 @@ export function App() {
 
         <section className="final">
           <div className="wrap">
-            <h2 style={{ textAlign: "center" }}>Your tag</h2>
+            <h2 style={{ textAlign: "center" }}>{t("finalTitle")}</h2>
             <div className="pair">
-              <figure>{tagView("front")}<figcaption>Front</figcaption></figure>
-              <figure>{tagView("back")}<figcaption>Back</figcaption></figure>
+              <figure>{tagView("front")}<figcaption>{t("sideFront")}</figcaption></figure>
+              <figure>{tagView("back")}<figcaption>{t("sideBack")}</figcaption></figure>
             </div>
             <div className="summary">
               <table>
                 <tbody>
                   <tr>
-                    <td>Design</td>
+                    <td>{t("sumDesign")}</td>
                     <td>
                       {mode === "lettering"
-                        ? `Lettering — ${labelOf(LETTERING_STYLES, styleId)} · ${LETTERING_SHAPE_NAMES[letteringShape]}`
+                        ? t("sumDesignLettering", {
+                            style: labelOf(LETTERING_STYLES, styleId),
+                            shape: letteringShapeName(letteringShape),
+                          })
                         : designOf(design).name}
                     </td>
                   </tr>
-                  <tr><td>Design scale</td><td>{scale}%</td></tr>
-                  <tr><td>Name</td><td>{nameDesc}</td></tr>
-                  <tr><td>Shape &amp; size</td><td>{labelOf(SHAPES, shape)}, {effectiveSize} mm</td></tr>
-                  <tr><td>Metal</td><td>{labelOf(METALS, metal)}, 2 mm</td></tr>
+                  <tr><td>{t("sumScale")}</td><td>{scale}%</td></tr>
+                  <tr><td>{t("sumName")}</td><td>{nameDesc}</td></tr>
+                  <tr><td>{t("sumShapeSize")}</td><td>{shapeName(shape)}, {effectiveSize} mm</td></tr>
+                  <tr><td>{t("sumMetal")}</td><td>{t("sumMetalValue", { metal: metalName(metal) })}</td></tr>
                   <tr>
-                    <td>Back</td>
+                    <td>{t("sumBack")}</td>
                     <td>
                       {backDesc}
                       {back === "text" && checkoutFormVisible && (
                         <button type="button" className="edit-link" onClick={editPhone}>
-                          Edit
+                          {t("edit")}
                         </button>
                       )}
                     </td>
                   </tr>
-                  <tr><td>Tag</td><td className="r">{eur(base)}</td></tr>
-                  {back === "design" && <tr><td>Design on the back</td><td className="r">{eur(base * 0.5)}</td></tr>}
-                  <tr><td>Delivery to {countryName(custCountry)}</td><td className="r">{eur(delivery)}</td></tr>
-                  <tr className="total"><td>Total</td><td className="r">{eur(grandTotal)}</td></tr>
+                  <tr><td>{t("sumTag")}</td><td className="r">{eur(base)}</td></tr>
+                  {back === "design" && <tr><td>{t("sumBackDesignRow")}</td><td className="r">{eur(base * 0.5)}</td></tr>}
+                  <tr><td>{t("sumDeliveryTo", { country: countryLabel(custCountry) })}</td><td className="r">{eur(delivery)}</td></tr>
+                  <tr className="total"><td>{t("sumTotal")}</td><td className="r">{eur(grandTotal)}</td></tr>
                 </tbody>
               </table>
             </div>
 
             {returnOrder?.status === "paid" ? (
               <div className="order-note" role="status">
-                <h3>Payment confirmed — thank you</h3>
+                <h3>{t("paidTitle")}</h3>
                 <p>
-                  Order <b>{returnOrder.id}</b> is paid ({eur(returnOrder.totalEur)}, delivery included) and
-                  the workshop has it now: {returnOrder.petName}, {returnOrder.sizeMm} mm,{" "}
-                  {labelOf(METALS, returnOrder.metal)}. A confirmation email is on its way to you — your tag
-                  is made in 2–3 business days, then posted with tracking.
+                  {t("orderWord")} <b>{returnOrder.id}</b>{" "}
+                  {t("paidBody", {
+                    total: eur(returnOrder.totalEur),
+                    name: returnOrder.petName,
+                    size: returnOrder.sizeMm,
+                    metal: metalName(returnOrder.metal),
+                  })}
                 </p>
               </div>
             ) : showNotCompleted ? (
               <div className="order-note" role="status">
-                <h3>Payment not completed</h3>
+                <h3>{t("notCompletedTitle")}</h3>
                 <p>
-                  Order <b>{returnOrder.id}</b> is saved with the workshop — tag{" "}
-                  {eur(returnOrder.productPriceEur)}, delivery {eur(returnOrder.deliveryPriceEur)}, total{" "}
-                  {eur(returnOrder.totalEur)} — but Stripe has not confirmed a payment for it, so{" "}
-                  <b>nothing has been charged</b>. You can finish paying on Stripe&rsquo;s secure page:
+                  {t("orderWord")} <b>{returnOrder.id}</b>{" "}
+                  {t("notCompletedBody", {
+                    tag: eur(returnOrder.productPriceEur),
+                    delivery: eur(returnOrder.deliveryPriceEur),
+                    total: eur(returnOrder.totalEur),
+                  })}{" "}
+                  <b>{t("notChargedBold")}</b>
+                  {t("notCompletedEnd")}
                 </p>
                 <p>
                   <a className="cta checkout" href={returnOrder.checkoutUrl ?? undefined}>
-                    Complete payment — {eur(returnOrder.totalEur)}
+                    {t("completePayment", { total: eur(returnOrder.totalEur) })}
                   </a>
                 </p>
               </div>
             ) : returnOrder?.status === "awaiting_payment" ? (
               <div className="order-note" role="status">
-                <h3>Confirming your payment…</h3>
+                <h3>{t("confirmingTitle")}</h3>
                 <p>
-                  Order <b>{returnOrder.id}</b> — we are checking the payment with Stripe now. This page
-                  updates itself as soon as Stripe confirms; it can take a moment.
+                  {t("orderWord")} <b>{returnOrder.id}</b> {t("confirmingBody")}
                 </p>
               </div>
             ) : placed?.status === "payment_setup_pending" ? (
               placedOrder?.checkoutError || placedGiveUp ? (
                 <div className="order-note" role="status">
-                  <h3>Your order is saved — the payment link could not be prepared</h3>
+                  <h3>{t("pendingErrorTitle")}</h3>
                   <p>
-                    Your order <b>{placed.orderId}</b> is recorded with the workshop — tag{" "}
-                    {eur(placed.productPriceEur)}, delivery {eur(placed.deliveryPriceEur)}, total{" "}
-                    {eur(placed.totalEur)} — with the design exactly as
-                    you made it, and <b>nothing has been charged</b>.{" "}
-                    {placedOrder?.checkoutError ??
-                      "We could not prepare the secure payment link this time — please contact us and we will send you a payment link for this order."}
+                    {t("orderWord")} <b>{placed.orderId}</b>{" "}
+                    {t("pendingErrorBody", {
+                      tag: eur(placed.productPriceEur),
+                      delivery: eur(placed.deliveryPriceEur),
+                      total: eur(placed.totalEur),
+                    })}{" "}
+                    <b>{t("notChargedBold")}</b>.{" "}
+                    {placedOrder?.checkoutError ?? t("pendingErrorFallback")}
                   </p>
                 </div>
               ) : (
                 <div className="order-note" role="status">
-                  <h3>Preparing your secure payment…</h3>
+                  <h3>{t("pendingPrepTitle")}</h3>
                   <p>
-                    Your order <b>{placed.orderId}</b> is saved — tag {eur(placed.productPriceEur)},
-                    delivery {eur(placed.deliveryPriceEur)}, total {eur(placed.totalEur)}. In a moment
-                    you will be taken to Stripe&rsquo;s secure payment page; nothing is charged until you
-                    pay there.
+                    {t("orderWord")} <b>{placed.orderId}</b>{" "}
+                    {t("pendingPrepBody", {
+                      tag: eur(placed.productPriceEur),
+                      delivery: eur(placed.deliveryPriceEur),
+                      total: eur(placed.totalEur),
+                    })}
                   </p>
                 </div>
               )
             ) : (
               <div className="checkout-panel">
-                <h3><span className="n">05</span> Delivery &amp; payment</h3>
+                <h3><span className="n">05</span> {t("step5Title")}</h3>
                 <p className="hint">
-                  {back === "text"
-                    ? "Where the tag is going. The phone number below is the one engraved on the back of the tag — it is what brings your pet home."
-                    : "Where the tag is going."}
+                  {back === "text" ? t("checkoutHintText") : t("checkoutHintPlain")}
                 </p>
                 <div className="checkout-grid">
                   <label className="field">
-                    Full name
+                    {t("fieldFullName")}
                     <input
                       {...FIELDS.createOrder.customer.fullName}
                       type="text"
@@ -1617,7 +1720,7 @@ export function App() {
                     />
                   </label>
                   <label className="field">
-                    Email
+                    {t("fieldEmail")}
                     <input
                       {...FIELDS.createOrder.customer.email}
                       type="email"
@@ -1629,7 +1732,7 @@ export function App() {
                   </label>
                   {back === "text" && (
                     <label className="field">
-                      Phone number for the back of the tag (required)
+                      {t("fieldPhoneBack")}
                       <input
                         {...FIELDS.createOrder.backPhone}
                         ref={phoneRef}
@@ -1642,19 +1745,19 @@ export function App() {
                     </label>
                   )}
                   <label className="field">
-                    Country
+                    {t("fieldCountry")}
                     <select
                       value={custCountry}
                       onChange={(e) => setCustCountry(e.target.value)}
-                      aria-label="Delivery country"
+                      aria-label={t("fieldDeliveryCountry")}
                     >
                       {COUNTRIES.map((c) => (
-                        <option key={c.code} value={c.code}>{c.name}</option>
+                        <option key={c.code} value={c.code}>{countryLabel(c.code)}</option>
                       ))}
                     </select>
                   </label>
                   <label className="field">
-                    Street address
+                    {t("fieldStreet")}
                     <input
                       {...FIELDS.createOrder.customer.street}
                       type="text"
@@ -1664,7 +1767,7 @@ export function App() {
                     />
                   </label>
                   <label className="field">
-                    City
+                    {t("fieldCity")}
                     <input
                       {...FIELDS.createOrder.customer.city}
                       type="text"
@@ -1674,7 +1777,7 @@ export function App() {
                     />
                   </label>
                   <label className="field">
-                    Postcode
+                    {t("fieldPostcode")}
                     <input
                       {...FIELDS.createOrder.customer.postcode}
                       type="text"
@@ -1685,24 +1788,24 @@ export function App() {
                   </label>
                 </div>
                 <div className="checkout-breakdown" aria-live="polite">
-                  <div><span>Tag — {effectiveSize} mm, {labelOf(METALS, metal)}{back === "design" ? ", design on both sides" : ""}</span><b>{eur(total)}</b></div>
-                  <div><span>Delivery to {countryName(custCountry)}</span><b>{eur(delivery)}</b></div>
-                  <div className="grand"><span>Total</span><b>{eur(grandTotal)}</b></div>
+                  <div><span>{t("breakdownTag", { size: effectiveSize, metal: metalName(metal) })}{back === "design" ? t("breakdownBothSides") : ""}</span><b>{eur(total)}</b></div>
+                  <div><span>{t("breakdownDelivery", { country: countryLabel(custCountry) })}</span><b>{eur(delivery)}</b></div>
+                  <div className="grand"><span>{t("breakdownTotal")}</span><b>{eur(grandTotal)}</b></div>
                 </div>
                 {!previewReady && (
                   <div className="next-step" role="note">
                     <p>
-                      <b>One step before payment:</b>{" "}
+                      <b>{t("nextStepBold")}</b>{" "}
                       {!name.trim()
-                        ? "add your pet's name and preview the design, so you can check the name in the artwork before paying."
+                        ? t("nextStepNoName")
                         : frontGen
-                          ? "the name changed since the preview was made — preview it again, so what you pay for is exactly what you saw."
-                          : `preview “${name.trim()}”, so you can check the name in the artwork before paying.`}
+                          ? t("nextStepChanged")
+                          : t("nextStepPreview", { name: name.trim() })}
                     </p>
                     <button type="button" className="ghost" onClick={goToPreview}>
                       {name.trim()
-                        ? `Preview “${name.trim()}” before payment`
-                        : "Add the name & preview the design"}
+                        ? t("nextStepBtnPreview", { name: name.trim() })
+                        : t("nextStepBtnAdd")}
                     </button>
                   </div>
                 )}
@@ -1713,12 +1816,9 @@ export function App() {
                   disabled={createOrder.isPending || !previewReady}
                   onClick={placeOrder}
                 >
-                  {createOrder.isPending ? "Placing your order…" : `Pay ${eur(grandTotal)}`}
+                  {createOrder.isPending ? t("payPlacing") : t("payButton", { total: eur(grandTotal) })}
                 </button>
-                <p className="fineprint">
-                  Payment is taken securely by card when you pay. Made to order in 2–3 business days ·
-                  split ring and presentation tin included.
-                </p>
+                <p className="fineprint">{t("fineprint")}</p>
               </div>
             )}
           </div>
@@ -1726,58 +1826,35 @@ export function App() {
       </main>
 
       <section className="story">
-        <img src={collarImg} alt="Engraved Leo knotwork tag hanging from a black dog's brown leather collar" />
+        <img src={collarImg} alt={t("altCollar")} />
         <div className="txt">
-          <h2>Made one at a time, in Latvia</h2>
-          <p>
-            Every tag starts as a blank disc of 2 mm metal. The name is set into the artwork, the fibre laser
-            cuts the design deep into the surface in fine cross-hatch passes, and the tag is finished, fitted
-            with a split ring and packed in a presentation tin.
-          </p>
-          <p>
-            How the name gets in: for a library design, only the name area of the original artwork is
-            redrawn in the design&rsquo;s own lettering — every pixel outside it stays exactly as drawn —
-            and the result is traced into the vector file the laser engraves from. In lettering mode the
-            whole name is drawn from scratch in the chosen style, then cleaned and traced the same way.
-            That file is attached to your order, so what you previewed is what gets engraved.
-          </p>
-          <p>
-            We have sold more than six thousand tags through our Etsy shop. This page is the same workshop,
-            without the marketplace in between.
-          </p>
+          <h2>{t("storyTitle")}</h2>
+          <p>{t("storyP1")}</p>
+          <p>{t("storyP2")}</p>
+          <p>{t("storyP3")}</p>
         </div>
       </section>
 
       <footer>
         <span className="brand">LumenForge</span>
-        Deep-engraved pet tags · Handmade in Latvia · Also on{" "}
-        <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">Etsy</a> and
-        Instagram @lumen_forgeeu
+        {t("footerTagline")}{" "}
+        <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">Etsy</a>{" "}
+        {t("footerAnd")} Instagram @lumen_forgeeu
         <div className="foot-info">
           <p>
-            <b>Contact</b> — Questions about an order? Write to{" "}
+            <b>{t("footContactLabel")}</b> — {t("footContactText")}{" "}
             <a href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a>.
           </p>
           <p>
-            <b>Made to order</b> — Every tag is personalised and made to order in 2–3 business
-            days. Because each tag is made to your specification, it cannot be returned or
-            exchanged unless it arrives faulty or different from what you ordered. If something
-            is wrong, contact us within 14 days of delivery and we will remake or refund it.
+            <b>{t("footMadeLabel")}</b> — {t("footMadeText")}
           </p>
           <p>
-            <b>Delivery</b> — Latvia €5.90 · EU €9.70 · UK &amp; Norway €9.90 · USA €20.00 ·
-            rest of world €20.00. Delivery times depend on the destination and postal service;
-            customs charges outside the EU, if any, are the buyer&rsquo;s.
+            <b>{t("footDeliveryLabel")}</b> — {t("footDeliveryText")}
           </p>
           <p>
-            <b>Privacy</b> — We use your name, address, email and phone number only to make and
-            deliver your order and to contact you about it. Payment is processed by Stripe; we
-            never see your card details. We do not sell your data.
+            <b>{t("footPrivacyLabel")}</b> — {t("footPrivacyText")}
           </p>
-          <p>
-            LumenForge is operated by SIA ILA Factory, reg. no. 50203161981, Nākotnes iela 1,
-            Ķekava, LV-2123, Latvia.
-          </p>
+          <p>{t("footCompany")}</p>
         </div>
       </footer>
     </div>
