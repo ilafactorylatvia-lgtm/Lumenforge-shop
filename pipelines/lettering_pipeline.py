@@ -78,56 +78,67 @@ STYLES = {
         "flowing letterforms, controlled angular accents and an integrated "
         "swooping underline. Use a few purposeful graphic flourishes. Keep "
         "every letter distinct and readable."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Luxury Calligraphy": (
         "Create refined custom calligraphic lettering with graceful connected "
         "strokes, elegant swashes and balanced flourishes. Use sufficiently "
         "sturdy strokes and open counters for small-scale engraving."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Gothic Blackletter": (
         "Create bold Gothic blackletter typography with angular strokes, "
         "distinctive pointed terminals and restrained medieval ornament. "
         "Keep letter counters open and the name clearly readable."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Wild West Western": (
         "Create vintage Western saloon lettering with bold slab serifs, "
         "slightly arched typography and restrained engraved scrollwork. "
         "Use strong silhouettes and generous spacing."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Norse Viking": (
         "Create strong custom lettering with angular Norse-inspired forms "
         "and a few interwoven Nordic bands. Use clear over-under crossings "
         "and broad shapes. Do not add runes or extra inscriptions."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Vintage Cartoon": (
         "Create playful vintage cartoon lettering with rounded expressive "
         "forms, lively curves and a few comic-style accent shapes. "
         "Avoid faces, speech bubbles and additional text."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Japanese Ink": (
         "Create expressive brush-inspired Latin lettering with controlled "
         "tapered strokes, balanced negative space and a restrained Japanese "
         "wave motif. Avoid Japanese characters and tiny ink splatters."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Art Nouveau": (
         "Create elegant Art Nouveau lettering with flowing whiplash curves, "
         "stylized leaves and botanical tendrils integrated around the name. "
         "Keep the composition balanced and the strokes robust."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Cyberpunk Tech": (
         "Create futuristic geometric lettering with angular cuts, precise "
         "parallel accents and restrained technical linework. Avoid tiny "
         "circuit details and unreadable letter breaks."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Luxury Monogram": (
         "Create a sophisticated custom wordmark using refined interlocking "
-        "letterforms and elegant ornamental framing. Preserve the full name "
+        "letterforms and elegant ornamental flourishes. Preserve the full name "
         "in its original order, with every letter readable."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Celtic Nordic Ornamental": (
         "Create original readable lettering framed by elegant Celtic and "
         "Nordic knotwork, broad interwoven bands and balanced curves. "
         "Use deliberate crossings and generous open spaces."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Egyptian": (
         "Create bold ancient Egyptian-inspired lettering with strong "
@@ -141,20 +152,23 @@ STYLES = {
         "round motif above, behind or around the name. The circular "
         "composition area stays invisible; only the lettering and the "
         "Egyptian accents are drawn."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Greek Mythology": (
         "Create classical Greek-inspired lettering with chiselled marble "
-        "forms, elegant flared terminals and a restrained laurel or "
+        "forms, elegant flared terminals and a restrained laurel branch or "
         "meander (Greek key) motif. Keep the lettering dignified, well "
         "spaced and clearly readable. Avoid extra inscriptions and "
         "fine cracks or texture."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Roman Legion": (
         "Create strong Roman imperial lettering with carved capital "
-        "forms, sharp serifs and a restrained laurel or eagle-wing "
+        "forms, sharp serifs and a restrained laurel branch or eagle-wing "
         "accent. Keep the composition disciplined and symmetrical, "
         "with bold strokes suited to engraving. Avoid extra Latin "
         "words and tiny details."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Medieval Knight": (
         "Create heraldic medieval lettering with strong upright forms, "
@@ -162,6 +176,7 @@ STYLES = {
         "Keep every letter bold, upright and clearly readable, with "
         "generous counters for engraving. Avoid busy heraldic scenes "
         "and tiny ornament."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Pirate": (
         "Create adventurous pirate lettering with bold weathered "
@@ -169,6 +184,7 @@ STYLES = {
         "accent. Keep the name large, legible and well balanced, with "
         "sturdy strokes. Avoid finely detailed skulls, extra words "
         "and tiny splinters."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Steampunk": (
         "Create Victorian steampunk lettering with bold mechanical "
@@ -176,13 +192,15 @@ STYLES = {
         "the letters. Keep the letterforms strong and readable, with "
         "details large enough for engraving. Avoid tiny gears, thin "
         "spokes and clutter."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Space Sci-Fi": (
         "Create clean futuristic space lettering with smooth "
-        "aerodynamic forms, a restrained orbit ring or star accent "
+        "aerodynamic forms, a restrained orbit arc or star accent "
         "and generous spacing. Keep the letters bold, simple and "
         "clearly readable. Avoid tiny stars, thin hairline trails "
         "and busy cosmic detail."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Rock Metal": (
         "Create powerful heavy-metal lettering with sharp angular "
@@ -190,6 +208,7 @@ STYLES = {
         "letter distinct and readable, with thick strokes suited to "
         "engraving. Avoid illegible extreme distortion, dripping "
         "effects and tiny details."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
     "Art Deco": (
         "Create elegant 1920s Art Deco lettering with bold geometric "
@@ -198,6 +217,7 @@ STYLES = {
         "the lettering crisp, glamorous and clearly readable, with "
         "sturdy strokes suited to engraving. Avoid thin hairlines, "
         "tiny details and extra words."
+        " Compose the whole design round and centred, shaped to fit inside a round tag, but draw no circle outline, ring border or circular contour line anywhere in the artwork: the outer edge of the design is formed by the letters and the motif elements themselves, never by a drawn circle."
     ),
 }
 
@@ -207,7 +227,8 @@ STYLES = {
 # fit the blank it will be engraved on.
 SHAPES = {
     "round": (
-        "Fit the whole composition inside a circle. Keep every element "
+        "Fit the whole composition inside a circle. The circle is only "
+        "an invisible boundary — never draw its outline. Keep every element "
         "within a circular safe area, well inside the edge with a clear, "
         "even margin of white all around; nothing may cross or touch the "
         "circle's boundary. The name may curve gently along the bottom arc "
