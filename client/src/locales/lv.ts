@@ -114,6 +114,7 @@ export const lv: Dict = {
   styleSub_steampunk: "Viktoriāniski mehāniski burti ar zobratiem un kniedēm",
   styleSub_spaceScifi: "Tīri futūristiski burti ar orbītas riņķa akcentu",
   styleSub_rockMetal: "Asi leņķiski burti ar drosmīgu metāla enerģiju",
+  styleSub_artDeco: "Ģeometriski 1920. gadu burti ar elegantu saules staru glamūru",
 
   step3TitleLettering: "Tava mājdzīvnieka vārds, uzzīmēts kā burti",
   step3TitleLibrary: "Tava mājdzīvnieka vārds, iestrādāts dizainā",

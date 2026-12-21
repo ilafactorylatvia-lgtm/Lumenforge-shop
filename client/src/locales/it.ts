@@ -114,6 +114,7 @@ export const it: Dict = {
   styleSub_steampunk: "Lettering meccanico vittoriano con ingranaggi e rivetti",
   styleSub_spaceScifi: "Lettering futuristico pulito con un anello orbitale",
   styleSub_rockMetal: "Lettering angolare affilato con energia heavy metal",
+  styleSub_artDeco: "Lettering geometrico anni '20 con glamour a raggi di sole",
 
   step3TitleLettering: "Il nome del tuo animale, disegnato in lettering",
   step3TitleLibrary: "Il nome del tuo animale, inserito nel motivo",

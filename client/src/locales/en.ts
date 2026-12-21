@@ -126,6 +126,7 @@ export const en = {
   styleSub_steampunk: "Victorian mechanical lettering with gears and rivets",
   styleSub_spaceScifi: "Clean futuristic lettering with an orbit ring accent",
   styleSub_rockMetal: "Sharp angular lettering with bold heavy-metal energy",
+  styleSub_artDeco: "Geometric 1920s lettering with elegant sunburst glamour",
 
   // Step 03 — name & preview generation
   step3TitleLettering: "Your pet's name, drawn as lettering",

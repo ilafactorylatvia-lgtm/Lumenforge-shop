@@ -25,6 +25,7 @@ export const LETTERING_STYLE_NAMES = {
   steampunk: "Steampunk",
   "space-scifi": "Space Sci-Fi",
   "rock-metal": "Rock Metal",
+  "art-deco": "Art Deco",
 };
 
 export const METAL_NAMES = {

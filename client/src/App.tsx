@@ -67,6 +67,7 @@ import samplePirate from "./assets/style-samples/pirate.png";
 import sampleSteampunk from "./assets/style-samples/steampunk.png";
 import sampleSpaceScifi from "./assets/style-samples/space-scifi.png";
 import sampleRockMetal from "./assets/style-samples/rock-metal.png";
+import sampleArtDeco from "./assets/style-samples/art-deco.png";
 
 const FIELDS = {
   generateDesign: { petName: {} },
@@ -146,6 +147,7 @@ const LETTERING_STYLES = [
   { id: "steampunk", name: "Steampunk", sub: "Victorian mechanical lettering with gears and rivets", sample: sampleSteampunk, tagSample: sampleSteampunk, tagSampleName: "TESLA" },
   { id: "space-scifi", name: "Space Sci-Fi", sub: "Clean futuristic lettering with an orbit ring accent", sample: sampleSpaceScifi, tagSample: sampleSpaceScifi, tagSampleName: "NOVA" },
   { id: "rock-metal", name: "Rock Metal", sub: "Sharp angular lettering with bold heavy-metal energy", sample: sampleRockMetal, tagSample: sampleRockMetal, tagSampleName: "OZZY" },
+  { id: "art-deco", name: "Art Deco", sub: "Geometric 1920s lettering with elegant sunburst glamour", sample: sampleArtDeco, tagSample: sampleArtDeco, tagSampleName: "GATSBY" },
 ] as const;
 type LetteringStyleId = (typeof LETTERING_STYLES)[number]["id"];
 
@@ -287,6 +289,7 @@ const STYLE_SUB_KEYS: Record<string, DictKey> = {
   steampunk: "styleSub_steampunk",
   "space-scifi": "styleSub_spaceScifi",
   "rock-metal": "styleSub_rockMetal",
+  "art-deco": "styleSub_artDeco",
 };
 const labelOf = (list: readonly { id: string; name: string }[], id: string) =>
   list.find((i) => i.id === id)?.name ?? id;

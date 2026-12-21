@@ -114,6 +114,7 @@ export const pl: Dict = {
   styleSub_steampunk: "Wiktoriańskie mechaniczne litery z kołami zębatymi i nitami",
   styleSub_spaceScifi: "Czyste futurystyczne litery z akcentem pierścienia orbity",
   styleSub_rockMetal: "Ostre kanciaste litery z energią heavy metalu",
+  styleSub_artDeco: "Geometryczne litery lat 20. z glamourem promieni słońca",
 
   step3TitleLettering: "Imię Twojego zwierzaka narysowane jako lettering",
   step3TitleLibrary: "Imię Twojego zwierzaka wstawione we wzór",

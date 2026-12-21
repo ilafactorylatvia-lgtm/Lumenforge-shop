@@ -132,10 +132,15 @@ STYLES = {
     "Egyptian": (
         "Create bold ancient Egyptian-inspired lettering with strong "
         "carved-stone forms, subtle hieroglyph-inspired details and a "
-        "restrained sun-disc or scarab accent. Keep the letters "
+        "restrained scarab or winged accent. Keep the letters "
         "monumental, symmetrical and clearly readable, with sturdy "
         "strokes for engraving. Avoid actual hieroglyph inscriptions "
-        "and tiny details."
+        "and tiny details. IMPORTANT: draw no circle outline, ring, "
+        "disc, sun disc or round hole element anywhere in the artwork "
+        "— no circular frame or border around the composition and no "
+        "round motif above, behind or around the name. The circular "
+        "composition area stays invisible; only the lettering and the "
+        "Egyptian accents are drawn."
     ),
     "Greek Mythology": (
         "Create classical Greek-inspired lettering with chiselled marble "
@@ -185,6 +190,14 @@ STYLES = {
         "letter distinct and readable, with thick strokes suited to "
         "engraving. Avoid illegible extreme distortion, dripping "
         "effects and tiny details."
+    ),
+    "Art Deco": (
+        "Create elegant 1920s Art Deco lettering with bold geometric "
+        "letterforms, tall symmetrical capitals, stepped architectural "
+        "forms and restrained sunburst-ray or chevron accents. Keep "
+        "the lettering crisp, glamorous and clearly readable, with "
+        "sturdy strokes suited to engraving. Avoid thin hairlines, "
+        "tiny details and extra words."
     ),
 }
 
