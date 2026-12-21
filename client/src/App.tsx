@@ -97,17 +97,19 @@ type DesignId = (typeof DESIGNS)[number]["id"];
 // artwork is cleaned and traced into the production SVG.
 // Names are the owner's exact style names.
 const LETTERING_STYLES = [
-  { id: "graffiti", name: "Graffiti", sub: "Bold flowing street lettering with a swooping underline", sample: sampleGraffiti },
-  { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy },
-  { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter },
-  { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern },
-  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking },
-  { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon },
-  { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk },
-  { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau },
-  { id: "cyberpunk-tech", name: "Cyberpunk Tech", sub: "Futuristic geometric cuts and technical linework", sample: sampleCyberpunkTech },
-  { id: "luxury-monogram", name: "Luxury Monogram", sub: "Interlocking letterforms in an ornamental frame", sample: sampleLuxuryMonogram },
-  { id: "celtic-nordic-ornamental", name: "Celtic Nordic Ornamental", sub: "Lettering framed by Celtic and Nordic knotwork", sample: sampleCelticNordicOrnamental },
+  { id: "graffiti", name: "Graffiti", sub: "Bold flowing street lettering with a swooping underline", sample: sampleGraffiti, tagSample: sampleGraffiti, tagSampleName: "LumenForge" },
+  { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy, tagSample: sampleLuxuryCalligraphy, tagSampleName: "LumenForge" },
+  { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter, tagSample: sampleGothicBlackletter, tagSampleName: "LumenForge" },
+  { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern, tagSample: sampleWildWestWestern, tagSampleName: "LumenForge" },
+  // The Norse Viking tag sample is the finished LEO tag in the hero
+  // photograph, not the style's static "LumenForge" card.
+  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: heroImg, tagSampleName: "LEO" },
+  { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon, tagSample: sampleVintageCartoon, tagSampleName: "LumenForge" },
+  { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk, tagSample: sampleJapaneseInk, tagSampleName: "LumenForge" },
+  { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau, tagSample: sampleArtNouveau, tagSampleName: "LumenForge" },
+  { id: "cyberpunk-tech", name: "Cyberpunk Tech", sub: "Futuristic geometric cuts and technical linework", sample: sampleCyberpunkTech, tagSample: sampleCyberpunkTech, tagSampleName: "LumenForge" },
+  { id: "luxury-monogram", name: "Luxury Monogram", sub: "Interlocking letterforms in an ornamental frame", sample: sampleLuxuryMonogram, tagSample: sampleLuxuryMonogram, tagSampleName: "LumenForge" },
+  { id: "celtic-nordic-ornamental", name: "Celtic Nordic Ornamental", sub: "Lettering framed by Celtic and Nordic knotwork", sample: sampleCelticNordicOrnamental, tagSample: sampleCelticNordicOrnamental, tagSampleName: "LumenForge" },
 ] as const;
 type LetteringStyleId = (typeof LETTERING_STYLES)[number]["id"];
 
@@ -221,6 +223,7 @@ const HAMMER_MASK_URL = `url("data:image/svg+xml,${encodeURIComponent(
 )}")`;
 
 const eur = (n: number) => "€" + (n % 1 ? n.toFixed(2) : n);
+const eurExact = (n: number) => "€" + n.toFixed(2);
 const designOf = (id: string) => DESIGNS.find((d) => d.id === id) ?? DESIGNS[0];
 // One label for a generation wherever it is shown: a library design reads
 // as its design name, a lettering generation as "Lettering — <Style>".
@@ -770,9 +773,22 @@ export function App() {
             : `${designOf(design).name} design generated with the name ${frontGen.petName}`,
         );
       } else if (mode === "lettering") {
-        // No library artwork to preview here: in lettering mode the name
-        // itself becomes the artwork once it is generated below.
-        inner = <div className="blanknote">Your name becomes the artwork</div>;
+        // Before the customer's own generation exists, the tag carries
+        // the selected style's ready-made sample. It is a static asset,
+        // so looking at it never calls the generator or uses an attempt.
+        const style = letteringStyleOf(styleId);
+        inner = (
+          <div
+            className={`artwrap${style.id === "norse-viking" ? " sample-photo" : ""}`}
+            style={{ transform: `scale(${scale / 100})` }}
+          >
+            <img
+              className="art"
+              src={style.tagSample}
+              alt={`${style.name} lettering sample on a tag, example name ${style.tagSampleName}`}
+            />
+          </div>
+        );
       } else {
         inner = art(designOf(design).art, `${designOf(design).name} sample design, example name ${designOf(design).sub}`);
       }
@@ -989,6 +1005,14 @@ export function App() {
           <div className="layout">
             <div className="stage" aria-label="Live preview">
               <div className={`stage-tag${generating ? " generating" : ""}`}>{tagView(side)}</div>
+              {side === "front" && mode === "lettering" && !frontGen && (
+                <>
+                  <p className="stage-ai">
+                    {letteringStyleOf(styleId).name} · Example: {letteringStyleOf(styleId).tagSampleName}
+                  </p>
+                  <p className="stage-sample-note">Enter your pet&rsquo;s name to preview this style.</p>
+                </>
+              )}
               {side === "front" && frontGen && (
                 <p className="stage-ai">
                   {mode === "lettering" ? "Lettering" : "Design library"} · {frontGen.petName}
@@ -1038,6 +1062,21 @@ export function App() {
                 </details>
                 <p className="group-label">Metal</p>
                 {opts([...METALS], metal, setMetal)}
+                <label className="field" style={{ maxWidth: 420 }}>
+                  Delivery country
+                  <select
+                    value={custCountry}
+                    onChange={(e) => setCustCountry(e.target.value)}
+                    aria-label="Delivery country"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>{c.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <p className="hint">
+                  Shipping to {countryName(custCountry)}: {eurExact(delivery)}.
+                </p>
               </section>
 
               <section className="step">
@@ -1166,19 +1205,16 @@ export function App() {
                 {nameErr && <p className="err" role="alert">{nameErr}</p>}
 
                 <div className="genbox">
-                  <h4>Three free previews</h4>
                   {mode === "lettering" ? (
                     <p>
                       Each preview draws the whole name from scratch, exactly as you type it — so check
-                      the spelling and capitalization first. You have <b>3 free previews</b>, then more
-                      open after a 30-minute break. A failed preview never uses an attempt, and every
-                      result stays below for you to pick from.
+                      the spelling and capitalization first. Every result stays below for you to pick
+                      from.
                     </p>
                   ) : (
                     <p>
-                      Each preview edits your name into the real design. You have{" "}
-                      <b>3 free previews</b>, then more open after a 30-minute break. A failed preview
-                      never uses an attempt, and every result stays below for you to pick from.
+                      Each preview edits your name into the real design. Every result stays below for
+                      you to pick from.
                     </p>
                   )}
                   {mode === "library" && /[āčēģīķļņšūž]/i.test(name) && (
@@ -1188,21 +1224,6 @@ export function App() {
                       letter and accent in the preview before ordering.
                     </p>
                   )}
-
-                  <div className="attempts" aria-live="polite">
-                    <span className="pips" aria-hidden="true">
-                      {[0, 1, 2].map((i) => (
-                        <i key={i} className={i < remaining ? "left" : "used"} />
-                      ))}
-                    </span>
-                    <span className="count">
-                      {stateQuery.isPending
-                        ? "Checking your previews…"
-                        : cooling
-                          ? "All 3 free previews used"
-                          : `${remaining} of 3 free previews left`}
-                    </span>
-                  </div>
 
                   {cooling ? (
                     <div className="cooldown">
@@ -1246,18 +1267,23 @@ export function App() {
                       </div>
                     </div>
                   ) : (
-                    <div className="genrow">
-                      <button
-                        className="cta"
-                        type="button"
-                        disabled={generating || stateQuery.isPending}
-                        onClick={askGenerate}
-                      >
-                        {generating
-                          ? "Generating…"
-                          : `Preview my design · ${remaining} free preview${remaining === 1 ? "" : "s"} remaining`}
-                      </button>
-                    </div>
+                    <>
+                      <div className="genrow">
+                        <button
+                          className="cta"
+                          type="button"
+                          disabled={generating || stateQuery.isPending}
+                          onClick={askGenerate}
+                        >
+                          {generating ? "Generating…" : "Preview my design"}
+                        </button>
+                      </div>
+                      <p className="preview-counter" aria-live="polite">
+                        {stateQuery.isPending
+                          ? "Checking your previews…"
+                          : `${remaining} free preview${remaining === 1 ? "" : "s"} remaining · If you use them all, more open after a 30-minute break. A failed preview never uses an attempt.`}
+                      </p>
+                    </>
                   )}
 
                   {generating && (
@@ -1335,10 +1361,18 @@ export function App() {
 
               <section className="step">
                 <h3><span className="n">04</span> The back</h3>
-                {opts([...BACKS], back, (id) => {
-                  setBack(id);
-                  setSide("back");
-                })}
+                {opts(
+                  BACKS.map((option) =>
+                    option.id === "design"
+                      ? { ...option, sub: `Same tag · Back design +${eurExact(base * 0.5)}` }
+                      : option,
+                  ),
+                  back,
+                  (id) => {
+                    setBack(id);
+                    setSide("back");
+                  },
+                )}
                 {back === "text" && (
                   <>
                     <label className="field">
