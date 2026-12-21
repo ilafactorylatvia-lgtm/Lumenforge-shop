@@ -400,13 +400,25 @@ function sessionId(): string {
   return id;
 }
 
-// The buyer's front choice — library design or lettering style, plus the
-// typed name — is kept in sessionStorage so a page reload reopens the
-// configurator where the buyer left it. Without it, a reload after the
-// hero button fell back to the default design (The Raven), while the
-// button itself opens Norse Viking lettering (UX audit v5).
+// The buyer's configurator choices — front design or lettering style,
+// the typed name, and everything the price depends on (size, metal,
+// back, delivery country) — are kept in sessionStorage so a page reload
+// reopens the configurator exactly where the buyer left it. Without
+// the front choice, a reload after the hero button fell back to the
+// default design (The Raven), while the button itself opens Norse
+// Viking lettering (UX audit v5); without the rest, the total silently
+// changed after a reload (UX audit v6).
 const FRONT_CHOICE_KEY = "lumenforge-front-choice";
-type FrontChoice = { mode?: string; design?: string; styleId?: string; name?: string };
+type FrontChoice = {
+  mode?: string;
+  design?: string;
+  styleId?: string;
+  name?: string;
+  size?: number;
+  metal?: string;
+  back?: string;
+  country?: string;
+};
 function loadFrontChoice(): FrontChoice {
   try {
     const raw = sessionStorage.getItem(FRONT_CHOICE_KEY);
@@ -444,8 +456,12 @@ export function App() {
   // the server pipeline and in tagView's mask branch for later.
   const shape: string = "round";
   const [savedFront] = useState(loadFrontChoice);
-  const [size, setSize] = useState(30);
-  const [metal, setMetal] = useState<string>("steel");
+  const [size, setSize] = useState(() =>
+    typeof savedFront.size === "number" && savedFront.size in PRICES ? savedFront.size : 30,
+  );
+  const [metal, setMetal] = useState<string>(() =>
+    METALS.some((m) => m.id === savedFront.metal) ? (savedFront.metal as string) : "steel",
+  );
   const [design, setDesign] = useState<DesignId>(() =>
     DESIGNS.some((d) => d.id === savedFront.design) ? (savedFront.design as DesignId) : "frode",
   );
@@ -461,12 +477,9 @@ export function App() {
   const [name, setName] = useState(() =>
     typeof savedFront.name === "string" ? savedFront.name : "",
   );
-  // Keep the stored front choice in step with the configurator, so a
-  // reload restores the mode, design/style and name exactly as left.
-  useEffect(() => {
-    saveFrontChoice({ mode, design, styleId, name });
-  }, [mode, design, styleId, name]);
-  const [back, setBack] = useState<string>("text");
+  const [back, setBack] = useState<string>(() =>
+    BACKS.some((b) => b.id === savedFront.back) ? (savedFront.back as string) : "text",
+  );
   const [line1, setLine1] = useState("Please call");
   const [backDesign, setBackDesign] = useState<string>("saga");
   const [side, setSide] = useState<"front" | "back">("front");
@@ -482,7 +495,17 @@ export function App() {
   const [custStreet, setCustStreet] = useState("");
   const [custCity, setCustCity] = useState("");
   const [custPostcode, setCustPostcode] = useState("");
-  const [custCountry, setCustCountry] = useState<string>("LV");
+  const [custCountry, setCustCountry] = useState<string>(() =>
+    COUNTRIES.some((c) => c.code === savedFront.country) ? (savedFront.country as string) : "LV",
+  );
+  // Keep the stored choice in step with the configurator, so a reload
+  // restores everything the price depends on — mode, design/style, name,
+  // size, metal, back and delivery country — exactly as left. Restoring
+  // only the design silently changed the total after a reload (UX
+  // audit v6: €52.70 became €38.90).
+  useEffect(() => {
+    saveFrontChoice({ mode, design, styleId, name, size, metal, back, country: custCountry });
+  }, [mode, design, styleId, name, size, metal, back, custCountry]);
   // The one and only engraving-phone value. It is edited in exactly one
   // place — the checkout form's phone field — and every other place
   // (step 04, the back preview, the summary) only displays it.
