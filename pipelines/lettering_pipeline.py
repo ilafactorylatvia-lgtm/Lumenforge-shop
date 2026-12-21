@@ -129,6 +129,63 @@ STYLES = {
         "Nordic knotwork, broad interwoven bands and balanced curves. "
         "Use deliberate crossings and generous open spaces."
     ),
+    "Egyptian": (
+        "Create bold ancient Egyptian-inspired lettering with strong "
+        "carved-stone forms, subtle hieroglyph-inspired details and a "
+        "restrained sun-disc or scarab accent. Keep the letters "
+        "monumental, symmetrical and clearly readable, with sturdy "
+        "strokes for engraving. Avoid actual hieroglyph inscriptions "
+        "and tiny details."
+    ),
+    "Greek Mythology": (
+        "Create classical Greek-inspired lettering with chiselled marble "
+        "forms, elegant flared terminals and a restrained laurel or "
+        "meander (Greek key) motif. Keep the lettering dignified, well "
+        "spaced and clearly readable. Avoid extra inscriptions and "
+        "fine cracks or texture."
+    ),
+    "Roman Legion": (
+        "Create strong Roman imperial lettering with carved capital "
+        "forms, sharp serifs and a restrained laurel or eagle-wing "
+        "accent. Keep the composition disciplined and symmetrical, "
+        "with bold strokes suited to engraving. Avoid extra Latin "
+        "words and tiny details."
+    ),
+    "Medieval Knight": (
+        "Create heraldic medieval lettering with strong upright forms, "
+        "restrained shield or sword accents and simple banner curves. "
+        "Keep every letter bold, upright and clearly readable, with "
+        "generous counters for engraving. Avoid busy heraldic scenes "
+        "and tiny ornament."
+    ),
+    "Pirate": (
+        "Create adventurous pirate lettering with bold weathered "
+        "forms, rope-like curves and a restrained anchor or cutlass "
+        "accent. Keep the name large, legible and well balanced, with "
+        "sturdy strokes. Avoid finely detailed skulls, extra words "
+        "and tiny splinters."
+    ),
+    "Steampunk": (
+        "Create Victorian steampunk lettering with bold mechanical "
+        "forms, restrained gear and rivet accents integrated around "
+        "the letters. Keep the letterforms strong and readable, with "
+        "details large enough for engraving. Avoid tiny gears, thin "
+        "spokes and clutter."
+    ),
+    "Space Sci-Fi": (
+        "Create clean futuristic space lettering with smooth "
+        "aerodynamic forms, a restrained orbit ring or star accent "
+        "and generous spacing. Keep the letters bold, simple and "
+        "clearly readable. Avoid tiny stars, thin hairline trails "
+        "and busy cosmic detail."
+    ),
+    "Rock Metal": (
+        "Create powerful heavy-metal lettering with sharp angular "
+        "forms, bold spikes and strong symmetrical energy. Keep every "
+        "letter distinct and readable, with thick strokes suited to "
+        "engraving. Avoid illegible extreme distortion, dripping "
+        "effects and tiny details."
+    ),
 }
 
 

@@ -17,6 +17,14 @@ export const LETTERING_STYLE_NAMES = {
   "cyberpunk-tech": "Cyberpunk Tech",
   "luxury-monogram": "Luxury Monogram",
   "celtic-nordic-ornamental": "Celtic Nordic Ornamental",
+  egyptian: "Egyptian",
+  "greek-mythology": "Greek Mythology",
+  "roman-legion": "Roman Legion",
+  "medieval-knight": "Medieval Knight",
+  pirate: "Pirate",
+  steampunk: "Steampunk",
+  "space-scifi": "Space Sci-Fi",
+  "rock-metal": "Rock Metal",
 };
 
 export const METAL_NAMES = {

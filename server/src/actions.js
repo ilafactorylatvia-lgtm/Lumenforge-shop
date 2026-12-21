@@ -50,6 +50,8 @@ const LETTERING_STYLE_IDS = [
   "graffiti", "luxury-calligraphy", "gothic-blackletter", "wild-west-western",
   "norse-viking", "vintage-cartoon", "japanese-ink", "art-nouveau",
   "cyberpunk-tech", "luxury-monogram", "celtic-nordic-ornamental",
+  "egyptian", "greek-mythology", "roman-legion", "medieval-knight",
+  "pirate", "steampunk", "space-scifi", "rock-metal",
 ];
 
 // Names carrying Latvian diacritics are edited at Ideogram's high quality:

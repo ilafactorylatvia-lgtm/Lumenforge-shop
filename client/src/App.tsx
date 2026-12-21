@@ -59,6 +59,14 @@ import sampleArtNouveau from "./assets/style-samples/art-nouveau.png";
 import sampleCyberpunkTech from "./assets/style-samples/cyberpunk-tech.png";
 import sampleLuxuryMonogram from "./assets/style-samples/luxury-monogram.png";
 import sampleCelticNordicOrnamental from "./assets/style-samples/celtic-nordic-ornamental.png";
+import sampleEgyptian from "./assets/style-samples/egyptian.png";
+import sampleGreekMythology from "./assets/style-samples/greek-mythology.png";
+import sampleRomanLegion from "./assets/style-samples/roman-legion.png";
+import sampleMedievalKnight from "./assets/style-samples/medieval-knight.png";
+import samplePirate from "./assets/style-samples/pirate.png";
+import sampleSteampunk from "./assets/style-samples/steampunk.png";
+import sampleSpaceScifi from "./assets/style-samples/space-scifi.png";
+import sampleRockMetal from "./assets/style-samples/rock-metal.png";
 
 const FIELDS = {
   generateDesign: { petName: {} },
@@ -107,25 +115,37 @@ type DesignId = (typeof DESIGNS)[number]["id"];
 // artwork is cleaned and traced into the production SVG.
 // Names are the owner's exact style names.
 const LETTERING_STYLES = [
-  { id: "graffiti", name: "Graffiti", sub: "Bold flowing street lettering with a swooping underline", sample: sampleGraffiti, tagSample: sampleGraffiti, tagSampleName: "LumenForge" },
-  { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy, tagSample: sampleLuxuryCalligraphy, tagSampleName: "LumenForge" },
-  { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter, tagSample: sampleGothicBlackletter, tagSampleName: "LumenForge" },
-  { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern, tagSample: sampleWildWestWestern, tagSampleName: "LumenForge" },
+  { id: "graffiti", name: "Graffiti", sub: "Bold flowing street lettering with a swooping underline", sample: sampleGraffiti, tagSample: sampleGraffiti, tagSampleName: "BANKSY" },
+  { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy, tagSample: sampleLuxuryCalligraphy, tagSampleName: "PARIS" },
+  { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter, tagSample: sampleGothicBlackletter, tagSampleName: "RAVEN" },
+  { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern, tagSample: sampleWildWestWestern, tagSampleName: "WYATT" },
   // Norse Viking previously showed the finished LEO tag from the hero
   // photograph as its tag sample. The photograph carries its own ring
   // hole (a second dark hole beside the preview's) and stays
   // steel-coloured whatever metal the buyer picks, so the style's own
-  // "LumenForge" knotwork card is used instead, on the chosen metal
-  // base like every other style sample (UX audit v5). No transparent
-  // LEO artwork asset exists in the project, so the caption names the
-  // word the sample graphic actually shows: LumenForge.
-  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: sampleNorseViking, tagSampleName: "LumenForge" },
-  { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon, tagSample: sampleVintageCartoon, tagSampleName: "LumenForge" },
-  { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk, tagSample: sampleJapaneseInk, tagSampleName: "LumenForge" },
-  { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau, tagSample: sampleArtNouveau, tagSampleName: "LumenForge" },
-  { id: "cyberpunk-tech", name: "Cyberpunk Tech", sub: "Futuristic geometric cuts and technical linework", sample: sampleCyberpunkTech, tagSample: sampleCyberpunkTech, tagSampleName: "LumenForge" },
-  { id: "luxury-monogram", name: "Luxury Monogram", sub: "Interlocking letterforms in an ornamental frame", sample: sampleLuxuryMonogram, tagSample: sampleLuxuryMonogram, tagSampleName: "LumenForge" },
-  { id: "celtic-nordic-ornamental", name: "Celtic Nordic Ornamental", sub: "Lettering framed by Celtic and Nordic knotwork", sample: sampleCelticNordicOrnamental, tagSample: sampleCelticNordicOrnamental, tagSampleName: "LumenForge" },
+  // sample card is used instead, on the chosen metal base like every
+  // other style sample (UX audit v5). The caption names the word the
+  // sample graphic actually shows.
+  // Sample words (owner, 2026-12-21): every style's sample card shows a
+  // word that belongs to its theme instead of the old shared
+  // "LumenForge" — THOR for Norse Viking, RONIN for Japanese Ink, and
+  // so on. tagSampleName must always match the word drawn in the
+  // style's sample artwork.
+  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: sampleNorseViking, tagSampleName: "THOR" },
+  { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon, tagSample: sampleVintageCartoon, tagSampleName: "Felix" },
+  { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk, tagSample: sampleJapaneseInk, tagSampleName: "RONIN" },
+  { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau, tagSample: sampleArtNouveau, tagSampleName: "Mucha" },
+  { id: "cyberpunk-tech", name: "Cyberpunk Tech", sub: "Futuristic geometric cuts and technical linework", sample: sampleCyberpunkTech, tagSample: sampleCyberpunkTech, tagSampleName: "NEO" },
+  { id: "luxury-monogram", name: "Luxury Monogram", sub: "Interlocking letterforms in an ornamental frame", sample: sampleLuxuryMonogram, tagSample: sampleLuxuryMonogram, tagSampleName: "WINDSOR" },
+  { id: "celtic-nordic-ornamental", name: "Celtic Nordic Ornamental", sub: "Lettering framed by Celtic and Nordic knotwork", sample: sampleCelticNordicOrnamental, tagSample: sampleCelticNordicOrnamental, tagSampleName: "FIONN" },
+  { id: "egyptian", name: "Egyptian", sub: "Monumental carved-stone lettering with Egyptian accents", sample: sampleEgyptian, tagSample: sampleEgyptian, tagSampleName: "ANUBIS" },
+  { id: "greek-mythology", name: "Greek Mythology", sub: "Chiselled classical lettering with laurel and meander motifs", sample: sampleGreekMythology, tagSample: sampleGreekMythology, tagSampleName: "ZEUS" },
+  { id: "roman-legion", name: "Roman Legion", sub: "Imperial carved capitals with laurel accents", sample: sampleRomanLegion, tagSample: sampleRomanLegion, tagSampleName: "MAXIMUS" },
+  { id: "medieval-knight", name: "Medieval Knight", sub: "Heraldic lettering with shield and banner forms", sample: sampleMedievalKnight, tagSample: sampleMedievalKnight, tagSampleName: "ARTHUR" },
+  { id: "pirate", name: "Pirate", sub: "Bold seafaring lettering with rope and anchor accents", sample: samplePirate, tagSample: samplePirate, tagSampleName: "JACK" },
+  { id: "steampunk", name: "Steampunk", sub: "Victorian mechanical lettering with gears and rivets", sample: sampleSteampunk, tagSample: sampleSteampunk, tagSampleName: "TESLA" },
+  { id: "space-scifi", name: "Space Sci-Fi", sub: "Clean futuristic lettering with an orbit ring accent", sample: sampleSpaceScifi, tagSample: sampleSpaceScifi, tagSampleName: "NOVA" },
+  { id: "rock-metal", name: "Rock Metal", sub: "Sharp angular lettering with bold heavy-metal energy", sample: sampleRockMetal, tagSample: sampleRockMetal, tagSampleName: "OZZY" },
 ] as const;
 type LetteringStyleId = (typeof LETTERING_STYLES)[number]["id"];
 
@@ -259,6 +279,14 @@ const STYLE_SUB_KEYS: Record<string, DictKey> = {
   "cyberpunk-tech": "styleSub_cyberpunkTech",
   "luxury-monogram": "styleSub_luxuryMonogram",
   "celtic-nordic-ornamental": "styleSub_celticNordicOrnamental",
+  egyptian: "styleSub_egyptian",
+  "greek-mythology": "styleSub_greekMythology",
+  "roman-legion": "styleSub_romanLegion",
+  "medieval-knight": "styleSub_medievalKnight",
+  pirate: "styleSub_pirate",
+  steampunk: "styleSub_steampunk",
+  "space-scifi": "styleSub_spaceScifi",
+  "rock-metal": "styleSub_rockMetal",
 };
 const labelOf = (list: readonly { id: string; name: string }[], id: string) =>
   list.find((i) => i.id === id)?.name ?? id;
@@ -1379,7 +1407,7 @@ export function App() {
                         >
                           <img
                             src={s.sample}
-                            alt={t("altStyleCard", { style: s.name })}
+                            alt={t("altStyleCard", { style: s.name, example: s.tagSampleName })}
                             loading="lazy"
                           />
                           <span>

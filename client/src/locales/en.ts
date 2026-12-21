@@ -97,7 +97,7 @@ export const en = {
   libraryPage: "Page {page} of {pages}",
   altDesignPhoto: "{name} design engraved on a steel tag, example name {example}",
   ariaLetteringStyles: "Lettering styles",
-  altStyleCard: "“LumenForge” drawn in {style} lettering style",
+  altStyleCard: "“{example}” drawn in {style} lettering style",
   scaleLabel: "Design scale",
   scaleReset: "Reset",
   scaleAria: "Design scale, percent",
@@ -118,6 +118,14 @@ export const en = {
   styleSub_cyberpunkTech: "Futuristic geometric cuts and technical linework",
   styleSub_luxuryMonogram: "Interlocking letterforms in an ornamental frame",
   styleSub_celticNordicOrnamental: "Lettering framed by Celtic and Nordic knotwork",
+  styleSub_egyptian: "Monumental carved-stone lettering with Egyptian accents",
+  styleSub_greekMythology: "Chiselled classical lettering with laurel and meander motifs",
+  styleSub_romanLegion: "Imperial carved capitals with laurel accents",
+  styleSub_medievalKnight: "Heraldic lettering with shield and banner forms",
+  styleSub_pirate: "Bold seafaring lettering with rope and anchor accents",
+  styleSub_steampunk: "Victorian mechanical lettering with gears and rivets",
+  styleSub_spaceScifi: "Clean futuristic lettering with an orbit ring accent",
+  styleSub_rockMetal: "Sharp angular lettering with bold heavy-metal energy",
 
   // Step 03 — name & preview generation
   step3TitleLettering: "Your pet's name, drawn as lettering",
