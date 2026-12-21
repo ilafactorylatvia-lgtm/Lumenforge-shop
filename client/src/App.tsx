@@ -242,6 +242,14 @@ const letteringStyleOf = (id: string) =>
   LETTERING_STYLES.find((s) => s.id === id) ?? LETTERING_STYLES[0];
 const themeOf = (id: DesignThemeId) => DESIGN_THEMES.find((t) => t.id === id) ?? DESIGN_THEMES[0];
 
+// The gallery opens on the whole library ("all"); the themes stay as
+// filters beside it.
+type GalleryTheme = DesignThemeId | "all";
+const GALLERY_THEMES: { id: GalleryTheme; name: string; sub: string }[] = [
+  { id: "all", name: "All designs", sub: "Every design in the library" },
+  ...DESIGN_THEMES,
+];
+
 function DesignLibrary({
   current,
   onPick,
@@ -252,13 +260,24 @@ function DesignLibrary({
   label: string;
 }) {
   const selected = designOf(current);
-  const [theme, setTheme] = useState<DesignThemeId>(selected.theme);
+  const [theme, setTheme] = useState<GalleryTheme>("all");
   const [page, setPage] = useState(0);
+  // The sync below must only react to a selection changed elsewhere
+  // (for example, from a saved AI generation) — not to the first render,
+  // which would close the "All designs" view the gallery opens with,
+  // and not to a pick made inside this library.
+  const firstRun = useRef(true);
+  const internalPick = useRef(false);
 
-  // If the selection changes elsewhere (for example, from a saved AI
-  // generation), open the page of that design's theme that contains it.
-  // Browsing another theme does not change the selection.
   useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    if (internalPick.current) {
+      internalPick.current = false;
+      return;
+    }
     const design = designOf(current);
     const inTheme = DESIGNS.filter((d) => d.theme === design.theme);
     const index = inTheme.findIndex((d) => d.id === design.id);
@@ -266,16 +285,25 @@ function DesignLibrary({
     setPage(Math.floor(index / DESIGNS_PER_VIEW));
   }, [current]);
 
-  const activeTheme = themeOf(theme);
-  const themeDesigns = DESIGNS.filter((d) => d.theme === theme);
+  function pick(id: DesignId) {
+    internalPick.current = true;
+    onPick(id);
+  }
+
+  const activeTheme =
+    theme === "all"
+      ? { name: "All designs", sub: "Every design in the library" }
+      : themeOf(theme);
+  const themeDesigns =
+    theme === "all" ? [...DESIGNS] : DESIGNS.filter((d) => d.theme === theme);
   const pageCount = Math.max(1, Math.ceil(themeDesigns.length / DESIGNS_PER_VIEW));
   const safePage = Math.min(page, pageCount - 1);
   const firstShown = safePage * DESIGNS_PER_VIEW;
   const visibleDesigns = themeDesigns.slice(firstShown, firstShown + DESIGNS_PER_VIEW);
 
-  function browseTheme(id: DesignThemeId) {
+  function browseTheme(id: GalleryTheme) {
     setTheme(id);
-    if (selected.theme === id) {
+    if (id !== "all" && selected.theme === id) {
       const inTheme = DESIGNS.filter((d) => d.theme === id);
       const index = inTheme.findIndex((d) => d.id === selected.id);
       setPage(Math.floor(index / DESIGNS_PER_VIEW));
@@ -287,8 +315,11 @@ function DesignLibrary({
   return (
     <div className="design-browser">
       <div className="theme-tabs" role="group" aria-label={`${label} themes`}>
-        {DESIGN_THEMES.map((item) => {
-          const count = DESIGNS.filter((d) => d.theme === item.id).length;
+        {GALLERY_THEMES.map((item) => {
+          const count =
+            item.id === "all"
+              ? DESIGNS.length
+              : DESIGNS.filter((d) => d.theme === item.id).length;
           return (
             <button
               key={item.id}
@@ -315,7 +346,7 @@ function DesignLibrary({
         </span>
       </div>
 
-      {selected.theme !== theme && (
+      {theme !== "all" && selected.theme !== theme && (
         <p className="selected-elsewhere">
           Selected: <b>{selected.name}</b> in {themeOf(selected.theme).name}.{" "}
           <button type="button" onClick={() => browseTheme(selected.theme)}>
@@ -326,7 +357,7 @@ function DesignLibrary({
 
       <div className="library" role="group" aria-label={`${label}: ${activeTheme.name}`}>
         {visibleDesigns.map((d) => (
-          <button key={d.id} type="button" aria-pressed={d.id === current} onClick={() => onPick(d.id)}>
+          <button key={d.id} type="button" aria-pressed={d.id === current} onClick={() => pick(d.id)}>
             <img
               src={d.photo}
               alt={`${d.name} design engraved on a steel tag, example name ${d.sub}`}
@@ -522,10 +553,10 @@ export function App() {
           `Done — “${r.generation.petName}” now stands in ${generationLabel(r.generation.designId)}. Check the spelling letter by letter before you order.`,
         );
       } else {
-        setNotice(r.error ?? "The generation did not come through. Please try again.");
+        setNotice(r.error ?? "The generation did not come through, and it did not use one of your attempts. Please try again.");
       }
     },
-    onError: (e) => setNotice(e instanceof Error ? e.message : "The generation failed. Please try again."),
+    onError: (e) => setNotice(e instanceof Error ? e.message : "The generation did not come through. A failed generation does not use one of your attempts — please try again."),
     onSettled: (r) => {
       if (!r?.pending) setGenStarted(null);
       queryClient.invalidateQueries({ queryKey: ["generation-state", sid] });
@@ -560,10 +591,10 @@ export function App() {
           `Done — “${r.generation.petName}” now stands in ${generationLabel(r.generation.designId)}. Check the spelling letter by letter before you order.`,
         );
       } else {
-        setNotice(r.error ?? "The generation did not come through. Please try again.");
+        setNotice(r.error ?? "The generation did not come through, and it did not use one of your attempts. Please try again.");
       }
     },
-    onError: (e) => setNotice(e instanceof Error ? e.message : "The generation failed. Please try again."),
+    onError: (e) => setNotice(e instanceof Error ? e.message : "The generation did not come through. A failed generation does not use one of your attempts — please try again."),
     onSettled: (r) => {
       if (!r?.pending) setGenStarted(null);
       queryClient.invalidateQueries({ queryKey: ["generation-state", sid] });
@@ -587,7 +618,7 @@ export function App() {
         `Done — “${d.generation.petName}” now stands in ${generationLabel(d.generation.designId)}. Check the name letter by letter — every accent included — before you order.`,
       );
     } else {
-      setNotice(d.error ?? "The generation did not come through. Please try again.");
+      setNotice(d.error ?? "The generation did not come through, and it did not use one of your attempts. Please try again.");
     }
     setActiveJobId(null);
     setGenStarted(null);
@@ -870,10 +901,15 @@ export function App() {
     if (!custStreet.trim()) return setCheckoutErr("Add your street address.");
     if (!custCity.trim()) return setCheckoutErr("Add your city.");
     if (!custPostcode.trim()) return setCheckoutErr("Add your postcode.");
+    // The phone is engraved only on the "text" back, so only that back
+    // requires it. For the other backs no number is sent at all — and
+    // the server ignores one if it ever arrives — so a number typed
+    // earlier can never end up engraved on a design or blank back.
     if (
-      phoneTrimmed.length < 5 ||
-      !/^[+\d][\d\s\-()]*$/.test(phoneTrimmed) ||
-      (phoneTrimmed.match(/\d/g) ?? []).length < 5
+      back === "text" &&
+      (phoneTrimmed.length < 5 ||
+        !/^[+\d][\d\s\-()]*$/.test(phoneTrimmed) ||
+        (phoneTrimmed.match(/\d/g) ?? []).length < 5)
     )
       return setCheckoutErr(
         "Add the phone number for the back of the tag — it is the tag's whole job, so an order cannot be placed without it.",
@@ -888,7 +924,7 @@ export function App() {
       backOption: back as "text" | "design" | "none",
       backDesignId: back === "design" ? backDesign : null,
       backLine1: back === "text" ? line1.trim() || null : null,
-      backPhone: phoneTrimmed,
+      backPhone: back === "text" ? phoneTrimmed : "",
       returnUrlBase: window.location.origin + window.location.pathname,
       customer: {
         fullName: custName.trim(),
@@ -905,7 +941,7 @@ export function App() {
   const ss = Math.floor((Math.max(0, cooldownLeft) % 60000) / 1000);
   const backDesc =
     back === "text"
-      ? "Text & phone" + (phone.trim() ? ` — ${phone.trim()}` : "")
+      ? "Text & phone" + (checkoutPhone.trim() ? ` — ${checkoutPhone.trim()}` : "")
       : back === "design"
         ? `${designOf(backDesign).name} (+50%)`
         : "Blank";
@@ -938,7 +974,22 @@ export function App() {
             surface-marked. Your pet&rsquo;s name is woven into the artwork on the front, your phone number
             on the back. It will still be readable in ten years.
           </p>
-          <a className="cta" href="#create">Create your tag</a>
+          <a
+            className="cta"
+            href="#create"
+            onClick={() => {
+              // The hero photo is the LEO tag: the name drawn in Norse
+              // Viking lettering, woven with knotwork. Open the
+              // configurator on exactly that, not the default design.
+              pickMode("lettering");
+              pickStyle("norse-viking");
+            }}
+          >
+            Create your tag
+          </a>
+          <p className="heroline">
+            From €27 • Free text engraving on the back • Made in Latvia • Ready in 2–3 business days
+          </p>
           <div className="trust">
             <div><b>6,371</b><span>tags sold on Etsy</span></div>
             <div><b>4.9 / 5</b><span>from 1,560 reviews</span></div>
@@ -959,10 +1010,7 @@ export function App() {
         <div className="wrap">
           <h2>Create your tag</h2>
           <p className="sub">
-            Pick a design, scale it to the tag, add your pet&rsquo;s name — then the name is edited into
-            the real artwork itself: only the name changes, in the design&rsquo;s own lettering, and
-            everything else stays exactly as drawn. You have three generations, so choose the design
-            carefully first.
+            Pick a design, add your pet&rsquo;s name, and see it in the real artwork before you order.
           </p>
 
           <div className="layout">
@@ -1044,21 +1092,16 @@ export function App() {
                 {mode === "library" ? (
                   <>
                     <p className="hint">
-                      Browse the workshop library one theme at a time — no more than twelve designs in a view, so
-                      each one gets a proper look. Every design is drawn for deep engraving, with bold lines that
-                      survive the laser and the years. The names in the photos are examples; yours takes their
-                      place. Take your time here: the AI generation in the next step is limited.
+                      Browse the workshop library — the names in the photos are examples; yours takes
+                      their place.
                     </p>
                     <DesignLibrary current={design} onPick={pickDesign} label="Front design library" />
                   </>
                 ) : (
                   <>
                     <p className="hint">
-                      Pick the lettering style the name will be drawn in. Each card below shows the
-                      workshop name &ldquo;LumenForge&rdquo; drawn in that style, so you can see roughly
-                      what to expect before you generate: in the next step the whole name is drawn from
-                      scratch in the style you choose, so pick the hand that suits your pet. Take your
-                      time here too: the AI generation in the next step is limited.
+                      Pick the lettering style your pet&rsquo;s name will be drawn in. Each card shows
+                      the name &ldquo;LumenForge&rdquo; drawn in that style.
                     </p>
                     <div className="style-cards" role="group" aria-label="Lettering styles">
                       {LETTERING_STYLES.map((s) => (
@@ -1081,10 +1124,6 @@ export function App() {
                         </button>
                       ))}
                     </div>
-                    <p className="hint" style={{ marginTop: 6 }}>
-                      The name is drawn to fit the round tag — the prompt composes it inside the
-                      circular blank, with clear space at the edge all the way around.
-                    </p>
                   </>
                 )}
                 <div className="scalebox">
@@ -1115,23 +1154,10 @@ export function App() {
                     ? "Your pet's name, drawn as lettering"
                     : "Your pet's name, edited into the design"}
                 </h3>
-                {mode === "lettering" ? (
-                  <p className="hint">
-                    Add the name and generate. Here the name itself becomes the artwork: AI draws the
-                    whole name from scratch in the {labelOf(LETTERING_STYLES, styleId)} style, exactly as
-                    you type it — capitalization included. The drawing is then cleaned for engraving and
-                    traced into the production SVG, and that SVG is attached to your order
-                    exactly like a library generation&rsquo;s SVG.
-                  </p>
-                ) : (
-                  <p className="hint">
-                    Add the name and generate. Our AI editor works on the actual{" "}
-                    {designOf(design).name} artwork: it replaces “{designOf(design).sub}” with your name in
-                    the same blackletter hand, inside the name area only. We then lock every pixel outside
-                    that area back to the original design and trace the result to the SVG file the workshop
-                    engraves from.
-                  </p>
-                )}
+                <p className="hint">
+                  Enter your pet&rsquo;s name and preview your personalised design before ordering.
+                  Every design is checked by hand before engraving.
+                </p>
                 {mode === "lettering" && (
                   <figure className="style-sample">
                     <img
@@ -1167,22 +1193,19 @@ export function App() {
                 {nameErr && <p className="err" role="alert">{nameErr}</p>}
 
                 <div className="genbox">
-                  <h4>Choose carefully — three generations</h4>
+                  <h4>Three free previews</h4>
                   {mode === "lettering" ? (
                     <p>
-                      Each generation is a real AI drawing of the whole name, cleaned and traced to an
-                      engraving SVG, so it is limited: <b>3 generations, then a 30-minute cooldown</b> —
-                      shared with the design library. Before you press the button, be sure about the
-                      lettering style above and check the name&rsquo;s spelling and capitalization: the
-                      name is drawn exactly as typed. A failed generation never uses an attempt, and every
+                      Each preview draws the whole name from scratch, exactly as you type it — so check
+                      the spelling and capitalization first. You have <b>3 free previews</b>, then more
+                      open after a 30-minute break. A failed preview never uses an attempt, and every
                       result stays below for you to pick from.
                     </p>
                   ) : (
                     <p>
-                      Each generation is a real AI edit of the actual design, so it is limited:{" "}
-                      <b>3 generations, then a 30-minute cooldown</b>. Before you press the button, be sure
-                      about the design above and check the name&rsquo;s spelling. A failed generation never
-                      uses an attempt, and every result stays below for you to pick from.
+                      Each preview edits your name into the real design. You have{" "}
+                      <b>3 free previews</b>, then more open after a 30-minute break. A failed preview
+                      never uses an attempt, and every result stays below for you to pick from.
                     </p>
                   )}
                   {mode === "library" && /[āčēģīķļņšūž]/i.test(name) && (
@@ -1201,10 +1224,10 @@ export function App() {
                     </span>
                     <span className="count">
                       {stateQuery.isPending
-                        ? "Checking your generations…"
+                        ? "Checking your previews…"
                         : cooling
-                          ? "All 3 generations used"
-                          : `${remaining} of 3 generations left`}
+                          ? "All 3 free previews used"
+                          : `${remaining} of 3 free previews left`}
                     </span>
                   </div>
 
@@ -1214,7 +1237,7 @@ export function App() {
                         {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
                       </div>
                       <p>
-                        The forge is resting. Your next 3 generations open when the countdown ends — meanwhile
+                        The forge is resting. Your next 3 previews open when the countdown ends — meanwhile
                         you can keep designing, compare your results below, and order with any of them.
                       </p>
                     </div>
@@ -1222,17 +1245,17 @@ export function App() {
                     <div className="confirmbox">
                       {mode === "lettering" ? (
                         <p>
-                          Generate <b>“{name.trim()}”</b> in <b>{labelOf(LETTERING_STYLES, styleId)}</b>{" "}
-                          lettering, composed for a <b>{LETTERING_SHAPE_NAMES[letteringShape]}</b> tag?
-                          This uses 1 of your {remaining} remaining generation
-                          {remaining === 1 ? "" : "s"}
-                          {remaining === 1 ? ", and then the 30-minute cooldown begins" : ""}.
+                          Preview <b>“{name.trim()}”</b> in <b>{labelOf(LETTERING_STYLES, styleId)}</b>{" "}
+                          lettering? · Use 1 preview
                         </p>
                       ) : (
                         <p>
-                          Generate <b>“{name.trim()}”</b> in <b>{designOf(design).name}</b>? This uses 1 of your{" "}
-                          {remaining} remaining generation{remaining === 1 ? "" : "s"}
-                          {remaining === 1 ? ", and then the 30-minute cooldown begins" : ""}.
+                          Preview <b>“{name.trim()}”</b> in <b>{designOf(design).name}</b>? · Use 1 preview
+                        </p>
+                      )}
+                      {remaining === 1 && (
+                        <p>
+                          <b>Last free preview. More previews will be available in 30 minutes.</b>
                         </p>
                       )}
                       <div className="genrow">
@@ -1242,10 +1265,10 @@ export function App() {
                           disabled={generating}
                           onClick={() => (mode === "lettering" ? generateLettering : generate).mutate()}
                         >
-                          Yes, generate
+                          Use 1 preview
                         </button>
                         <button className="ghost" type="button" onClick={() => setConfirming(false)}>
-                          Not yet
+                          Edit name
                         </button>
                       </div>
                     </div>
@@ -1257,7 +1280,9 @@ export function App() {
                         disabled={generating || stateQuery.isPending}
                         onClick={askGenerate}
                       >
-                        {generating ? "Generating…" : generations.length ? "Generate again" : "Generate design"}
+                        {generating
+                          ? "Generating…"
+                          : `Preview my design · ${remaining} free preview${remaining === 1 ? "" : "s"} remaining`}
                       </button>
                     </div>
                   )}
@@ -1266,15 +1291,13 @@ export function App() {
                     <p className="genstatus" aria-live="polite">
                       {mode === "lettering" ? (
                         <>
-                          AI is drawing “{name.trim()}” in {labelOf(LETTERING_STYLES, styleId)}{" "}
-                          lettering, then the artwork is cleaned and traced to the engraving SVG
+                          AI is drawing “{name.trim()}” in {labelOf(LETTERING_STYLES, styleId)} lettering
                           {genStarted ? ` — ${Math.max(0, Math.floor((now - genStarted) / 1000))}s` : ""}. This
                           takes a minute or two; the result will appear below when it is ready.
                         </>
                       ) : (
                         <>
-                          AI is editing “{name.trim()}” into {designOf(design).name} — only the name area
-                          changes
+                          AI is editing “{name.trim()}” into {designOf(design).name}
                           {genStarted ? ` — ${Math.max(0, Math.floor((now - genStarted) / 1000))}s` : ""}. This
                           takes a minute or two; the result will appear below when it is ready.
                         </>
@@ -1331,22 +1354,10 @@ export function App() {
                   </>
                 )}
 
-                {mode === "lettering" ? (
-                  <p className="hint" style={{ marginTop: 14 }}>
-                    Honest note: the whole name is drawn by AI in the chosen style — no two generations
-                    are alike — then cleaned and traced to an engraving-ready SVG. Check the spelling,
-                    capitalization and every accent letter by letter in the preview. Every artwork is
-                    also checked by hand before anything touches metal.
-                  </p>
-                ) : (
-                  <p className="hint" style={{ marginTop: 14 }}>
-                    Honest note: only the name area is edited — the rest of the design is the original
-                    artwork, pixel for pixel, and the finished piece is traced to an engraving-ready SVG.
-                    The lettering inside the name area is recreated by the AI, so check the spelling — and
-                    any accents — letter by letter in the preview. Every artwork is also checked by hand
-                    before anything touches metal.
-                  </p>
-                )}
+                <p className="hint" style={{ marginTop: 14 }}>
+                  Please check every letter and accent before ordering — every design is also checked
+                  by hand before engraving.
+                </p>
               </section>
 
               <section className="step">
@@ -1409,7 +1420,31 @@ export function App() {
                   <tr><td>Name</td><td>{nameDesc}</td></tr>
                   <tr><td>Shape &amp; size</td><td>{labelOf(SHAPES, shape)}, {effectiveSize} mm</td></tr>
                   <tr><td>Metal</td><td>{labelOf(METALS, metal)}, 2 mm</td></tr>
-                  <tr><td>Back</td><td>{backDesc}</td></tr>
+                  <tr>
+                    <td>Back</td>
+                    <td>
+                      {backDesc}
+                      {back === "text" && (
+                        <span className="phone-edit" style={{ display: "block" }}>
+                          <input
+                            type="tel"
+                            autoComplete="tel"
+                            placeholder="+371 20 000 000"
+                            aria-label="Phone number for the back of the tag — edit"
+                            value={checkoutPhone}
+                            onChange={(e) => {
+                              // One number, everywhere: editing it here
+                              // updates the back preview and the checkout
+                              // field as well.
+                              setCheckoutPhone(e.target.value);
+                              setCheckoutPhoneDirty(true);
+                              setPhone(e.target.value);
+                            }}
+                          />
+                        </span>
+                      )}
+                    </td>
+                  </tr>
                   <tr><td>Tag</td><td className="r">{eur(base)}</td></tr>
                   {back === "design" && <tr><td>Design on the back</td><td className="r">{eur(base * 0.5)}</td></tr>}
                   <tr><td>Delivery to {countryName(custCountry)}</td><td className="r">{eur(delivery)}</td></tr>
@@ -1458,8 +1493,8 @@ export function App() {
                   <p>
                     Your order <b>{placed.orderId}</b> is recorded with the workshop — tag{" "}
                     {eur(placed.productPriceEur)}, delivery {eur(placed.deliveryPriceEur)}, total{" "}
-                    {eur(placed.totalEur)} — with the design and the phone number for the back exactly as
-                    you made them, and <b>nothing has been charged</b>.{" "}
+                    {eur(placed.totalEur)} — with the design exactly as
+                    you made it, and <b>nothing has been charged</b>.{" "}
                     {placedOrder?.checkoutError ??
                       "We could not prepare the secure payment link this time — please contact us and we will send you a payment link for this order."}
                   </p>
@@ -1479,8 +1514,9 @@ export function App() {
               <div className="checkout-panel">
                 <h3><span className="n">05</span> Delivery &amp; payment</h3>
                 <p className="hint">
-                  Where the tag is going, and the number that brings your pet home. The phone number is
-                  engraved on the back of the tag, so it is required — an order without it cannot be placed.
+                  {back === "text"
+                    ? "Where the tag is going. The phone number below is the one engraved on the back of the tag — it is what brings your pet home."
+                    : "Where the tag is going."}
                 </p>
                 <div className="checkout-grid">
                   <label className="field">
@@ -1504,20 +1540,23 @@ export function App() {
                       onChange={(e) => setCustEmail(e.target.value)}
                     />
                   </label>
-                  <label className="field">
-                    Phone number for the back of the tag (required)
-                    <input
-                      {...FIELDS.createOrder.backPhone}
-                      type="tel"
-                      autoComplete="tel"
-                      placeholder="+371 20 000 000"
-                      value={checkoutPhone}
-                      onChange={(e) => {
-                        setCheckoutPhone(e.target.value);
-                        setCheckoutPhoneDirty(true);
-                      }}
-                    />
-                  </label>
+                  {back === "text" && (
+                    <label className="field">
+                      Phone number for the back of the tag (required)
+                      <input
+                        {...FIELDS.createOrder.backPhone}
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="+371 20 000 000"
+                        value={checkoutPhone}
+                        onChange={(e) => {
+                          setCheckoutPhone(e.target.value);
+                          setCheckoutPhoneDirty(true);
+                          setPhone(e.target.value);
+                        }}
+                      />
+                    </label>
+                  )}
                   <label className="field">
                     Country
                     <select
@@ -1593,6 +1632,13 @@ export function App() {
             Every tag starts as a blank disc of 2 mm metal. The name is set into the artwork, the fibre laser
             cuts the design deep into the surface in fine cross-hatch passes, and the tag is finished, fitted
             with a split ring and packed in a presentation tin.
+          </p>
+          <p>
+            How the name gets in: for a library design, only the name area of the original artwork is
+            redrawn in the design&rsquo;s own lettering — every pixel outside it stays exactly as drawn —
+            and the result is traced into the vector file the laser engraves from. In lettering mode the
+            whole name is drawn from scratch in the chosen style, then cleaned and traced the same way.
+            That file is attached to your order, so what you previewed is what gets engraved.
           </p>
           <p>
             We have sold more than six thousand tags through our Etsy shop. This page is the same workshop,

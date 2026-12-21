@@ -358,13 +358,12 @@ export const Actions = {
       backOption: z.enum(["text", "design", "none"]),
       backDesignId: z.string().trim().max(40).nullable().optional(),
       backLine1: z.string().trim().max(40).nullable().optional(),
-      backPhone: z
-        .string()
-        .trim()
-        .min(5, "Add the phone number for the back of the tag — it is the tag's whole job, so an order cannot be placed without it.")
-        .max(24, "That phone number looks too long — check it and try again.")
-        .regex(/^[+\d][\d\s\-()]*$/, "The phone number may only contain digits, spaces, +, - and brackets.")
-        .refine((v) => (v.match(/\d/g) ?? []).length >= 5, "Add the phone number for the back of the tag — at least 5 digits."),
+      // The phone belongs to the "text" back only. The schema accepts
+      // anything short here; the handler validates the number when the
+      // text back is chosen and ignores it entirely otherwise, so a
+      // number typed earlier can never reach the engraving on a design
+      // or blank back.
+      backPhone: z.string().trim().max(60).nullable().optional(),
       customer: z.object({
         fullName: z.string().trim().min(1, "Add your full name.").max(120),
         email: z
@@ -405,6 +404,28 @@ export const Actions = {
       });
       if (!priced) return fail("That tag size is not on sale — pick one of 20, 25, 30, 35 or 40 mm.");
 
+      // The engraving phone exists only on the "text" back: validate it
+      // there, and for the "design" and "none" backs drop whatever was
+      // sent — it is stored empty, so it cannot reach the engraving or
+      // the order emails.
+      let backPhone = "";
+      if (args.backOption === "text") {
+        const candidate = (args.backPhone ?? "").trim();
+        if (
+          candidate.length < 5 ||
+          !/^[+\d][\d\s\-()]*$/.test(candidate) ||
+          (candidate.match(/\d/g) ?? []).length < 5
+        ) {
+          return fail(
+            "Add the phone number for the back of the tag — it is the tag's whole job, so an order cannot be placed without it.",
+          );
+        }
+        if (candidate.length > 24) {
+          return fail("That phone number looks too long — check it and try again.");
+        }
+        backPhone = candidate;
+      }
+
       const now = Date.now();
       const orderId = `ord-${now.toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
       const fulfilmentToken = newFulfilmentToken();
@@ -423,7 +444,7 @@ export const Actions = {
         back_option: args.backOption,
         back_design_id: backDesignId,
         back_line1: backLine1,
-        back_phone: args.backPhone,
+        back_phone: backPhone,
         customer_name: args.customer.fullName,
         customer_email: args.customer.email,
         street: args.customer.street,
