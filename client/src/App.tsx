@@ -418,7 +418,6 @@ export function App() {
   const [name, setName] = useState("");
   const [back, setBack] = useState<string>("text");
   const [line1, setLine1] = useState("Please call");
-  const [phone, setPhone] = useState("");
   const [backDesign, setBackDesign] = useState<string>("saga");
   const [side, setSide] = useState<"front" | "back">("front");
   const [activeGenId, setActiveGenId] = useState<number | null>(null);
@@ -434,8 +433,10 @@ export function App() {
   const [custCity, setCustCity] = useState("");
   const [custPostcode, setCustPostcode] = useState("");
   const [custCountry, setCustCountry] = useState<string>("LV");
+  // The one and only engraving-phone value. It is edited in exactly one
+  // place — the checkout form's phone field — and every other place
+  // (step 04, the back preview, the summary) only displays it.
   const [checkoutPhone, setCheckoutPhone] = useState("");
-  const [checkoutPhoneDirty, setCheckoutPhoneDirty] = useState(false);
   const [checkoutErr, setCheckoutErr] = useState("");
   const [placed, setPlaced] = useState<{
     orderId: string;
@@ -451,6 +452,7 @@ export function App() {
   const [now, setNow] = useState(() => Date.now());
   const [genStarted, setGenStarted] = useState<number | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
 
   const stateQuery = useQuery({
     queryKey: ["generation-state", sid],
@@ -568,12 +570,6 @@ export function App() {
   }, [jobQuery.data, activeJobId, queryClient, sid]);
 
   const generating = generate.isPending || generateLettering.isPending || !!activeJobId;
-
-  // The checkout's phone field starts from the back-of-tag phone typed in
-  // step 04, until the customer edits the checkout field itself.
-  useEffect(() => {
-    if (!checkoutPhoneDirty) setCheckoutPhone(phone);
-  }, [phone, checkoutPhoneDirty]);
 
   // Returning from the payment page: the order id arrives in the URL,
   // along with the checkout outcome Stripe redirected with.
@@ -739,6 +735,25 @@ export function App() {
     setConfirming(true);
   }
 
+  // "Edit" links beside the displayed phone number (step 04, summary)
+  // lead to the one editable field: the checkout form's phone input.
+  function editPhone() {
+    const el = phoneRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => el.focus({ preventScroll: true }), 400);
+  }
+
+  // The checkout's "preview before payment" step leads back up to the
+  // name field and the preview button beside it.
+  function goToPreview() {
+    setSide("front");
+    const el = nameRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => el.focus({ preventScroll: true }), 400);
+  }
+
   function tagView(which: "front" | "back") {
     const art = (src: string, alt: string) => (
       <div className="artwrap" style={{ transform: `scale(${scale / 100})` }}>
@@ -764,7 +779,7 @@ export function App() {
     } else if (back === "design") {
       inner = art(designOf(backDesign).art, `${designOf(backDesign).name} design on the back`);
     } else if (back === "text") {
-      const ph = phone.trim();
+      const ph = checkoutPhone.trim();
       inner = (
         <div className="backtext">
           {line1.trim() && <div className="l1">{line1.trim()}</div>}
@@ -888,6 +903,9 @@ export function App() {
       : back === "design"
         ? `${designOf(backDesign).name} (+50%)`
         : "Blank";
+  // The summary shows the name plainly; whether a preview still has to
+  // be made is said once, as a clear next step above the Pay button —
+  // not as a confusing "(not generated yet)" beside it.
   const nameDesc = frontGen
     ? frontGen.petName +
       (nameMatches
@@ -896,8 +914,20 @@ export function App() {
           : " (design library)"
         : " (name edited — generate again)")
     : name.trim()
-      ? `${name.trim()} (not generated yet)`
+      ? name.trim()
       : "— not added yet";
+  // Payment opens only with a preview that matches the current name —
+  // the server requires a finished generation for every order anyway.
+  const previewReady = !!frontGen && nameMatches;
+  // The checkout form (with the one editable phone field) is on the page
+  // only while none of the order-state panels replaces it; the phone
+  // "Edit" links show only then.
+  const checkoutFormVisible = !(
+    returnOrder?.status === "paid" ||
+    showNotCompleted ||
+    returnOrder?.status === "awaiting_payment" ||
+    placed?.status === "payment_setup_pending"
+  );
   // Display-only delivery mirror; the server recomputes at order time.
   const deliveryZone = zoneForCountry(custCountry);
   const delivery = DELIVERY_RATES[deliveryZone];
@@ -1316,11 +1346,21 @@ export function App() {
                       <input {...FIELDS.createOrder.backLine1} type="text" value={line1} autoComplete="off"
                         onChange={(e) => { setLine1(e.target.value); setSide("back"); }} />
                     </label>
-                    <label className="field">
+                    <div className="phone-display">
                       Phone number
-                      <input {...FIELDS.createOrder.backPhone} type="tel" placeholder="+371 20 000 000" value={phone} autoComplete="tel"
-                        onChange={(e) => { setPhone(e.target.value); setSide("back"); }} />
-                    </label>
+                      <p className="phone-value">
+                        {checkoutPhone.trim() ? (
+                          <b>{checkoutPhone.trim()}</b>
+                        ) : (
+                          <span>Not added yet — it is entered once, in the delivery form below.</span>
+                        )}
+                        {checkoutFormVisible && (
+                          <button type="button" className="edit-link" onClick={editPhone}>
+                            Edit
+                          </button>
+                        )}
+                      </p>
+                    </div>
                   </>
                 )}
                 {back === "design" && (
@@ -1367,24 +1407,10 @@ export function App() {
                     <td>Back</td>
                     <td>
                       {backDesc}
-                      {back === "text" && (
-                        <span className="phone-edit" style={{ display: "block" }}>
-                          <input
-                            type="tel"
-                            autoComplete="tel"
-                            placeholder="+371 20 000 000"
-                            aria-label="Phone number for the back of the tag — edit"
-                            value={checkoutPhone}
-                            onChange={(e) => {
-                              // One number, everywhere: editing it here
-                              // updates the back preview and the checkout
-                              // field as well.
-                              setCheckoutPhone(e.target.value);
-                              setCheckoutPhoneDirty(true);
-                              setPhone(e.target.value);
-                            }}
-                          />
-                        </span>
+                      {back === "text" && checkoutFormVisible && (
+                        <button type="button" className="edit-link" onClick={editPhone}>
+                          Edit
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -1488,15 +1514,12 @@ export function App() {
                       Phone number for the back of the tag (required)
                       <input
                         {...FIELDS.createOrder.backPhone}
+                        ref={phoneRef}
                         type="tel"
                         autoComplete="tel"
                         placeholder="+371 20 000 000"
                         value={checkoutPhone}
-                        onChange={(e) => {
-                          setCheckoutPhone(e.target.value);
-                          setCheckoutPhoneDirty(true);
-                          setPhone(e.target.value);
-                        }}
+                        onChange={(e) => setCheckoutPhone(e.target.value)}
                       />
                     </label>
                   )}
@@ -1548,11 +1571,28 @@ export function App() {
                   <div><span>Delivery to {countryName(custCountry)}</span><b>{eur(delivery)}</b></div>
                   <div className="grand"><span>Total</span><b>{eur(grandTotal)}</b></div>
                 </div>
+                {!previewReady && (
+                  <div className="next-step" role="note">
+                    <p>
+                      <b>One step before payment:</b>{" "}
+                      {!name.trim()
+                        ? "add your pet's name and preview the design, so you can check the name in the artwork before paying."
+                        : frontGen
+                          ? "the name changed since the preview was made — preview it again, so what you pay for is exactly what you saw."
+                          : `preview “${name.trim()}”, so you can check the name in the artwork before paying.`}
+                    </p>
+                    <button type="button" className="ghost" onClick={goToPreview}>
+                      {name.trim()
+                        ? `Preview “${name.trim()}” before payment`
+                        : "Add the name & preview the design"}
+                    </button>
+                  </div>
+                )}
                 {checkoutErr && <p className="err" role="alert">{checkoutErr}</p>}
                 <button
                   className="cta checkout"
                   type="button"
-                  disabled={createOrder.isPending}
+                  disabled={createOrder.isPending || !previewReady}
                   onClick={placeOrder}
                 >
                   {createOrder.isPending ? "Placing your order…" : `Pay ${eur(grandTotal)}`}
