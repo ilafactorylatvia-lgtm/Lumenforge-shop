@@ -101,7 +101,7 @@ export const en = {
   libraryHint:
     "Browse the workshop library — the names in the photos are examples; yours takes their place.",
   letteringHint:
-    "Pick the lettering style your pet's name will be drawn in. Each card shows the name “LumenForge” drawn in that style.",
+    "Pick the lettering style, and your pet's name will be created in it. Every name is drawn uniquely — your tag is one of a kind, so the result won't be an exact copy of the sample card.",
   libraryLabelFront: "Front design library",
   libraryLabelBack: "Back design library",
   libraryAllDesigns: "Every design in the library",

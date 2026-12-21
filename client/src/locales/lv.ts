@@ -87,7 +87,7 @@ export const lv: Dict = {
   libraryHint:
     "Pārlūko darbnīcas bibliotēku — fotogrāfijās redzamie vārdi ir piemēri; tavs ieņems viņu vietu.",
   letteringHint:
-    "Izvēlies burtu stilu, kādā tiks uzzīmēts tava mājdzīvnieka vārds. Katra kartīte rāda vārdu “LumenForge” šajā stilā.",
+    "Izvēlies burtu stilu, un tava mājdzīvnieka vārds tiks izveidots tajā. Katrs vārds tiek uzzīmēts unikāli — tavs žetons ir vienīgais tāds, tāpēc rezultāts nebūs precīza parauga kartītes kopija.",
   libraryLabelFront: "Priekšpuses dizainu bibliotēka",
   libraryLabelBack: "Aizmugures dizainu bibliotēka",
   libraryAllDesigns: "Visi dizaini bibliotēkā",

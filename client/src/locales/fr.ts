@@ -87,7 +87,7 @@ export const fr: Dict = {
   libraryHint:
     "Parcourez la bibliothèque de l'atelier — les noms sur les photos sont des exemples ; le vôtre prend leur place.",
   letteringHint:
-    "Choisissez le style de lettrage dans lequel le nom de votre animal sera dessiné. Chaque carte montre le nom « LumenForge » dessiné dans ce style.",
+    "Choisissez le style de lettrage, et le nom de votre animal sera créé dans ce style. Chaque nom est dessiné de manière unique — votre médaille est une pièce unique, le résultat ne sera donc pas une copie exacte de la carte d'exemple.",
   libraryLabelFront: "Bibliothèque de motifs — recto",
   libraryLabelBack: "Bibliothèque de motifs — verso",
   libraryAllDesigns: "Tous les motifs de la bibliothèque",

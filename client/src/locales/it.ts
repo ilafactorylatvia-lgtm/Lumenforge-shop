@@ -87,7 +87,7 @@ export const it: Dict = {
   libraryHint:
     "Sfoglia la libreria del laboratorio — i nomi nelle foto sono esempi; il tuo prende il loro posto.",
   letteringHint:
-    "Scegli lo stile di lettering in cui verrà disegnato il nome del tuo animale. Ogni scheda mostra il nome “LumenForge” disegnato in quello stile.",
+    "Scegli lo stile di lettering e il nome del tuo animale verrà creato in quello stile. Ogni nome è disegnato in modo unico — la tua medaglietta è un pezzo unico, quindi il risultato non sarà una copia esatta della scheda di esempio.",
   libraryLabelFront: "Libreria di motivi — davanti",
   libraryLabelBack: "Libreria di motivi — retro",
   libraryAllDesigns: "Tutti i motivi della libreria",

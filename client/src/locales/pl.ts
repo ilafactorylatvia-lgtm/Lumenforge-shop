@@ -87,7 +87,7 @@ export const pl: Dict = {
   libraryHint:
     "Przeglądaj bibliotekę warsztatu — imiona na zdjęciach to przykłady; Twoje zajmie ich miejsce.",
   letteringHint:
-    "Wybierz styl letteringu, w którym zostanie narysowane imię Twojego zwierzaka. Każda karta pokazuje imię „LumenForge” narysowane w tym stylu.",
+    "Wybierz styl letteringu, a imię Twojego zwierzaka zostanie w nim utworzone. Każde imię jest rysowane unikalnie — Twoja zawieszka jest jedyna w swoim rodzaju, więc efekt nie będzie dokładną kopią karty wzoru.",
   libraryLabelFront: "Biblioteka wzorów — przód",
   libraryLabelBack: "Biblioteka wzorów — tył",
   libraryAllDesigns: "Wszystkie wzory w bibliotece",

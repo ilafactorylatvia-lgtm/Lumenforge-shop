@@ -87,7 +87,7 @@ export const es: Dict = {
   libraryHint:
     "Explora la biblioteca del taller — los nombres de las fotos son ejemplos; el tuyo ocupa su lugar.",
   letteringHint:
-    "Elige el estilo de lettering en el que se dibujará el nombre de tu mascota. Cada tarjeta muestra el nombre «LumenForge» dibujado en ese estilo.",
+    "Elige el estilo de lettering y el nombre de tu mascota se creará en él. Cada nombre se dibuja de forma única — tu placa es única, por lo que el resultado no será una copia exacta de la tarjeta de muestra.",
   libraryLabelFront: "Biblioteca de diseños — anverso",
   libraryLabelBack: "Biblioteca de diseños — reverso",
   libraryAllDesigns: "Todos los diseños de la biblioteca",

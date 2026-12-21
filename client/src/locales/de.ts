@@ -87,7 +87,7 @@ export const de: Dict = {
   libraryHint:
     "Stöbere in der Bibliothek der Werkstatt — die Namen auf den Fotos sind Beispiele; deiner nimmt ihren Platz ein.",
   letteringHint:
-    "Wähle den Lettering-Stil, in dem der Name deines Tieres gezeichnet wird. Jede Karte zeigt den Namen „LumenForge“ in diesem Stil.",
+    "Wähle den Lettering-Stil, und der Name deines Tieres wird in ihm gestaltet. Jeder Name wird einzigartig gezeichnet — deine Marke ist ein Unikat, daher wird das Ergebnis keine exakte Kopie der Beispielkarte sein.",
   libraryLabelFront: "Design-Bibliothek Vorderseite",
   libraryLabelBack: "Design-Bibliothek Rückseite",
   libraryAllDesigns: "Alle Designs der Bibliothek",
