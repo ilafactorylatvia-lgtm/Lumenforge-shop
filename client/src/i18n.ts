@@ -1,17 +1,18 @@
 import { en, type Dict, type DictKey } from "./locales/en";
+import { lv } from "./locales/lv";
 import { de } from "./locales/de";
 import { fr } from "./locales/fr";
 import { it } from "./locales/it";
 import { es } from "./locales/es";
 import { pl } from "./locales/pl";
 
-// The shop speaks six languages. English is the default and the
-// source of truth for the key set; the other five are full
+// The shop speaks seven languages. English is the default and the
+// source of truth for the key set; the other six are full
 // translations of the same keys (see locales/).
-export const LOCALES = ["en", "de", "fr", "it", "es", "pl"] as const;
+export const LOCALES = ["en", "lv", "de", "fr", "it", "es", "pl"] as const;
 export type Locale = (typeof LOCALES)[number];
 
-export const DICTS: Record<Locale, Dict> = { en, de, fr, it, es, pl };
+export const DICTS: Record<Locale, Dict> = { en, lv, de, fr, it, es, pl };
 
 const LANG_KEY = "lumenforge-lang";
 
@@ -21,7 +22,7 @@ const isLocale = (v: string | null | undefined): v is Locale =>
 // The buyer's language is kept in sessionStorage, like the rest of
 // the configurator choice, so a reload reopens the shop in the same
 // language. On a first visit it comes from the browser language when
-// that is one of the six; otherwise English.
+// that is one of the seven; otherwise English.
 export function loadLocale(): Locale {
   try {
     const saved = sessionStorage.getItem(LANG_KEY);
