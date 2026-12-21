@@ -84,6 +84,12 @@ export const en = {
   modeLibrarySub: "A drawn motif, your name edited into it",
   modeLetteringName: "Lettering style",
   modeLetteringSub: "The name itself, drawn as the artwork",
+  // Lettering engraving technique (the style names stay English)
+  techniqueLabel: "Engraving technique",
+  technique_line: "Line",
+  technique_line_sub: "Dark engraved lines on polished metal",
+  technique_relief: "Relief",
+  technique_relief_sub: "Raised polished name on a deep dark field",
   libraryHint:
     "Browse the workshop library — the names in the photos are examples; yours takes their place.",
   letteringHint:
@@ -223,7 +229,7 @@ export const en = {
   // Summary
   finalTitle: "Your tag",
   sumDesign: "Design",
-  sumDesignLettering: "Lettering — {style} · {shape}",
+  sumDesignLettering: "Lettering — {style} · {technique} · {shape}",
   sumScale: "Design scale",
   sumName: "Name",
   sumNameLetteringSuffix: " (lettering)",

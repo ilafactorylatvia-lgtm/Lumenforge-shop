@@ -79,6 +79,11 @@ export const ru: Dict = {
   modeLibrarySub: "Рисованный мотив, Ваше имя вписано в него",
   modeLetteringName: "Стиль надписи",
   modeLetteringSub: "Само имя, нарисованное как рисунок",
+  techniqueLabel: "Техника гравировки",
+  technique_line: "Линия",
+  technique_line_sub: "Тёмные гравированные линии на полированном металле",
+  technique_relief: "Рельеф",
+  technique_relief_sub: "Приподнятое полированное имя на глубоком тёмном поле",
   libraryHint:
     "Просмотрите библиотеку мастерской — имена на фотографиях приведены для примера; Ваше займёт их место.",
   letteringHint:
@@ -213,7 +218,7 @@ export const ru: Dict = {
 
   finalTitle: "Ваш жетон",
   sumDesign: "Дизайн",
-  sumDesignLettering: "Надпись — {style} · {shape}",
+  sumDesignLettering: "Надпись — {style} · {technique} · {shape}",
   sumScale: "Масштаб дизайна",
   sumName: "Имя",
   sumNameLetteringSuffix: " (надпись)",

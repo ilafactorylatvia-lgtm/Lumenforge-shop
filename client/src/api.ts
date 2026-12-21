@@ -130,6 +130,7 @@ export const api = {
   generateLettering: (args: {
     sessionId: string;
     styleId: string;
+    technique?: "line" | "relief";
     shape?: "round" | "octagonal" | "hammer";
     petName: string;
   }) => call<GenerateResult>("generateLettering", args),

@@ -289,6 +289,11 @@ export const Actions = {
     request: z.object({
       sessionId: sessionIdSchema,
       styleId: z.enum(LETTERING_STYLE_IDS),
+      // The engraving technique rides inside the design id
+      // (lettering:<style>:<technique>:<shape>) so the generation,
+      // the order and the workshop email all carry it. It is not a
+      // separate attempt: line and relief draw from the same pool.
+      technique: z.enum(["line", "relief"]).default("line"),
       shape: z.enum(["round", "octagonal", "hammer"]).default("round"),
       petName: nameSchema,
     }),
@@ -301,7 +306,7 @@ export const Actions = {
       const petName = args.petName.trim();
       return startJob({
         sessionId: args.sessionId,
-        designId: `lettering:${args.styleId}:${args.shape}`,
+        designId: `lettering:${args.styleId}:${args.technique}:${args.shape}`,
         petName,
         quality: "2K",
         reserved: r.reserved,

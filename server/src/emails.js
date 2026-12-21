@@ -36,9 +36,17 @@ export const METAL_NAMES = {
 
 export function designDescription(designId) {
   if (designId.startsWith("lettering:")) {
-    const [styleId] = designId.slice("lettering:".length).split(":");
+    // Current ids: lettering:<style>:<technique>:<shape>; legacy ids
+    // (lettering:<style>:<shape>) predate the technique choice and
+    // were all made in the line technique. The technique is named in
+    // the description because the workshop engraves the two
+    // differently: line cuts the strokes, relief cuts the whole field
+    // away and leaves the name raised.
+    const parts = designId.slice("lettering:".length).split(":");
+    const styleId = parts[0];
+    const technique = parts[1] === "relief" ? "Relief" : "Line";
     const styleName = (styleId && LETTERING_STYLE_NAMES[styleId]) || styleId || "lettering";
-    return `Lettering — ${styleName} (the name drawn whole by AI and traced to the production SVG)`;
+    return `Lettering — ${styleName}, ${technique} technique (the name drawn whole by AI and traced to the production SVG)`;
   }
   return `Design library — "${designId}" (AI edit of the library artwork)`;
 }

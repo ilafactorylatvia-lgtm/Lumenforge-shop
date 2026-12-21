@@ -68,6 +68,26 @@ import sampleSteampunk from "./assets/style-samples/steampunk.png";
 import sampleSpaceScifi from "./assets/style-samples/space-scifi.png";
 import sampleRockMetal from "./assets/style-samples/rock-metal.png";
 import sampleArtDeco from "./assets/style-samples/art-deco.png";
+import sampleReliefGraffiti from "./assets/style-samples-relief/graffiti.png";
+import sampleReliefLuxuryCalligraphy from "./assets/style-samples-relief/luxury-calligraphy.png";
+import sampleReliefGothicBlackletter from "./assets/style-samples-relief/gothic-blackletter.png";
+import sampleReliefWildWestWestern from "./assets/style-samples-relief/wild-west-western.png";
+import sampleReliefNorseViking from "./assets/style-samples-relief/norse-viking.png";
+import sampleReliefVintageCartoon from "./assets/style-samples-relief/vintage-cartoon.png";
+import sampleReliefJapaneseInk from "./assets/style-samples-relief/japanese-ink.png";
+import sampleReliefArtNouveau from "./assets/style-samples-relief/art-nouveau.png";
+import sampleReliefCyberpunkTech from "./assets/style-samples-relief/cyberpunk-tech.png";
+import sampleReliefLuxuryMonogram from "./assets/style-samples-relief/luxury-monogram.png";
+import sampleReliefCelticNordicOrnamental from "./assets/style-samples-relief/celtic-nordic-ornamental.png";
+import sampleReliefEgyptian from "./assets/style-samples-relief/egyptian.png";
+import sampleReliefGreekMythology from "./assets/style-samples-relief/greek-mythology.png";
+import sampleReliefRomanLegion from "./assets/style-samples-relief/roman-legion.png";
+import sampleReliefMedievalKnight from "./assets/style-samples-relief/medieval-knight.png";
+import sampleReliefPirate from "./assets/style-samples-relief/pirate.png";
+import sampleReliefSteampunk from "./assets/style-samples-relief/steampunk.png";
+import sampleReliefSpaceScifi from "./assets/style-samples-relief/space-scifi.png";
+import sampleReliefRockMetal from "./assets/style-samples-relief/rock-metal.png";
+import sampleReliefArtDeco from "./assets/style-samples-relief/art-deco.png";
 
 const FIELDS = {
   generateDesign: { petName: {} },
@@ -116,10 +136,10 @@ type DesignId = (typeof DESIGNS)[number]["id"];
 // artwork is cleaned and traced into the production SVG.
 // Names are the owner's exact style names.
 const LETTERING_STYLES = [
-  { id: "graffiti", name: "Graffiti", sub: "Bold flowing street lettering with a swooping underline", sample: sampleGraffiti, tagSample: sampleGraffiti, tagSampleName: "BANKSY" },
-  { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy, tagSample: sampleLuxuryCalligraphy, tagSampleName: "PARIS" },
-  { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter, tagSample: sampleGothicBlackletter, tagSampleName: "RAVEN" },
-  { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern, tagSample: sampleWildWestWestern, tagSampleName: "WYATT" },
+  { id: "graffiti", name: "Graffiti", sub: "Bold flowing street lettering with a swooping underline", sample: sampleGraffiti, tagSample: sampleGraffiti, sampleRelief: sampleReliefGraffiti, tagSampleRelief: sampleReliefGraffiti, tagSampleName: "BANKSY" },
+  { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy, tagSample: sampleLuxuryCalligraphy, sampleRelief: sampleReliefLuxuryCalligraphy, tagSampleRelief: sampleReliefLuxuryCalligraphy, tagSampleName: "PARIS" },
+  { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter, tagSample: sampleGothicBlackletter, sampleRelief: sampleReliefGothicBlackletter, tagSampleRelief: sampleReliefGothicBlackletter, tagSampleName: "RAVEN" },
+  { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern, tagSample: sampleWildWestWestern, sampleRelief: sampleReliefWildWestWestern, tagSampleRelief: sampleReliefWildWestWestern, tagSampleName: "WYATT" },
   // Norse Viking previously showed the finished LEO tag from the hero
   // photograph as its tag sample. The photograph carries its own ring
   // hole (a second dark hole beside the preview's) and stays
@@ -132,24 +152,38 @@ const LETTERING_STYLES = [
   // "LumenForge" — THOR for Norse Viking, RONIN for Japanese Ink, and
   // so on. tagSampleName must always match the word drawn in the
   // style's sample artwork.
-  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: sampleNorseViking, tagSampleName: "THOR" },
-  { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon, tagSample: sampleVintageCartoon, tagSampleName: "Felix" },
-  { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk, tagSample: sampleJapaneseInk, tagSampleName: "RONIN" },
-  { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau, tagSample: sampleArtNouveau, tagSampleName: "Mucha" },
-  { id: "cyberpunk-tech", name: "Cyberpunk Tech", sub: "Futuristic geometric cuts and technical linework", sample: sampleCyberpunkTech, tagSample: sampleCyberpunkTech, tagSampleName: "NEO" },
-  { id: "luxury-monogram", name: "Luxury Monogram", sub: "Interlocking letterforms in an ornamental frame", sample: sampleLuxuryMonogram, tagSample: sampleLuxuryMonogram, tagSampleName: "WINDSOR" },
-  { id: "celtic-nordic-ornamental", name: "Celtic Nordic Ornamental", sub: "Lettering framed by Celtic and Nordic knotwork", sample: sampleCelticNordicOrnamental, tagSample: sampleCelticNordicOrnamental, tagSampleName: "FIONN" },
-  { id: "egyptian", name: "Egyptian", sub: "Monumental carved-stone lettering with Egyptian accents", sample: sampleEgyptian, tagSample: sampleEgyptian, tagSampleName: "ANUBIS" },
-  { id: "greek-mythology", name: "Greek Mythology", sub: "Chiselled classical lettering with laurel and meander motifs", sample: sampleGreekMythology, tagSample: sampleGreekMythology, tagSampleName: "ZEUS" },
-  { id: "roman-legion", name: "Roman Legion", sub: "Imperial carved capitals with laurel accents", sample: sampleRomanLegion, tagSample: sampleRomanLegion, tagSampleName: "MAXIMUS" },
-  { id: "medieval-knight", name: "Medieval Knight", sub: "Heraldic lettering with shield and banner forms", sample: sampleMedievalKnight, tagSample: sampleMedievalKnight, tagSampleName: "ARTHUR" },
-  { id: "pirate", name: "Pirate", sub: "Bold seafaring lettering with rope and anchor accents", sample: samplePirate, tagSample: samplePirate, tagSampleName: "JACK" },
-  { id: "steampunk", name: "Steampunk", sub: "Victorian mechanical lettering with gears and rivets", sample: sampleSteampunk, tagSample: sampleSteampunk, tagSampleName: "TESLA" },
-  { id: "space-scifi", name: "Space Sci-Fi", sub: "Clean futuristic lettering with an orbit ring accent", sample: sampleSpaceScifi, tagSample: sampleSpaceScifi, tagSampleName: "NOVA" },
-  { id: "rock-metal", name: "Rock Metal", sub: "Sharp angular lettering with bold heavy-metal energy", sample: sampleRockMetal, tagSample: sampleRockMetal, tagSampleName: "OZZY" },
-  { id: "art-deco", name: "Art Deco", sub: "Geometric 1920s lettering with elegant sunburst glamour", sample: sampleArtDeco, tagSample: sampleArtDeco, tagSampleName: "GATSBY" },
+  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: sampleNorseViking, sampleRelief: sampleReliefNorseViking, tagSampleRelief: sampleReliefNorseViking, tagSampleName: "THOR" },
+  { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon, tagSample: sampleVintageCartoon, sampleRelief: sampleReliefVintageCartoon, tagSampleRelief: sampleReliefVintageCartoon, tagSampleName: "Felix" },
+  { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk, tagSample: sampleJapaneseInk, sampleRelief: sampleReliefJapaneseInk, tagSampleRelief: sampleReliefJapaneseInk, tagSampleName: "RONIN" },
+  { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau, tagSample: sampleArtNouveau, sampleRelief: sampleReliefArtNouveau, tagSampleRelief: sampleReliefArtNouveau, tagSampleName: "Mucha" },
+  { id: "cyberpunk-tech", name: "Cyberpunk Tech", sub: "Futuristic geometric cuts and technical linework", sample: sampleCyberpunkTech, tagSample: sampleCyberpunkTech, sampleRelief: sampleReliefCyberpunkTech, tagSampleRelief: sampleReliefCyberpunkTech, tagSampleName: "NEO" },
+  { id: "luxury-monogram", name: "Luxury Monogram", sub: "Interlocking letterforms in an ornamental frame", sample: sampleLuxuryMonogram, tagSample: sampleLuxuryMonogram, sampleRelief: sampleReliefLuxuryMonogram, tagSampleRelief: sampleReliefLuxuryMonogram, tagSampleName: "WINDSOR" },
+  { id: "celtic-nordic-ornamental", name: "Celtic Nordic Ornamental", sub: "Lettering framed by Celtic and Nordic knotwork", sample: sampleCelticNordicOrnamental, tagSample: sampleCelticNordicOrnamental, sampleRelief: sampleReliefCelticNordicOrnamental, tagSampleRelief: sampleReliefCelticNordicOrnamental, tagSampleName: "FIONN" },
+  { id: "egyptian", name: "Egyptian", sub: "Monumental carved-stone lettering with Egyptian accents", sample: sampleEgyptian, tagSample: sampleEgyptian, sampleRelief: sampleReliefEgyptian, tagSampleRelief: sampleReliefEgyptian, tagSampleName: "ANUBIS" },
+  { id: "greek-mythology", name: "Greek Mythology", sub: "Chiselled classical lettering with laurel and meander motifs", sample: sampleGreekMythology, tagSample: sampleGreekMythology, sampleRelief: sampleReliefGreekMythology, tagSampleRelief: sampleReliefGreekMythology, tagSampleName: "ZEUS" },
+  { id: "roman-legion", name: "Roman Legion", sub: "Imperial carved capitals with laurel accents", sample: sampleRomanLegion, tagSample: sampleRomanLegion, sampleRelief: sampleReliefRomanLegion, tagSampleRelief: sampleReliefRomanLegion, tagSampleName: "MAXIMUS" },
+  { id: "medieval-knight", name: "Medieval Knight", sub: "Heraldic lettering with shield and banner forms", sample: sampleMedievalKnight, tagSample: sampleMedievalKnight, sampleRelief: sampleReliefMedievalKnight, tagSampleRelief: sampleReliefMedievalKnight, tagSampleName: "ARTHUR" },
+  { id: "pirate", name: "Pirate", sub: "Bold seafaring lettering with rope and anchor accents", sample: samplePirate, tagSample: samplePirate, sampleRelief: sampleReliefPirate, tagSampleRelief: sampleReliefPirate, tagSampleName: "JACK" },
+  { id: "steampunk", name: "Steampunk", sub: "Victorian mechanical lettering with gears and rivets", sample: sampleSteampunk, tagSample: sampleSteampunk, sampleRelief: sampleReliefSteampunk, tagSampleRelief: sampleReliefSteampunk, tagSampleName: "TESLA" },
+  { id: "space-scifi", name: "Space Sci-Fi", sub: "Clean futuristic lettering with an orbit ring accent", sample: sampleSpaceScifi, tagSample: sampleSpaceScifi, sampleRelief: sampleReliefSpaceScifi, tagSampleRelief: sampleReliefSpaceScifi, tagSampleName: "NOVA" },
+  { id: "rock-metal", name: "Rock Metal", sub: "Sharp angular lettering with bold heavy-metal energy", sample: sampleRockMetal, tagSample: sampleRockMetal, sampleRelief: sampleReliefRockMetal, tagSampleRelief: sampleReliefRockMetal, tagSampleName: "OZZY" },
+  { id: "art-deco", name: "Art Deco", sub: "Geometric 1920s lettering with elegant sunburst glamour", sample: sampleArtDeco, tagSample: sampleArtDeco, sampleRelief: sampleReliefArtDeco, tagSampleRelief: sampleReliefArtDeco, tagSampleName: "GATSBY" },
 ] as const;
 type LetteringStyleId = (typeof LETTERING_STYLES)[number]["id"];
+
+// The two engraving techniques a lettering name can be cut in. The
+// artwork is an engraving map in both — black marks where the laser
+// digs — and the techniques differ in what is black: in "line" the
+// letter strokes themselves; in "relief" the whole field, so the name
+// stands raised in polished metal out of a deep dark ground (the
+// HULDA-style filled relief). Generation ids carry the technique:
+// lettering:<style>:<technique>:<shape>; ids from before the choice
+// existed (lettering:<style>:<shape>) were all line.
+type Technique = "line" | "relief";
+const letteringTechniqueOf = (designId: string): Technique => {
+  const parts = designId.slice("lettering:".length).split(":");
+  return parts[1] === "relief" ? "relief" : "line";
+};
 
 const SHAPES = [
   { id: "round", name: "Round", sub: "The classic" },
@@ -402,6 +436,95 @@ function DesignLibrary({
   );
 }
 
+// The lettering preview's engraving rendering. The artwork file is
+// an engraving map, not a picture — black marks where the laser digs
+// — so it is never pasted raw onto the tag (a relief design is mostly
+// black and would swallow the disc; a line design would sit on top of
+// it like print). Instead the map is drawn onto a canvas as shading:
+// recessed (black) areas become a dark warm tone laid over the metal
+// gradient beneath, with a faint light rim just under each cut where
+// light catches the groove's lower edge, and raised (white) areas
+// leave the polished metal untouched. One code path serves both
+// techniques and all three metals: a line design reads as dark
+// engraved strokes, a relief design as a deep dark field with bright
+// raised letters.
+function EngravedArt({ src, alt }: { src: string; alt: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = canvasRef.current;
+      if (cancelled || !canvas) return;
+      const maxSide = 1024;
+      const side = Math.max(
+        1,
+        Math.min(maxSide, img.naturalWidth || maxSide, img.naturalHeight || maxSide),
+      );
+      canvas.width = side;
+      canvas.height = side;
+      // Read the map's luminance at canvas resolution.
+      const probe = document.createElement("canvas");
+      probe.width = side;
+      probe.height = side;
+      const pctx = probe.getContext("2d");
+      if (!pctx) return;
+      pctx.drawImage(img, 0, 0, side, side);
+      let data: ImageData;
+      try {
+        data = pctx.getImageData(0, 0, side, side);
+      } catch {
+        return; // unreadable source: leave the bare metal
+      }
+      const px = data.data;
+      const recess = new Float32Array(side * side);
+      for (let i = 0; i < side * side; i++) {
+        const lum = (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 3;
+        recess[i] = Math.min(1, Math.max(0, (235 - lum) / 235));
+      }
+      // Two layers built from the same mask: the light rim (mask
+      // shifted down, minus the mask itself) and the recess shading.
+      const rim = new ImageData(side, side);
+      const shade = new ImageData(side, side);
+      for (let y = 0; y < side; y++) {
+        for (let x = 0; x < side; x++) {
+          const i = y * side + x;
+          const a = recess[i];
+          // Deterministic faint grain, so the recess reads as cut
+          // metal rather than flat ink; identical on every render.
+          const grain = 0.94 + 0.06 * (((x * 73856093) ^ (y * 19349663)) % 100) / 100;
+          shade.data[i * 4] = 24;
+          shade.data[i * 4 + 1] = 20;
+          shade.data[i * 4 + 2] = 16;
+          shade.data[i * 4 + 3] = Math.round(255 * a * 0.92 * grain);
+          const above = y >= 2 ? recess[i - 2 * side] : 0;
+          const rimA = Math.max(0, above - a) * 0.3;
+          rim.data[i * 4] = 255;
+          rim.data[i * 4 + 1] = 255;
+          rim.data[i * 4 + 2] = 255;
+          rim.data[i * 4 + 3] = Math.round(255 * rimA);
+        }
+      }
+      const layer = document.createElement("canvas");
+      layer.width = side;
+      layer.height = side;
+      const lctx = layer.getContext("2d");
+      const ctx = canvas.getContext("2d");
+      if (!lctx || !ctx) return;
+      ctx.clearRect(0, 0, side, side);
+      lctx.putImageData(rim, 0, 0);
+      ctx.drawImage(layer, 0, 0);
+      lctx.putImageData(shade, 0, 0);
+      ctx.drawImage(layer, 0, 0);
+    };
+    img.src = src;
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+  return <canvas ref={canvasRef} className="art engraved" role="img" aria-label={alt} />;
+}
+
 function sessionId(): string {
   const key = "lumenforge-ai-session";
   const valid = (v: string | null | undefined): v is string =>
@@ -467,6 +590,9 @@ type FrontChoice = {
   mode?: string;
   design?: string;
   styleId?: string;
+  // The lettering engraving technique (line | relief), restored with
+  // the rest of the lettering choice.
+  technique?: string;
   name?: string;
   size?: number;
   metal?: string;
@@ -564,12 +690,14 @@ export function App() {
   const letteringShapeName = (s: LetteringShape) =>
     t(s === "octagonal" ? "lshape_octagonal" : s === "hammer" ? "lshape_hammer" : "lshape_round");
   const styleSub = (id: string) => t(STYLE_SUB_KEYS[id] ?? "styleSub_graffiti");
+  const techniqueName = (tech: Technique) =>
+    t(tech === "relief" ? "technique_relief" : "technique_line");
   const generationLabel = (designId: string): string => {
     if (designId.startsWith("lettering:")) {
       const [styleId] = designId.slice("lettering:".length).split(":");
       const style = LETTERING_STYLES.find((s) => s.id === styleId);
       if (!style) return t("labelLetteringFallback");
-      return t("labelLetteringStyle", { style: style.name });
+      return `${t("labelLetteringStyle", { style: style.name })} · ${techniqueName(letteringTechniqueOf(designId))}`;
     }
     return designOf(designId).name;
   };
@@ -595,6 +723,9 @@ export function App() {
       ? (savedFront.styleId as LetteringStyleId)
       : "norse-viking",
   );
+  const [technique, setTechnique] = useState<Technique>(() =>
+    savedFront.technique === "relief" ? "relief" : "line",
+  );
   // The scale belongs to the front it was set on: it is restored
   // only when the stored front key matches the restored mode +
   // design/style, and only inside the slider's 70–130 range.
@@ -605,8 +736,11 @@ export function App() {
     const restoredStyle = LETTERING_STYLES.some((s) => s.id === savedFront.styleId)
       ? savedFront.styleId
       : "norse-viking";
+    const restoredTechnique = savedFront.technique === "relief" ? "relief" : "line";
     const restoredKey =
-      savedFront.mode === "lettering" ? `lettering:${restoredStyle}` : restoredDesign;
+      savedFront.mode === "lettering"
+        ? `lettering:${restoredStyle}:${restoredTechnique}`
+        : restoredDesign;
     return savedFront.scaleFor === restoredKey &&
       typeof savedFront.scale === "number" &&
       savedFront.scale >= 70 &&
@@ -663,13 +797,14 @@ export function App() {
   // only the design silently changed the total after a reload (UX
   // audit v6: €52.70 became €38.90).
   // The key of the front the scale belongs to: the library design,
-  // or the lettering style in lettering mode.
-  const frontKey = mode === "lettering" ? `lettering:${styleId}` : design;
+  // or the lettering style + technique in lettering mode.
+  const frontKey = mode === "lettering" ? `lettering:${styleId}:${technique}` : design;
   useEffect(() => {
     saveFrontChoice({
       mode,
       design,
       styleId,
+      technique,
       name,
       size,
       metal,
@@ -682,7 +817,7 @@ export function App() {
       genId: activeGenId,
     });
   }, [
-    mode, design, styleId, name, size, metal, back, backDesign, custCountry,
+    mode, design, styleId, technique, name, size, metal, back, backDesign, custCountry,
     scale, frontKey, line1, line1Edited, activeGenId,
   ]);
   // The one and only engraving-phone value. It is edited in exactly one
@@ -779,6 +914,7 @@ export function App() {
       api.generateLettering({
         sessionId: sid,
         styleId,
+        technique,
         // Round-only shop: always "round". The server still accepts the
         // other shapes; they are simply never sent from this UI.
         shape: "round",
@@ -971,7 +1107,7 @@ export function App() {
   const letteringShape = letteringShapeOf(shape);
   const frontGen =
     mode === "lettering"
-      ? activeGen && activeGen.designId === `lettering:${styleId}:${letteringShape}`
+      ? activeGen && activeGen.designId === `lettering:${styleId}:${technique}:${letteringShape}`
         ? activeGen
         : undefined
       : activeGen && activeGen.designId === design
@@ -1002,7 +1138,15 @@ export function App() {
     setStyleId(next);
     setSide("front");
     setConfirming(false);
-    if (activeGen && activeGen.designId !== `lettering:${next}:${letteringShape}`) setActiveGenId(null);
+    if (activeGen && activeGen.designId !== `lettering:${next}:${technique}:${letteringShape}`) setActiveGenId(null);
+  }
+
+  function pickTechnique(next: Technique) {
+    if (next !== technique) setScale(100);
+    setTechnique(next);
+    setSide("front");
+    setConfirming(false);
+    if (activeGen && activeGen.designId !== `lettering:${styleId}:${next}:${letteringShape}`) setActiveGenId(null);
   }
 
   function pickMode(next: "library" | "lettering") {
@@ -1048,9 +1192,21 @@ export function App() {
   }
 
   function tagView(which: "front" | "back") {
-    const art = (src: string, alt: string) => (
-      <div className="artwrap" style={{ transform: `scale(${scale / 100})` }}>
-        <img className="art" src={src} alt={alt} />
+    // Lettering artwork (a generation, or a style's sample) goes
+    // through the engraving rendering: the artwork is a map of where
+    // the laser digs, drawn as shading over the metal — never the raw
+    // black-and-white file pasted on top. Library artwork keeps the
+    // multiply rendering it has always used.
+    const art = (src: string, alt: string, engraved = false) => (
+      <div
+        className={engraved ? "artwrap engraved" : "artwrap"}
+        style={{ transform: `scale(${scale / 100})` }}
+      >
+        {engraved ? (
+          <EngravedArt src={src} alt={alt} />
+        ) : (
+          <img className="art" src={src} alt={alt} />
+        )}
       </div>
     );
     let inner;
@@ -1061,18 +1217,20 @@ export function App() {
           mode === "lettering"
             ? t("altGenLettering", { label: generationLabel(frontGen.designId), name: frontGen.petName })
             : t("altGenDesign", { design: designOf(design).name, name: frontGen.petName }),
+          mode === "lettering",
         );
       } else if (mode === "lettering") {
         // Before the customer's own generation exists, the tag carries
-        // the selected style's ready-made sample artwork on the chosen
-        // metal base — the same rendering the design library uses, so
-        // the metal colour follows the buyer's pick and the preview's
-        // own ring hole is the only one drawn. It is a static asset, so
+        // the selected style's ready-made sample artwork — in the
+        // chosen technique — on the chosen metal base, so the metal
+        // colour follows the buyer's pick and the preview's own ring
+        // hole is the only one drawn. It is a static asset, so
         // looking at it never calls the generator or uses an attempt.
         const style = letteringStyleOf(styleId);
         inner = art(
-          style.tagSample,
+          technique === "relief" ? style.tagSampleRelief : style.tagSample,
           t("altSampleLettering", { style: style.name, example: style.tagSampleName }),
+          true,
         );
       } else {
         inner = art(
@@ -1399,6 +1557,15 @@ export function App() {
                 ) : (
                   <>
                     <p className="hint">{t("letteringHint")}</p>
+                    <p className="group-label">{t("techniqueLabel")}</p>
+                    {opts(
+                      [
+                        { id: "line", name: t("technique_line"), sub: t("technique_line_sub") },
+                        { id: "relief", name: t("technique_relief"), sub: t("technique_relief_sub") },
+                      ],
+                      technique,
+                      (id) => pickTechnique(id as Technique),
+                    )}
                     <div className="style-cards" role="group" aria-label={t("ariaLetteringStyles")}>
                       {LETTERING_STYLES.map((s) => (
                         <button
@@ -1409,7 +1576,7 @@ export function App() {
                           onClick={() => pickStyle(s.id)}
                         >
                           <img
-                            src={s.sample}
+                            src={technique === "relief" ? s.sampleRelief : s.sample}
                             alt={t("altStyleCard", { style: s.name, example: s.tagSampleName })}
                             loading="lazy"
                           />
@@ -1452,7 +1619,11 @@ export function App() {
                 {mode === "lettering" && (
                   <figure className="style-sample">
                     <img
-                      src={letteringStyleOf(styleId).sample}
+                      src={
+                        technique === "relief"
+                          ? letteringStyleOf(styleId).sampleRelief
+                          : letteringStyleOf(styleId).sample
+                      }
                       alt={t("altStyleSample", { style: letteringStyleOf(styleId).name })}
                     />
                     <figcaption>{t("sampleCaption")}</figcaption>
@@ -1613,6 +1784,10 @@ export function App() {
                                 .split(":");
                               const style = LETTERING_STYLES.find((s) => s.id === genStyleId);
                               if (style) setStyleId(style.id);
+                              // The generation's technique comes with
+                              // it, so the preview matches the result
+                              // the customer picked.
+                              setTechnique(letteringTechniqueOf(g.designId));
                               // Generations may carry a shape suffix from
                               // the multi-shape days; the shop is round-only
                               // now, so picking one never changes the shape.
@@ -1716,6 +1891,7 @@ export function App() {
                       {mode === "lettering"
                         ? t("sumDesignLettering", {
                             style: labelOf(LETTERING_STYLES, styleId),
+                            technique: techniqueName(technique),
                             shape: letteringShapeName(letteringShape),
                           })
                         : designOf(design).name}

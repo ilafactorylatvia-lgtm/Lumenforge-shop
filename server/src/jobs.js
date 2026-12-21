@@ -84,7 +84,14 @@ export function startGenerationJob(job) {
   let script;
   let args;
   if (job.design_id.startsWith("lettering:")) {
-    const [, styleId, shape] = job.design_id.split(":");
+    // Current ids: lettering:<style>:<technique>:<shape>. Generations
+    // made before the technique choice existed carry the legacy
+    // lettering:<style>:<shape> — those were all line technique.
+    const parts = job.design_id.split(":");
+    const styleId = parts[1];
+    const hasTechnique = parts[2] === "line" || parts[2] === "relief";
+    const technique = hasTechnique ? parts[2] : "line";
+    const shape = (hasTechnique ? parts[3] : parts[2]) || "round";
     script = path.join(config.pipelinesDir, "lettering_pipeline.py");
     args = [
       "run",
@@ -92,7 +99,8 @@ export function startGenerationJob(job) {
       "--name", job.pet_name,
       "--style", LETTERING_STYLE_NAMES[styleId] ?? "",
       "--size", "2K",
-      "--shape", shape || "round",
+      "--shape", shape,
+      "--technique", technique,
     ];
   } else {
     script = path.join(config.pipelinesDir, "ideogram_pipeline.py");

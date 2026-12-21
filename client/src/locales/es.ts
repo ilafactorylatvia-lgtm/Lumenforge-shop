@@ -73,6 +73,11 @@ export const es: Dict = {
   modeLibrarySub: "Un motivo dibujado, con tu nombre integrado",
   modeLetteringName: "Estilo de lettering",
   modeLetteringSub: "El propio nombre, dibujado como obra",
+  techniqueLabel: "Técnica de grabado",
+  technique_line: "Línea",
+  technique_line_sub: "Líneas grabadas oscuras sobre metal pulido",
+  technique_relief: "Relieve",
+  technique_relief_sub: "Nombre pulido en relieve sobre un campo oscuro profundo",
   libraryHint:
     "Explora la biblioteca del taller — los nombres de las fotos son ejemplos; el tuyo ocupa su lugar.",
   letteringHint:
@@ -207,7 +212,7 @@ export const es: Dict = {
 
   finalTitle: "Tu placa",
   sumDesign: "Diseño",
-  sumDesignLettering: "Lettering — {style} · {shape}",
+  sumDesignLettering: "Lettering — {style} · {technique} · {shape}",
   sumScale: "Escala del diseño",
   sumName: "Nombre",
   sumNameLetteringSuffix: " (lettering)",

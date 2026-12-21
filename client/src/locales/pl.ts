@@ -73,6 +73,11 @@ export const pl: Dict = {
   modeLibrarySub: "Rysowany motyw, w który wstawiane jest Twoje imię",
   modeLetteringName: "Styl letteringu",
   modeLetteringSub: "Samo imię, narysowane jako grafika",
+  techniqueLabel: "Technika grawerowania",
+  technique_line: "Linia",
+  technique_line_sub: "Ciemne grawerowane linie na polerowanym metalu",
+  technique_relief: "Relief",
+  technique_relief_sub: "Wypukłe polerowane imię na głębokim ciemnym polu",
   libraryHint:
     "Przeglądaj bibliotekę warsztatu — imiona na zdjęciach to przykłady; Twoje zajmie ich miejsce.",
   letteringHint:
@@ -207,7 +212,7 @@ export const pl: Dict = {
 
   finalTitle: "Twój identyfikator",
   sumDesign: "Wzór",
-  sumDesignLettering: "Lettering — {style} · {shape}",
+  sumDesignLettering: "Lettering — {style} · {technique} · {shape}",
   sumScale: "Skala wzoru",
   sumName: "Imię",
   sumNameLetteringSuffix: " (lettering)",

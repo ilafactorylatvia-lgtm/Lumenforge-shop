@@ -73,6 +73,11 @@ export const fr: Dict = {
   modeLibrarySub: "Un motif dessiné, votre nom y est intégré",
   modeLetteringName: "Style de lettrage",
   modeLetteringSub: "Le nom lui-même, dessiné comme œuvre",
+  techniqueLabel: "Technique de gravure",
+  technique_line: "Ligne",
+  technique_line_sub: "Lignes gravées sombres sur métal poli",
+  technique_relief: "Relief",
+  technique_relief_sub: "Nom poli en relief sur fond sombre profond",
   libraryHint:
     "Parcourez la bibliothèque de l'atelier — les noms sur les photos sont des exemples ; le vôtre prend leur place.",
   letteringHint:
@@ -207,7 +212,7 @@ export const fr: Dict = {
 
   finalTitle: "Votre médaille",
   sumDesign: "Motif",
-  sumDesignLettering: "Lettrage — {style} · {shape}",
+  sumDesignLettering: "Lettrage — {style} · {technique} · {shape}",
   sumScale: "Échelle du motif",
   sumName: "Nom",
   sumNameLetteringSuffix: " (lettrage)",

@@ -73,6 +73,11 @@ export const de: Dict = {
   modeLibrarySub: "Ein gezeichnetes Motiv, dein Name wird eingefügt",
   modeLetteringName: "Lettering-Stil",
   modeLetteringSub: "Der Name selbst, als Motiv gezeichnet",
+  techniqueLabel: "Gravurtechnik",
+  technique_line: "Linie",
+  technique_line_sub: "Dunkle gravierte Linien auf poliertem Metall",
+  technique_relief: "Relief",
+  technique_relief_sub: "Erhabener polierter Name auf tiefem dunklem Feld",
   libraryHint:
     "Stöbere in der Bibliothek der Werkstatt — die Namen auf den Fotos sind Beispiele; deiner nimmt ihren Platz ein.",
   letteringHint:
@@ -207,7 +212,7 @@ export const de: Dict = {
 
   finalTitle: "Deine Marke",
   sumDesign: "Design",
-  sumDesignLettering: "Lettering — {style} · {shape}",
+  sumDesignLettering: "Lettering — {style} · {technique} · {shape}",
   sumScale: "Design-Größe",
   sumName: "Name",
   sumNameLetteringSuffix: " (Lettering)",

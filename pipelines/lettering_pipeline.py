@@ -3,7 +3,7 @@
 
 Modes:
   run  --job-dir D --name NAME --style STYLE_NAME --size {1K|2K|4K}
-       [--shape {round|octagonal|hammer}]
+       [--shape {round|octagonal|hammer}] [--technique {line|relief}]
        Draws the customer's name whole in the chosen lettering style with
        the Gemini image API, cleans the artwork with OpenCV and traces it
        to a production SVG locally with vtracer. Progress and the final
@@ -262,7 +262,58 @@ SHAPES = {
 }
 
 
-def build_prompt(name: str, style: str, shape: str = "round") -> str:
+# The two engraving techniques. The artwork is an engraving MAP in both:
+# black always marks where the laser digs (the recessed area), white
+# stays raised and polished. The techniques differ only in WHAT is black:
+#   line   — the letter strokes and motif lines are black on white; the
+#            laser cuts the lines themselves.
+#   relief — the whole field is solid black and is cut away, so the name
+#            and motif stand raised in white (the HULDA-style filled
+#            relief). The relief block below is added to the prompt and
+#            the OUTPUT section is swapped, so the generated artwork
+#            itself carries the relief polarity — white lettering on a
+#            black field — and cleans/traces exactly like a line design.
+TECHNIQUES = ("line", "relief")
+
+RELIEF_DIRECTION = """
+TECHNIQUE — FILLED RELIEF:
+Render the design as a deep filled relief, not as line work. The whole
+composition area is one solid filled BLACK field: a filled round field
+for a round composition, filling the shape's safe area almost to its
+boundary and leaving only a narrow, even white margin outside the field
+on the canvas. The name and the motif are drawn as bold solid WHITE
+shapes standing out of the black field — the white shapes are what
+stays raised and polished, the black field around them is what gets
+engraved away. Every letter and motif element must be a strong filled
+form with thick, sturdy strokes: widen any stroke that would be a thin
+line into a bold shape, and turn fine decorative linework into solid
+silhouettes. No thin lines, no hairline details, no hatching-only or
+outline-only elements anywhere — if an element cannot be drawn as a
+bold filled white shape, leave it out. The field's edge is the filled
+shape itself: draw no circle outline, ring border or contour line
+around or inside the field.
+"""
+
+RELIEF_OUTPUT = """Flat 2D black-and-white artwork. One solid pure black (#000000) filled
+field on a pure white (#FFFFFF) canvas, with the name and motif as solid
+pure white (#FFFFFF) shapes inside the field. The black field represents
+the area to engrave away; the white shapes stay raised. Use crisp,
+smooth, vector-friendly contours and clear gaps between the white
+shapes. Avoid gray, gradients, shadows, textures, crosshatching, tiny
+islands, speckles and hairlines. No metal, product photograph, mockup
+or 3D effect."""
+
+LINE_OUTPUT = """Flat 2D black-and-white artwork. Solid pure black (#000000) shapes on a
+pure white (#FFFFFF) background. Black areas represent the areas to engrave.
+Use crisp, smooth, vector-friendly contours, sturdy strokes and clear gaps.
+Avoid gray, gradients, shadows, textures, crosshatching, tiny islands,
+speckles and hairlines. No metal, product photograph, mockup or 3D effect."""
+
+
+def build_prompt(
+    name: str, style: str, shape: str = "round", technique: str = "line"
+) -> str:
+    relief = technique == "relief"
     return f"""Create an original personalized engraving design.
 
 NAME: {name}
@@ -270,7 +321,7 @@ STYLE: {style}
 
 STYLE DIRECTION:
 {STYLES[style]}
-
+{RELIEF_DIRECTION if relief else ""}
 COMPOSITION:
 {SHAPES[shape]}
 
@@ -285,11 +336,7 @@ Preserve the capitalization and any accent marks. Show the name once.
 No extra letters, numbers, signatures or watermarks.
 
 OUTPUT:
-Flat 2D black-and-white artwork. Solid pure black (#000000) shapes on a
-pure white (#FFFFFF) background. Black areas represent the areas to engrave.
-Use crisp, smooth, vector-friendly contours, sturdy strokes and clear gaps.
-Avoid gray, gradients, shadows, textures, crosshatching, tiny islands,
-speckles and hairlines. No metal, product photograph, mockup or 3D effect.
+{RELIEF_OUTPUT if relief else LINE_OUTPUT}
 """
 
 
@@ -606,7 +653,14 @@ def fit_to_hammer(clean):
     return fitted
 
 
-def run_job(job_dir: Path, name: str, style: str, size: str, shape: str = "round") -> int:
+def run_job(
+    job_dir: Path,
+    name: str,
+    style: str,
+    size: str,
+    shape: str = "round",
+    technique: str = "line",
+) -> int:
     # Resolve the Gemini credential FIRST, before importing cv2 /
     # google-genai: until the workshop sets GEMINI_API_KEY, every
     # lettering job ends here with the honest not-connected message and
@@ -622,9 +676,12 @@ def run_job(job_dir: Path, name: str, style: str, size: str, shape: str = "round
     if shape not in SHAPES:
         return fail(job_dir, f"Unknown tag shape: {shape}.")
 
+    if technique not in TECHNIQUES:
+        return fail(job_dir, f"Unknown engraving technique: {technique}.")
+
     # The name goes to the prompt exactly as the customer typed it — the
     # prompt preserves capitalization, so it is never uppercased here.
-    prompt = build_prompt(name, style, shape)
+    prompt = build_prompt(name, style, shape, technique)
     # Keep the exact prompt with the job, so a run can be verified against
     # the style and shape blocks it was built from.
     (job_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
@@ -672,10 +729,13 @@ def main() -> int:
     parser.add_argument("--style", required=True)
     parser.add_argument("--size", required=True, choices=["1K", "2K", "4K"])
     parser.add_argument("--shape", choices=["round", "octagonal", "hammer"], default="round")
+    parser.add_argument("--technique", choices=list(TECHNIQUES), default="line")
     args = parser.parse_args()
     args.job_dir.mkdir(parents=True, exist_ok=True)
     try:
-        return run_job(args.job_dir, args.name, args.style, args.size, args.shape)
+        return run_job(
+            args.job_dir, args.name, args.style, args.size, args.shape, args.technique
+        )
     except Exception as exc:
         return fail(args.job_dir, f"Generation failed unexpectedly ({exc}).")
 

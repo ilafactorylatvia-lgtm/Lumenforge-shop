@@ -73,6 +73,11 @@ export const lv: Dict = {
   modeLibrarySub: "Zīmēts motīvs, tavs vārds tajā iestrādāts",
   modeLetteringName: "Burtu stils",
   modeLetteringSub: "Pats vārds, uzzīmēts kā mākslas darbs",
+  techniqueLabel: "Gravēšanas tehnika",
+  technique_line: "Līnija",
+  technique_line_sub: "Tumšas gravētas līnijas uz pulēta metāla",
+  technique_relief: "Reljefs",
+  technique_relief_sub: "Pacelts pulēts vārds uz dziļa tumša lauka",
   libraryHint:
     "Pārlūko darbnīcas bibliotēku — fotogrāfijās redzamie vārdi ir piemēri; tavs ieņems viņu vietu.",
   letteringHint:
@@ -207,7 +212,7 @@ export const lv: Dict = {
 
   finalTitle: "Tavs žetons",
   sumDesign: "Dizains",
-  sumDesignLettering: "Burtu stils — {style} · {shape}",
+  sumDesignLettering: "Burtu stils — {style} · {technique} · {shape}",
   sumScale: "Dizaina mērogs",
   sumName: "Vārds",
   sumNameLetteringSuffix: " (burtu stils)",

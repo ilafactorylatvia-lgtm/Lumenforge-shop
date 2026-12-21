@@ -73,6 +73,11 @@ export const it: Dict = {
   modeLibrarySub: "Un motivo disegnato, con il tuo nome inserito",
   modeLetteringName: "Stile di lettering",
   modeLetteringSub: "Il nome stesso, disegnato come opera",
+  techniqueLabel: "Tecnica di incisione",
+  technique_line: "Linea",
+  technique_line_sub: "Linee incise scure su metallo lucidato",
+  technique_relief: "Rilievo",
+  technique_relief_sub: "Nome lucidato in rilievo su campo scuro profondo",
   libraryHint:
     "Sfoglia la libreria del laboratorio — i nomi nelle foto sono esempi; il tuo prende il loro posto.",
   letteringHint:
@@ -207,7 +212,7 @@ export const it: Dict = {
 
   finalTitle: "La tua medaglietta",
   sumDesign: "Motivo",
-  sumDesignLettering: "Lettering — {style} · {shape}",
+  sumDesignLettering: "Lettering — {style} · {technique} · {shape}",
   sumScale: "Scala del motivo",
   sumName: "Nome",
   sumNameLetteringSuffix: " (lettering)",

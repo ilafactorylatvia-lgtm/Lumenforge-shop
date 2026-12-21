@@ -109,6 +109,10 @@ h1,h2,h3,.serif{font-family:Cinzel,serif;font-weight:600;letter-spacing:.02em;ma
 .brass .metal{background:linear-gradient(135deg,#f0d896 0%,#c8a24e 32%,#ecd28c 55%,#a37f33 82%,#dcbd72 100%)}
 .copper .metal{background:linear-gradient(135deg,#f2c3a5 0%,#c47a55 32%,#ecb294 55%,#9c5a3c 82%,#dd9c78 100%)}
 .tag .artwrap{position:absolute;inset:3.5%;width:93%;height:93%;mix-blend-mode:multiply;transform-origin:center}
+/* Lettering artwork is rendered by the EngravedArt canvas as shading
+   over the metal (dark recess, light rim, bare metal where raised) —
+   it composites itself, so the wrap must not multiply it again. */
+.tag .artwrap.engraved{mix-blend-mode:normal}
 /* The hammer mask is the owner's exact contour cropped to its bounding
    box (72.08 x 91.58 units): mask-size contain in the square tag box renders
    it full-height and 78.71% wide, centred — the artwork box matches that

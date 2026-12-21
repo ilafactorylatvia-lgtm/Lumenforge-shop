@@ -93,6 +93,13 @@ export async function ensureOrderSnapshot(order) {
       "--order-id", order.id,
       "--scale", String(order.design_scale ?? 100),
     ];
+    // Lettering fronts (either technique) are recorded with the
+    // engraving rendering the lettering preview uses, so a relief
+    // order's snapshot shows the dark field and raised name as
+    // previewed — not a multiplied black disc.
+    if (generation.design_id?.startsWith("lettering:")) {
+      args.push("--blend", "engraved");
+    }
     if (backPath) args.push("--back", backPath);
     await runSnapshotScript(args);
 

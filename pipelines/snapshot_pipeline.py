@@ -19,6 +19,15 @@ on a round metal tag disc, mirroring the client preview's own geometry
   - the ring hole (.hole) is drawn on top: a dark radial-gradient
     circle, diameter 6.5% of the tag, centred at (50%, 7.75%).
 
+Lettering artwork (front or back, either technique) is rendered with
+--blend engraved instead, mirroring the lettering preview's engraving
+rendering: the artwork is an engraving map (black = where the laser
+digs), so the recessed areas are shaded with a dark warm tone over the
+metal and a faint light rim sits under the cut, while the raised
+(white) areas keep the bare polished metal. A relief design — a
+mostly black field — therefore records as a dark engraved field with
+bright raised letters, never as a pasted black disc.
+
 When the order has a second design on the back, the back disc is
 rendered the same way and placed beside the front, both labelled.
 Under the discs a caption strip records the pet name, size, metal,
@@ -28,7 +37,7 @@ Usage:
   snapshot_pipeline.py compose --front FRONT.png [--back BACK.png]
       --out OUT.png --pet-name NAME --size-mm 30 --metal steel
       --metal-name "Stainless steel" --back-text "Text & phone"
-      --order-id ord-... [--scale 100]
+      --order-id ord-... [--scale 100] [--blend multiply|engraved]
 
 Exit code 0 and a JSON line on stdout on success; non-zero with the
 reason on stderr on failure. The server treats every failure as
@@ -148,7 +157,41 @@ def hole_tile():
     return out
 
 
-def render_disc(art_path, metal, scale_pct):
+# The engraved rendering's recess tone: a dark warm near-black, laid
+# over the metal at the strength below wherever the artwork map is
+# black. The metal keeps a whisper of presence through it, so the
+# recess reads as darkened metal, not as a flat black paste.
+ENGRAVED_TONE = (24, 20, 16)
+ENGRAVED_STRENGTH = 0.92
+# The light rim under the cut: the recess mask shifted this many
+# final-size pixels down, shown at this strength where the recess
+# itself is not.
+ENGRAVED_RIM_SHIFT = 2
+ENGRAVED_RIM_STRENGTH = 0.30
+
+
+def engraved_blend(base, layer):
+    """The lettering preview's engraving rendering, in PIL.
+
+    `layer` is the fitted artwork map on white (black = recessed).
+    Recessed pixels are shaded toward ENGRAVED_TONE at
+    ENGRAVED_STRENGTH; a faint light rim — the recess mask shifted
+    down, minus the recess itself — lightens the metal just under
+    each cut, the way light catches the lower edge of a real groove.
+    Raised (white) pixels keep the bare metal untouched.
+    """
+    recess = ImageChops.invert(layer.convert("L"))
+    tone = Image.new("RGB", base.size, ENGRAVED_TONE)
+    strength = recess.point(lambda v: round(v * ENGRAVED_STRENGTH))
+    shaded = Image.composite(tone, base, strength)
+    rim = ImageChops.offset(recess, 0, ENGRAVED_RIM_SHIFT * SS)
+    rim = ImageChops.subtract(rim, recess)
+    rim = rim.point(lambda v: round(v * ENGRAVED_RIM_STRENGTH))
+    lit = ImageChops.add(shaded, Image.merge("RGB", (rim, rim, rim)), 1, 0)
+    return lit
+
+
+def render_disc(art_path, metal, scale_pct, blend="multiply"):
     """One tag side, exactly as the preview composes it."""
     d = DISC * SS
     disc = metal_disc(metal)
@@ -181,9 +224,12 @@ def render_disc(art_path, metal, scale_pct):
     else:
         layer.paste(wrap, ((d - box) // 2, (d - box) // 2))
 
-    # mix-blend-mode: multiply at opacity .94 over the metal.
-    multiplied = ImageChops.multiply(base, layer)
-    blended = Image.blend(multiplied, base, 0.06)
+    if blend == "engraved":
+        blended = engraved_blend(base, layer)
+    else:
+        # mix-blend-mode: multiply at opacity .94 over the metal.
+        multiplied = ImageChops.multiply(base, layer)
+        blended = Image.blend(multiplied, base, 0.06)
     out = Image.new("RGBA", (d, d), (0, 0, 0, 0))
     out.paste(blended, (0, 0), disc.split()[3])
 
@@ -218,7 +264,9 @@ def text_width(draw, text, font):
 
 
 def compose(args):
-    front = render_disc(args.front, args.metal, args.scale)
+    front = render_disc(args.front, args.metal, args.scale, args.blend)
+    # The back is always a library design (or text / blank), so it
+    # keeps the library's multiply rendering whatever the front uses.
     back = render_disc(args.back, args.metal, args.scale) if args.back else None
 
     label_font = load_font(30, bold=True)
@@ -281,6 +329,7 @@ def main():
     parser.add_argument("--back-text", required=True)
     parser.add_argument("--order-id", required=True)
     parser.add_argument("--scale", type=int, default=100)
+    parser.add_argument("--blend", choices=["multiply", "engraved"], default="multiply")
     args = parser.parse_args()
 
     if not args.front.exists():
