@@ -105,6 +105,57 @@ export interface CreateOrderArgs {
   };
 }
 
+// Owner mode: the workshop's own browser stores the owner token (the
+// same one the stats endpoint uses) in localStorage, entered once on
+// the /owner page. When present it rides along on visit and generation
+// requests, and the server answers as the owner: no preview attempts
+// are consumed, no cooldown starts, and the funnel counters skip the
+// visit and the generations. Absent or wrong, nothing changes — the
+// requests are ordinary customer requests.
+const OWNER_TOKEN_KEY = "lumenforge-owner-token";
+
+export function getOwnerToken(): string | null {
+  try {
+    const v = localStorage.getItem(OWNER_TOKEN_KEY);
+    return v && v.length > 0 ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setOwnerToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(OWNER_TOKEN_KEY, token);
+    else localStorage.removeItem(OWNER_TOKEN_KEY);
+  } catch {
+    // storage blocked: owner mode simply stays off
+  }
+}
+
+function ownerArgs(): { ownerToken?: string } {
+  const token = getOwnerToken();
+  return token ? { ownerToken: token } : {};
+}
+
+export interface OwnerGeneration {
+  id: number;
+  createdAt: number;
+  kind: "design" | "lettering";
+  designId: string;
+  label: string;
+  petName: string;
+  previewUrl: string;
+  hasSvg: boolean;
+  order: { id: string; sizeMm: number; status: string } | null;
+}
+
+export interface OwnerDownload {
+  filename?: string;
+  content?: string;
+  sizeMm?: number | null;
+  error?: string;
+}
+
 async function call<T>(name: string, args: unknown): Promise<T> {
   const res = await fetch(`/api/${name}`, {
     method: "POST",
@@ -123,23 +174,30 @@ async function call<T>(name: string, args: unknown): Promise<T> {
 }
 
 export const api = {
-  recordVisit: () => call<{ ok: boolean }>("recordVisit", {}),
+  recordVisit: () => call<{ ok: boolean }>("recordVisit", ownerArgs()),
   getGenerationState: (args: { sessionId: string }) => call<GenState>("getGenerationState", args),
   generateDesign: (args: { sessionId: string; designId: string; petName: string }) =>
-    call<GenerateResult>("generateDesign", args),
+    call<GenerateResult>("generateDesign", { ...args, ...ownerArgs() }),
   generateLettering: (args: {
     sessionId: string;
     styleId: string;
     technique?: "line" | "relief";
     shape?: "round" | "octagon" | "square";
     petName: string;
-  }) => call<GenerateResult>("generateLettering", args),
+  }) => call<GenerateResult>("generateLettering", { ...args, ...ownerArgs() }),
   getGenerationJob: (args: { sessionId: string; jobId: string }) =>
     call<JobResult>("getGenerationJob", args),
   createOrder: (args: CreateOrderArgs) => call<CreateOrderResult>("createOrder", args),
   confirmOrderPayment: (args: { sessionId: string; orderId: string }) =>
     call<OrderLookup>("confirmOrderPayment", args),
   getOrder: (args: { sessionId: string; orderId: string }) => call<OrderLookup>("getOrder", args),
+  ownerListGenerations: (args: { token: string; limit?: number }) =>
+    call<{ generations: OwnerGeneration[] }>("ownerListGenerations", args),
+  ownerDownloadGeneration: (args: {
+    token: string;
+    generationId: number;
+    kind: "raw" | "production";
+  }) => call<OwnerDownload>("ownerDownloadGeneration", args),
 };
 
 // Type helper kept from the Space client: ApiResponse<typeof api, "x">

@@ -162,8 +162,10 @@ function settleJob(job, jobDir, ok, errorMessage) {
   if (fresh.generation_id !== null) return;
   if (fresh.error !== null || fresh.status === "failed") return;
 
+  // Owner jobs never reserved an attempt, so there is nothing to
+  // refund when they fail; customer jobs get their attempt back.
   if (!ok) {
-    refundAttempt(fresh.session_id);
+    if (!fresh.is_owner) refundAttempt(fresh.session_id);
     updateRow("generation_jobs", fresh.id, {
       status: "failed",
       error: errorMessage ?? "The generation did not come through, and it did not use one of your attempts. Please try again.",
@@ -178,7 +180,7 @@ function settleJob(job, jobDir, ok, errorMessage) {
     png = fs.readFileSync(path.join(jobDir, "composite.png"));
     svgText = fs.readFileSync(path.join(jobDir, "production.svg"), "utf8");
   } catch {
-    refundAttempt(fresh.session_id);
+    if (!fresh.is_owner) refundAttempt(fresh.session_id);
     updateRow("generation_jobs", fresh.id, {
       status: "failed",
       error: "The generation did not come through, and it did not use one of your attempts. Please try again.",
@@ -187,7 +189,7 @@ function settleJob(job, jobDir, ok, errorMessage) {
     return;
   }
   if (!svgText.includes("<svg")) {
-    refundAttempt(fresh.session_id);
+    if (!fresh.is_owner) refundAttempt(fresh.session_id);
     updateRow("generation_jobs", fresh.id, {
       status: "failed",
       error: "The engraving file came back unreadable, and the generation did not use one of your attempts. Please try again.",
@@ -219,6 +221,9 @@ function settleJob(job, jobDir, ok, errorMessage) {
   // settleJob runs exactly once per job (the guards at its top see to
   // that), only reaches here after the artwork is stored and the
   // generation row exists, so the design is genuinely ready for the
-  // customer at this moment.
-  bumpEvent(fresh.design_id.startsWith("lettering:") ? "lettering_generated" : "design_generated");
+  // customer at this moment. The workshop's own (owner-mode)
+  // generations are not customer interest, so they are not counted.
+  if (!fresh.is_owner) {
+    bumpEvent(fresh.design_id.startsWith("lettering:") ? "lettering_generated" : "design_generated");
+  }
 }

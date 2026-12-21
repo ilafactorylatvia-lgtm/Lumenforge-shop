@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS generation_jobs (
   status TEXT NOT NULL DEFAULT 'running',
   error TEXT,
   generation_id INTEGER,
+  is_owner INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -111,6 +112,16 @@ CREATE TABLE IF NOT EXISTS event_counts (
       db.exec(`ALTER TABLE orders ADD COLUMN ${name} ${type}`);
     }
   }
+  // Owner-mode jobs (the workshop's own generations through the shop
+  // generator) neither consume preview attempts nor count in the
+  // funnel; the flag rides on the job row so settleJob can tell them
+  // apart from customer jobs.
+  const jobColumns = new Set(
+    db.prepare("PRAGMA table_info(generation_jobs)").all().map((c) => c.name),
+  );
+  if (!jobColumns.has("is_owner")) {
+    db.exec("ALTER TABLE generation_jobs ADD COLUMN is_owner INTEGER NOT NULL DEFAULT 0");
+  }
 }
 
 export { db };
@@ -144,6 +155,13 @@ export function setSetting(key, value) {
 // --- typed accessors ------------------------------------------------------
 export const getSessionRow = (id) => getRow("gen_sessions", "id", id);
 export const getGeneration = (id) => getRow("generations", "id", id);
+export function getLatestOrderForGeneration(generationId) {
+  return (
+    db
+      .prepare("SELECT * FROM orders WHERE generation_id = ? ORDER BY created_at DESC LIMIT 1")
+      .get(generationId) ?? null
+  );
+}
 export const getJob = (id) => getRow("generation_jobs", "id", id);
 export const getOrder = (id) => getRow("orders", "id", id);
 
@@ -151,6 +169,23 @@ export function listGenerations(sessionId, limit = 24) {
   return db
     .prepare("SELECT * FROM generations WHERE session_id = ? ORDER BY id DESC LIMIT ?")
     .all(sessionId, limit);
+}
+
+// Every generation across all sessions, newest first — the owner
+// view's list. The latest order placed from each generation (if any)
+// rides along, so the workshop can see which generations sold and at
+// what size the production file was cut.
+export function listAllGenerations(limit = 100) {
+  return db
+    .prepare(
+      `SELECT g.*, o.id AS order_id, o.size_mm AS order_size_mm, o.status AS order_status
+       FROM generations g
+       LEFT JOIN orders o ON o.id = (
+         SELECT id FROM orders WHERE generation_id = g.id ORDER BY created_at DESC LIMIT 1
+       )
+       ORDER BY g.id DESC LIMIT ?`,
+    )
+    .all(limit);
 }
 export function listRecentJobs(sessionId, limit = 6) {
   return db

@@ -12,15 +12,19 @@
 //    so a fresh order usually returns its Stripe Payment Link at once
 //    (the client's polling path still covers the failure case).
 import crypto from "node:crypto";
+import fs from "node:fs";
 import { z } from "zod";
 import { config, newFulfilmentToken } from "./config.js";
 import {
+  blobFilePath,
   blobUrl,
   bumpEvent,
   getGeneration,
   getJob,
+  getLatestOrderForGeneration,
   getOrder,
   insertRow,
+  listAllGenerations,
   listEventCounts,
   listGenerations,
   listRecentJobs,
@@ -28,8 +32,9 @@ import {
   updateRow,
 } from "./db.js";
 import { centsToEur, priceOrder } from "./pricing.js";
-import { composeOwnerEmail } from "./emails.js";
-import { loadSession, refundAttempt, saveSession, startGenerationJob } from "./jobs.js";
+import { composeOwnerEmail, LETTERING_STYLE_NAMES, SHAPE_NAMES } from "./emails.js";
+import { loadSession, refundAttempt, SAMPLE_NAMES, saveSession, startGenerationJob } from "./jobs.js";
+import { assembleProductionSvg, shapeOfDesignId } from "./production.js";
 import { createPaymentLinkForOrder, verifyPaymentLink } from "./stripe.js";
 import { sendFulfilmentEmails } from "./mailer.js";
 
@@ -105,6 +110,18 @@ function tokenMatches(given, expected) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// Owner mode: the workshop's own browser carries the stats token (set
+// once on the /owner page, kept in localStorage) on its generation and
+// visit requests. A request is an owner request only when the token is
+// configured and matches; anything else — absent, wrong, or no token
+// configured — is an ordinary customer request, exactly as before.
+function isOwnerToken(given) {
+  if (!config.statsToken) return false;
+  if (typeof given !== "string" || given.length === 0) return false;
+  return tokenMatches(given, config.statsToken);
+}
+const ownerTokenSchema = z.string().min(1).max(200).optional();
+
 const NAME_RULE = /^[\p{L}][\p{L} '-]*$/u;
 const nameSchema = z
   .string()
@@ -121,7 +138,8 @@ function expireStaleJobs(sessionId) {
   for (const job of listRecentJobs(sessionId, 6)) {
     if (job.status !== "running" || job.error !== null || job.generation_id !== null) continue;
     if (Date.now() - job.created_at < JOB_TIMEOUT_MS) continue;
-    refundAttempt(sessionId);
+    // Owner jobs reserved no attempt, so there is nothing to refund.
+    if (!job.is_owner) refundAttempt(sessionId);
     updateRow("generation_jobs", job.id, {
       status: "failed",
       error:
@@ -143,6 +161,52 @@ function generationOut(r) {
     quality: r.quality ?? null,
     createdAt: r.created_at,
   };
+}
+
+// The owner list's label for a generation's design id: library designs
+// by the sample name in their artwork, lettering by style, technique
+// and shape — the same vocabulary the order emails use.
+function ownerDesignLabel(designId) {
+  if (designId.startsWith("lettering:")) {
+    const parts = designId.slice("lettering:".length).split(":");
+    const styleName = LETTERING_STYLE_NAMES[parts[0]] ?? parts[0];
+    const technique = parts[1] === "relief" ? "Relief" : "Line";
+    const shape = SHAPE_NAMES[shapeOfDesignId(designId)] ?? "Round";
+    return `Lettering — ${styleName} · ${technique} · ${shape}`;
+  }
+  return `Design library — ${SAMPLE_NAMES[designId] ?? designId}`;
+}
+
+// One row of the owner generation list (listAllGenerations shape: the
+// generation's columns plus the latest order's, when there is one).
+function ownerGenerationOut(r) {
+  return {
+    id: r.id,
+    createdAt: r.created_at,
+    kind: r.design_id.startsWith("lettering:") ? "lettering" : "design",
+    designId: r.design_id,
+    label: ownerDesignLabel(r.design_id),
+    petName: r.pet_name,
+    previewUrl: blobUrl(r.blob_key),
+    hasSvg: Boolean(r.svg_text || r.svg_blob_key),
+    order: r.order_id
+      ? { id: r.order_id, sizeMm: r.order_size_mm, status: r.order_status }
+      : null,
+  };
+}
+
+// The stored raw trace for a generation: svg_text is the canonical
+// copy; generations that predate it keep the file only as a blob.
+function storedSvgText(generation) {
+  if (generation.svg_text) return generation.svg_text;
+  if (generation.svg_blob_key) {
+    const file = blobFilePath(generation.svg_blob_key);
+    if (file && fs.existsSync(file)) {
+      const text = fs.readFileSync(file, "utf8");
+      if (text.includes("<svg")) return text;
+    }
+  }
+  return null;
 }
 
 function stateFor(sessionId, s) {
@@ -228,7 +292,7 @@ function reserveAttempt(sessionId) {
   return { reserved };
 }
 
-function startJob({ sessionId, designId, petName, quality, reserved }) {
+function startJob({ sessionId, designId, petName, quality, reserved, owner = false }) {
   const now = Date.now();
   const jobId = `job-${now.toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
   insertRow("generation_jobs", {
@@ -238,6 +302,7 @@ function startJob({ sessionId, designId, petName, quality, reserved }) {
     pet_name: petName,
     quality,
     status: "running",
+    is_owner: owner ? 1 : 0,
     created_at: now,
     updated_at: now,
   });
@@ -269,12 +334,26 @@ export const Actions = {
       sessionId: sessionIdSchema,
       designId: z.enum(DESIGN_IDS),
       petName: nameSchema,
+      ownerToken: ownerTokenSchema,
     }),
     handler(args) {
-      const r = reserveAttempt(args.sessionId);
-      if (r.blocked) return r.blocked;
       const petName = args.petName.trim();
       const quality = DIACRITICS.test(petName) ? "high" : "medium";
+      // Owner mode: the workshop's own generations skip the attempt
+      // pool entirely — nothing is reserved, no reset timer starts,
+      // and the state handed back is the session exactly as it stands.
+      if (isOwnerToken(args.ownerToken)) {
+        return startJob({
+          sessionId: args.sessionId,
+          designId: args.designId,
+          petName,
+          quality,
+          reserved: loadSession(args.sessionId),
+          owner: true,
+        });
+      }
+      const r = reserveAttempt(args.sessionId);
+      if (r.blocked) return r.blocked;
       return startJob({
         sessionId: args.sessionId,
         designId: args.designId,
@@ -299,17 +378,31 @@ export const Actions = {
       // only — the design library above stays round-only.
       shape: z.enum(["round", "octagon", "square"]).default("round"),
       petName: nameSchema,
+      ownerToken: ownerTokenSchema,
     }),
     handler(args) {
-      const r = reserveAttempt(args.sessionId);
-      if (r.blocked) return r.blocked;
       // The name is passed exactly as typed: the lettering prompt
       // preserves capitalization, unlike the Ideogram name swap which
       // uppercases.
       const petName = args.petName.trim();
+      const designId = `lettering:${args.styleId}:${args.technique}:${args.shape}`;
+      // Owner mode: same bypass as generateDesign — no attempt is
+      // reserved and no reset timer starts.
+      if (isOwnerToken(args.ownerToken)) {
+        return startJob({
+          sessionId: args.sessionId,
+          designId,
+          petName,
+          quality: "2K",
+          reserved: loadSession(args.sessionId),
+          owner: true,
+        });
+      }
+      const r = reserveAttempt(args.sessionId);
+      if (r.blocked) return r.blocked;
       return startJob({
         sessionId: args.sessionId,
-        designId: `lettering:${args.styleId}:${args.technique}:${args.shape}`,
+        designId,
         petName,
         quality: "2K",
         reserved: r.reserved,
@@ -622,9 +715,11 @@ export const Actions = {
   // cannot be told apart from a day with few visitors. Counts only —
   // no session id, address or any other visitor data is stored.
   recordVisit: {
-    request: z.object({}),
-    handler() {
-      bumpEvent("page_visit");
+    request: z.object({ ownerToken: ownerTokenSchema }),
+    handler(args) {
+      // The workshop's own visits are not funnel traffic: with a valid
+      // owner token the visit is acknowledged but never counted.
+      if (!isOwnerToken(args.ownerToken)) bumpEvent("page_visit");
       return { ok: true };
     },
   },
@@ -642,7 +737,59 @@ export const Actions = {
       return statsBody(args.days ?? 14);
     },
   },
+
+  // Owner view (the /owner page): every generation across all
+  // sessions, newest first, each with the latest order it led to.
+  // Token-checked in dispatchAction exactly like getStats.
+  ownerListGenerations: {
+    request: z.object({
+      token: z.string().min(1).max(200),
+      limit: z.number().int().min(1).max(200).optional(),
+    }),
+    handler(args) {
+      return { generations: listAllGenerations(args.limit ?? 100).map(ownerGenerationOut) };
+    },
+  },
+
+  // One generation's engraving file for the owner view: the raw
+  // traced SVG exactly as stored, or the production assembly (the
+  // trace fitted into the blank's contour at the ordered size — 30 mm
+  // when the generation was never ordered). The content travels in
+  // the JSON body because the token travels in the body too; the
+  // client turns it into a file download.
+  ownerDownloadGeneration: {
+    request: z.object({
+      token: z.string().min(1).max(200),
+      generationId: z.number().int().positive(),
+      kind: z.enum(["raw", "production"]),
+    }),
+    handler(args) {
+      const generation = getGeneration(args.generationId);
+      if (!generation) return { error: "That generation could not be found." };
+      const svgText = storedSvgText(generation);
+      if (!svgText) return { error: "That generation has no engraving file stored." };
+      if (args.kind === "raw") {
+        return {
+          filename: `lumenforge-generation-${generation.id}-raw.svg`,
+          content: svgText,
+          sizeMm: null,
+        };
+      }
+      const order = getLatestOrderForGeneration(generation.id);
+      const sizeMm = order ? order.size_mm : 30;
+      return {
+        filename: `lumenforge-generation-${generation.id}-production-${sizeMm}mm.svg`,
+        content: assembleProductionSvg(svgText, generation.design_id, sizeMm),
+        sizeMm,
+      };
+    },
+  },
 };
+
+// The token-guarded actions: the funnel stats and the owner view.
+// They share getStats' auth exactly — the token rides in the POST body
+// and is compared against STATS_TOKEN.
+const TOKEN_ACTIONS = new Set(["getStats", "ownerListGenerations", "ownerDownloadGeneration"]);
 
 // POST /api/<name> dispatch: validates the request against the action's
 // zod schema (a failure answers 400 with the schema's own first message,
@@ -652,9 +799,9 @@ export async function dispatchAction(name, body) {
   if (!action) {
     return { status: 404, body: { error: `Unknown action: ${name}` } };
   }
-  if (name === "getStats") {
-    // Without STATS_TOKEN the stats action does not exist (same 404 as
-    // an unknown action); with it, a missing or wrong token is a 403.
+  if (TOKEN_ACTIONS.has(name)) {
+    // Without STATS_TOKEN these actions do not exist (same 404 as an
+    // unknown action); with it, a missing or wrong token is a 403.
     // The check runs on the raw body, before schema validation, so a
     // bad token can never be told apart from a malformed request.
     if (!config.statsToken) {
