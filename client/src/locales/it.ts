@@ -289,13 +289,21 @@ export const it: Dict = {
 
   storyTitle: "Realizzato uno alla volta, in Lettonia",
   storyP1:
-    "Ogni medaglietta inizia come un disco grezzo di metallo da 2 mm. Il nome viene inserito nell'opera, il laser a fibra taglia il motivo in profondità nella superficie con fini passaggi a tratteggio incrociato, e la medaglietta viene rifinita, dotata di anello a spirale e confezionata in una scatola di presentazione.",
+    "Ogni medaglietta inizia come un disco grezzo di metallo da 2 mm. Il nome viene inserito nell'opera, e il laser a fibra incide il motivo in profondità nella superficie con fini passaggi a tratteggio incrociato. Dopo l'incisione inizia il lavoro manuale — ogni medaglietta viene levigata e lucidata a mano, finché non ottiene il suo aspetto solido e rifinito. Poi viene dotata di anello a spirale e confezionata in una scatola di presentazione.",
   storyP2:
     "Come entra il nome: per un motivo della libreria, solo la zona del nome dell'opera originale viene ridisegnata nel lettering proprio del motivo — ogni pixel fuori resta esattamente com'è stato disegnato — e il risultato viene convertito nel file vettoriale da cui il laser incide. In modalità lettering l'intero nome viene disegnato da zero nello stile scelto, poi pulito e convertito allo stesso modo. Quel file è allegato al tuo ordine: ciò che hai visto in anteprima è ciò che verrà inciso.",
   storyP3:
     "Abbiamo venduto più di seimila medagliette tramite il nostro negozio Etsy. Questa pagina è lo stesso laboratorio, senza la piattaforma in mezzo.",
   altCollar: "Medaglietta Leo incisa con motivo a nodi, appesa al collare di pelle marrone di un cane nero",
 
+  reviewsTitle: "Cosa dicono gli acquirenti",
+  reviewsSubPrefix: "4.9 / 5 da 1,560 recensioni nel nostro",
+  reviewsEtsyShop: "negozio Etsy",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 stelle su 5",
+  reviewsMetaTao: "Tao · recensione Etsy, settembre 2026",
+  reviewsMetaTiia: "Tiia · recensione Etsy, novembre 2026",
+  reviewsMetaNina: "Nina · recensione Etsy, dicembre 2026",
   footerTagline: "Medagliette per animali incise in profondità · Fatte a mano in Lettonia · Anche su",
   footerAnd: "e",
   footContactLabel: "Contatti",

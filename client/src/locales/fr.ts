@@ -289,13 +289,21 @@ export const fr: Dict = {
 
   storyTitle: "Fabriqué un par un, en Lettonie",
   storyP1:
-    "Chaque médaille commence comme un disque vierge de métal de 2 mm. Le nom est placé dans l'œuvre, le laser fibre creuse le motif profondément dans la surface en fines passes hachurées, et la médaille est finie, munie d'un anneau brisé et emballée dans un écrin de présentation.",
+    "Chaque médaille commence comme un disque vierge de métal de 2 mm. Le nom est placé dans l'œuvre, et le laser fibre grave le motif profondément dans la surface en fines passes hachurées. Après la gravure vient le travail manuel — chaque médaille est poncée et polie à la main jusqu'à obtenir son aspect solide et fini. Elle est ensuite munie d'un anneau brisé et emballée dans un écrin de présentation.",
   storyP2:
     "Comment le nom y entre : pour un motif de la bibliothèque, seule la zone du nom de l'œuvre originale est redessinée dans le lettrage propre au motif — chaque pixel autour reste exactement comme dessiné — et le résultat est converti dans le fichier vectoriel à partir duquel le laser grave. En mode lettrage, le nom entier est dessiné depuis zéro dans le style choisi, puis nettoyé et converti de la même façon. Ce fichier est joint à votre commande : ce que vous avez prévisualisé est ce qui sera gravé.",
   storyP3:
     "Nous avons vendu plus de six mille médailles via notre boutique Etsy. Cette page, c'est le même atelier, sans la place de marché entre les deux.",
   altCollar: "Médaille Leo gravée au motif de nœuds, accrochée au collier en cuir marron d'un chien noir",
 
+  reviewsTitle: "Ce que disent les acheteurs",
+  reviewsSubPrefix: "4.9 / 5 d'après 1,560 avis sur notre",
+  reviewsEtsyShop: "boutique Etsy",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 étoiles sur 5",
+  reviewsMetaTao: "Tao · avis Etsy, septembre 2026",
+  reviewsMetaTiia: "Tiia · avis Etsy, novembre 2026",
+  reviewsMetaNina: "Nina · avis Etsy, décembre 2026",
   footerTagline: "Médailles pour animaux gravées en profondeur · Fait main en Lettonie · Aussi sur",
   footerAnd: "et",
   footContactLabel: "Contact",

@@ -1443,7 +1443,7 @@ export function App() {
           </a>
           <p className="heroline">{t("heroLine")}</p>
           <div className="trust">
-            <div><b>6,371</b><span>{t("trustSoldLabel")}</span></div>
+            <div><b>6,378</b><span>{t("trustSoldLabel")}</span></div>
             <div><b>4.9 / 5</b><span>{t("trustReviewsLabel")}</span></div>
             <div><b>{t("trustDaysValue")}</b><span>{t("trustMadeLabel")}</span></div>
           </div>
@@ -2141,6 +2141,42 @@ export function App() {
           <p>{t("storyP1")}</p>
           <p>{t("storyP2")}</p>
           <p>{t("storyP3")}</p>
+        </div>
+      </section>
+
+      <section className="reviews" aria-label={t("reviewsTitle")}>
+        <div className="wrap">
+          <h2>{t("reviewsTitle")}</h2>
+          <p className="reviews-sub">
+            {t("reviewsSubPrefix")}{" "}
+            <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">
+              {t("reviewsEtsyShop")}
+            </a>
+            {t("reviewsSubSuffix")}
+          </p>
+          <div className="reviews-grid">
+            <figure>
+              <div className="stars" aria-label={t("reviewsStarsLabel")}>★★★★★</div>
+              <blockquote>
+                Hands down the most gorgeous tag I’ve gotten for my dog. The solid and thick metal
+                feels incredibly sturdy and the fine details in the design and name are crisp and elegant.
+              </blockquote>
+              <figcaption>{t("reviewsMetaTao")}</figcaption>
+            </figure>
+            <figure>
+              <div className="stars" aria-label={t("reviewsStarsLabel")}>★★★★★</div>
+              <blockquote>
+                This was my second time buying from this seller. Again, I’m very happy with the
+                quality of the dog tag… The carving is beautifully done and very clear and easy to read.
+              </blockquote>
+              <figcaption>{t("reviewsMetaTiia")}</figcaption>
+            </figure>
+            <figure>
+              <div className="stars" aria-label={t("reviewsStarsLabel")}>★★★★★</div>
+              <blockquote>Great detail, good quality!</blockquote>
+              <figcaption>{t("reviewsMetaNina")}</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 

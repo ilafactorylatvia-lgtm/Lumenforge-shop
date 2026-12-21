@@ -289,13 +289,21 @@ export const lv: Dict = {
 
   storyTitle: "Izgatavots pa vienam, Latvijā",
   storyP1:
-    "Katrs žetons sākas kā tukšs 2 mm metāla disks. Vārds tiek iestrādāts zīmējumā, šķiedras lāzers smalkos krusteniskā svītrojuma gājienos dziļi iegravē dizainu virsmā, un žetons tiek pabeigts, aprīkots ar sadalīto riņķi un iepakots dāvanu kārbītē.",
+    "Katrs žetons sākas kā tukšs 2 mm metāla disks. Vārds tiek iestrādāts zīmējumā, un šķiedras lāzers smalkos krusteniskā svītrojuma gājienos dziļi iegravē dizainu virsmā. Pēc gravēšanas sākas roku darbs — katrs žetons tiek slīpēts un pucēts ar rokām, līdz iegūst zolīdu, pabeigtu izskatu. Tad tas tiek aprīkots ar sadalīto riņķi un iepakots dāvanu kārbītē.",
   storyP2:
     "Kā vārds tur nokļūst: bibliotēkas dizainam tikai oriģinālā zīmējuma vārda zona tiek pārzīmēta dizaina pašā burtu stilā — katrs pikselis ārpus tās paliek tieši tāds, kā uzzīmēts — un rezultāts tiek izsekots vektorfailā, no kura lāzers gravē. Burtu režīmā viss vārds tiek uzzīmēts no jauna izvēlētajā stilā, pēc tam iztīrīts un izsekots tāpat. Šis fails tiek pievienots tavam pasūtījumam, tāpēc iegravēts tiek tieši tas, ko tu priekšskatīji.",
   storyP3:
     "Caur mūsu Etsy veikalu esam pārdevuši vairāk nekā sešus tūkstošus žetonu. Šī lapa ir tā pati darbnīca, bez tirgus platformas pa vidu.",
   altCollar: "Iegravēts Leo mezglu raksta žetons, kas karājas pie melna suņa brūnās ādas kaklasiksnas",
 
+  reviewsTitle: "Ko saka pircēji",
+  reviewsSubPrefix: "4.9 / 5 no 1560 atsauksmēm mūsu",
+  reviewsEtsyShop: "Etsy veikalā",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 no 5 zvaigznēm",
+  reviewsMetaTao: "Tao · atsauksme no Etsy, 2026. gada septembris",
+  reviewsMetaTiia: "Tiia · atsauksme no Etsy, 2026. gada novembris",
+  reviewsMetaNina: "Nina · atsauksme no Etsy, 2026. gada decembris",
   footerTagline: "Dziļi gravēti mājdzīvnieku žetoni · Roku darbs Latvijā · Arī vietnēs",
   footerAnd: "un",
   footContactLabel: "Kontakti",

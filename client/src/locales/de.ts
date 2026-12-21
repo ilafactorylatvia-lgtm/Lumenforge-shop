@@ -289,13 +289,21 @@ export const de: Dict = {
 
   storyTitle: "Eins nach dem anderen, in Lettland gefertigt",
   storyP1:
-    "Jede Marke beginnt als blanke Scheibe aus 2 mm Metall. Der Name wird ins Motiv gesetzt, der Faserlaser schneidet das Design in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche, und die Marke wird vollendet, mit einem Spaltring versehen und in eine Präsentationsdose verpackt.",
+    "Jede Marke beginnt als blanke Scheibe aus 2 mm Metall. Der Name wird ins Motiv gesetzt, und der Faserlaser graviert das Design in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche. Nach dem Gravieren beginnt die Handarbeit — jede Marke wird von Hand geschliffen und poliert, bis sie ihr solides, fertiges Aussehen bekommt. Dann wird sie mit einem Spaltring versehen und in eine Präsentationsdose verpackt.",
   storyP2:
     "So kommt der Name hinein: Bei einem Bibliotheks-Design wird nur der Namensbereich des Originalmotivs in der Schrift des Designs neu gezeichnet — jeder Pixel außerhalb bleibt exakt wie gezeichnet — und das Ergebnis wird in die Vektordatei überführt, nach der der Laser graviert. Im Lettering-Modus wird der ganze Name im gewählten Stil von Grund auf gezeichnet und danach genauso bereinigt und überführt. Diese Datei hängt an deiner Bestellung — was du in der Vorschau siehst, wird graviert.",
   storyP3:
     "Wir haben über unseren Etsy-Shop mehr als sechstausend Marken verkauft. Diese Seite ist dieselbe Werkstatt, ohne den Marktplatz dazwischen.",
   altCollar: "Gravierte Leo-Knotenwerk-Marke am braunen Lederhalsband eines schwarzen Hundes",
 
+  reviewsTitle: "Was Käufer sagen",
+  reviewsSubPrefix: "4.9 / 5 aus 1,560 Bewertungen in unserem",
+  reviewsEtsyShop: "Etsy-Shop",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 von 5 Sternen",
+  reviewsMetaTao: "Tao · über Etsy, September 2026",
+  reviewsMetaTiia: "Tiia · über Etsy, November 2026",
+  reviewsMetaNina: "Nina · über Etsy, Dezember 2026",
   footerTagline: "Tief gravierte Tiermarken · Handgefertigt in Lettland · Auch auf",
   footerAnd: "und",
   footContactLabel: "Kontakt",

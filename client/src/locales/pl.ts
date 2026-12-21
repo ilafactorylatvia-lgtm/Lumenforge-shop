@@ -289,13 +289,21 @@ export const pl: Dict = {
 
   storyTitle: "Wykonywane po jednym, na Łotwie",
   storyP1:
-    "Każdy identyfikator zaczyna się jako surowy krążek metalu o grubości 2 mm. Imię trafia do grafiki, laser światłowodowy wycina wzór głęboko w powierzchnię drobnymi przejściami kreskowania krzyżowego, a identyfikator jest wykańczany, wyposażany w kółko łączone i pakowany do pudełka prezentowego.",
+    "Każdy identyfikator zaczyna się jako surowy krążek metalu o grubości 2 mm. Imię trafia do grafiki, a laser światłowodowy głęboko graweruje wzór w powierzchnię drobnymi przejściami kreskowania krzyżowego. Po grawerowaniu zaczyna się praca ręczna — każdy identyfikator jest ręcznie szlifowany i polerowany, aż uzyska solidny, wykończony wygląd. Potem jest wyposażany w kółko łączone i pakowany do pudełka prezentowego.",
   storyP2:
     "Jak trafia tam imię: przy wzorze z biblioteki tylko obszar imienia oryginalnej grafiki jest rysowany na nowo pismem własnym wzoru — każdy piksel poza nim zostaje dokładnie taki, jak narysowano — a wynik jest przekształcany w plik wektorowy, z którego graweruje laser. W trybie letteringu całe imię jest rysowane od zera w wybranym stylu, a potem czyszczone i przekształcane w ten sam sposób. Ten plik jest dołączany do Twojego zamówienia: to, co widziałeś na podglądzie, zostanie wygrawerowane.",
   storyP3:
     "Sprzedaliśmy ponad sześć tysięcy identyfikatorów przez nasz sklep na Etsy. Ta strona to ten sam warsztat, bez platformy pośredniczącej.",
   altCollar: "Grawerowany identyfikator Leo z motywem węzłów na brązowej skórzanej obroży czarnego psa",
 
+  reviewsTitle: "Co mówią kupujący",
+  reviewsSubPrefix: "4.9 / 5 na podstawie 1,560 opinii w naszym",
+  reviewsEtsyShop: "sklepie Etsy",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 na 5 gwiazdek",
+  reviewsMetaTao: "Tao · opinia z Etsy, wrzesień 2026",
+  reviewsMetaTiia: "Tiia · opinia z Etsy, listopad 2026",
+  reviewsMetaNina: "Nina · opinia z Etsy, grudzień 2026",
   footerTagline: "Identyfikatory dla zwierząt grawerowane w głąb · Ręcznie robione na Łotwie · Także na",
   footerAnd: "i",
   footContactLabel: "Kontakt",

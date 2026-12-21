@@ -289,13 +289,21 @@ export const es: Dict = {
 
   storyTitle: "Hecho de uno en uno, en Letonia",
   storyP1:
-    "Cada placa empieza como un disco virgen de metal de 2 mm. El nombre se coloca en la obra, el láser de fibra corta el diseño en profundidad en la superficie con finas pasadas de trama cruzada, y la placa se termina, se le monta una anilla partida y se embala en una caja de presentación.",
+    "Cada placa empieza como un disco virgen de metal de 2 mm. El nombre se coloca en la obra, y el láser de fibra graba el diseño en profundidad en la superficie con finas pasadas de trama cruzada. Tras el grabado empieza el trabajo manual: cada placa se lija y se pule a mano hasta conseguir su aspecto sólido y acabado. Después se le monta una anilla partida y se embala en una caja de presentación.",
   storyP2:
     "Cómo entra el nombre: en un diseño de la biblioteca, solo la zona del nombre de la obra original se vuelve a dibujar con el lettering propio del diseño — cada píxel fuera de ella queda exactamente como se dibujó — y el resultado se convierte en el archivo vectorial desde el que graba el láser. En el modo lettering, el nombre entero se dibuja desde cero en el estilo elegido, y luego se limpia y se convierte de la misma manera. Ese archivo se adjunta a tu pedido: lo que viste en la vista previa es lo que se grabará.",
   storyP3:
     "Hemos vendido más de seis mil placas a través de nuestra tienda de Etsy. Esta página es el mismo taller, sin la plataforma en medio.",
   altCollar: "Placa Leo grabada con motivo de nudos, colgando del collar de cuero marrón de un perro negro",
 
+  reviewsTitle: "Lo que dicen los compradores",
+  reviewsSubPrefix: "4.9 / 5 según 1,560 reseñas en nuestra",
+  reviewsEtsyShop: "tienda de Etsy",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 de 5 estrellas",
+  reviewsMetaTao: "Tao · reseña de Etsy, septiembre de 2026",
+  reviewsMetaTiia: "Tiia · reseña de Etsy, noviembre de 2026",
+  reviewsMetaNina: "Nina · reseña de Etsy, diciembre de 2026",
   footerTagline: "Placas para mascotas grabadas en profundidad · Hechas a mano en Letonia · También en",
   footerAnd: "e",
   footContactLabel: "Contacto",

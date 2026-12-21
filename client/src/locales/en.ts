@@ -311,12 +311,24 @@ export const en = {
   // Story section
   storyTitle: "Made one at a time, in Latvia",
   storyP1:
-    "Every tag starts as a blank disc of 2 mm metal. The name is set into the artwork, the fibre laser cuts the design deep into the surface in fine cross-hatch passes, and the tag is finished, fitted with a split ring and packed in a presentation tin.",
+    "Every tag starts as a blank disc of 2 mm metal. The name is set into the artwork, and the fibre laser engraves the design deep into the surface in fine cross-hatch passes. After engraving, the hand work begins — every tag is sanded and polished by hand until it gets its solid, finished look. Then it is fitted with a split ring and packed in a presentation tin.",
   storyP2:
     "How the name gets in: for a library design, only the name area of the original artwork is redrawn in the design's own lettering — every pixel outside it stays exactly as drawn — and the result is traced into the vector file the laser engraves from. In lettering mode the whole name is drawn from scratch in the chosen style, then cleaned and traced the same way. That file is attached to your order, so what you previewed is what gets engraved.",
   storyP3:
     "We have sold more than six thousand tags through our Etsy shop. This page is the same workshop, without the marketplace in between.",
   altCollar: "Engraved Leo knotwork tag hanging from a black dog's brown leather collar",
+
+  // Reviews section (the quotes themselves are the buyers' own words
+  // from Etsy and stay in English in every locale; only this framing
+  // text is translated)
+  reviewsTitle: "What buyers say",
+  reviewsSubPrefix: "4.9 / 5 from 1,560 reviews on our",
+  reviewsEtsyShop: "Etsy shop",
+  reviewsSubSuffix: ".",
+  reviewsStarsLabel: "5 out of 5 stars",
+  reviewsMetaTao: "Tao · via Etsy, September 2026",
+  reviewsMetaTiia: "Tiia · via Etsy, November 2026",
+  reviewsMetaNina: "Nina · via Etsy, December 2026",
 
   // Footer
   footerTagline: "Deep-engraved pet tags · Handmade in Latvia · Also on",
