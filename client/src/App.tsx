@@ -101,9 +101,15 @@ const LETTERING_STYLES = [
   { id: "luxury-calligraphy", name: "Luxury Calligraphy", sub: "Refined connected strokes and elegant swashes", sample: sampleLuxuryCalligraphy, tagSample: sampleLuxuryCalligraphy, tagSampleName: "LumenForge" },
   { id: "gothic-blackletter", name: "Gothic Blackletter", sub: "Angular medieval lettering with pointed terminals", sample: sampleGothicBlackletter, tagSample: sampleGothicBlackletter, tagSampleName: "LumenForge" },
   { id: "wild-west-western", name: "Wild West Western", sub: "Vintage saloon lettering, slab serifs and scrollwork", sample: sampleWildWestWestern, tagSample: sampleWildWestWestern, tagSampleName: "LumenForge" },
-  // The Norse Viking tag sample is the finished LEO tag in the hero
-  // photograph, not the style's static "LumenForge" card.
-  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: heroImg, tagSampleName: "LEO" },
+  // Norse Viking previously showed the finished LEO tag from the hero
+  // photograph as its tag sample. The photograph carries its own ring
+  // hole (a second dark hole beside the preview's) and stays
+  // steel-coloured whatever metal the buyer picks, so the style's own
+  // "LumenForge" knotwork card is used instead, on the chosen metal
+  // base like every other style sample (UX audit v5). No transparent
+  // LEO artwork asset exists in the project, so the caption names the
+  // word the sample graphic actually shows: LumenForge.
+  { id: "norse-viking", name: "Norse Viking", sub: "Angular Norse forms woven with Nordic bands", sample: sampleNorseViking, tagSample: sampleNorseViking, tagSampleName: "LumenForge" },
   { id: "vintage-cartoon", name: "Vintage Cartoon", sub: "Playful rounded lettering with lively curves", sample: sampleVintageCartoon, tagSample: sampleVintageCartoon, tagSampleName: "LumenForge" },
   { id: "japanese-ink", name: "Japanese Ink", sub: "Brush-tapered strokes with a restrained wave motif", sample: sampleJapaneseInk, tagSample: sampleJapaneseInk, tagSampleName: "LumenForge" },
   { id: "art-nouveau", name: "Art Nouveau", sub: "Whiplash curves, leaves and botanical tendrils", sample: sampleArtNouveau, tagSample: sampleArtNouveau, tagSampleName: "LumenForge" },
@@ -394,6 +400,31 @@ function sessionId(): string {
   return id;
 }
 
+// The buyer's front choice — library design or lettering style, plus the
+// typed name — is kept in sessionStorage so a page reload reopens the
+// configurator where the buyer left it. Without it, a reload after the
+// hero button fell back to the default design (The Raven), while the
+// button itself opens Norse Viking lettering (UX audit v5).
+const FRONT_CHOICE_KEY = "lumenforge-front-choice";
+type FrontChoice = { mode?: string; design?: string; styleId?: string; name?: string };
+function loadFrontChoice(): FrontChoice {
+  try {
+    const raw = sessionStorage.getItem(FRONT_CHOICE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as FrontChoice) : {};
+  } catch {
+    return {};
+  }
+}
+function saveFrontChoice(choice: Required<FrontChoice>): void {
+  try {
+    sessionStorage.setItem(FRONT_CHOICE_KEY, JSON.stringify(choice));
+  } catch {
+    // storage blocked: the configurator simply starts from the defaults
+  }
+}
+
 export function App() {
   const queryClient = useQueryClient();
   const [sid] = useState(sessionId);
@@ -412,13 +443,29 @@ export function App() {
   // this never changes. The dormant octagonal/hammer support stays in
   // the server pipeline and in tagView's mask branch for later.
   const shape: string = "round";
+  const [savedFront] = useState(loadFrontChoice);
   const [size, setSize] = useState(30);
   const [metal, setMetal] = useState<string>("steel");
-  const [design, setDesign] = useState<DesignId>("frode");
-  const [mode, setMode] = useState<"library" | "lettering">("library");
-  const [styleId, setStyleId] = useState<LetteringStyleId>("norse-viking");
+  const [design, setDesign] = useState<DesignId>(() =>
+    DESIGNS.some((d) => d.id === savedFront.design) ? (savedFront.design as DesignId) : "frode",
+  );
+  const [mode, setMode] = useState<"library" | "lettering">(() =>
+    savedFront.mode === "lettering" ? "lettering" : "library",
+  );
+  const [styleId, setStyleId] = useState<LetteringStyleId>(() =>
+    LETTERING_STYLES.some((s) => s.id === savedFront.styleId)
+      ? (savedFront.styleId as LetteringStyleId)
+      : "norse-viking",
+  );
   const [scale, setScale] = useState(100);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() =>
+    typeof savedFront.name === "string" ? savedFront.name : "",
+  );
+  // Keep the stored front choice in step with the configurator, so a
+  // reload restores the mode, design/style and name exactly as left.
+  useEffect(() => {
+    saveFrontChoice({ mode, design, styleId, name });
+  }, [mode, design, styleId, name]);
   const [back, setBack] = useState<string>("text");
   const [line1, setLine1] = useState("Please call");
   const [backDesign, setBackDesign] = useState<string>("saga");
@@ -774,20 +821,15 @@ export function App() {
         );
       } else if (mode === "lettering") {
         // Before the customer's own generation exists, the tag carries
-        // the selected style's ready-made sample. It is a static asset,
-        // so looking at it never calls the generator or uses an attempt.
+        // the selected style's ready-made sample artwork on the chosen
+        // metal base — the same rendering the design library uses, so
+        // the metal colour follows the buyer's pick and the preview's
+        // own ring hole is the only one drawn. It is a static asset, so
+        // looking at it never calls the generator or uses an attempt.
         const style = letteringStyleOf(styleId);
-        inner = (
-          <div
-            className={`artwrap${style.id === "norse-viking" ? " sample-photo" : ""}`}
-            style={{ transform: `scale(${scale / 100})` }}
-          >
-            <img
-              className="art"
-              src={style.tagSample}
-              alt={`${style.name} lettering sample on a tag, example name ${style.tagSampleName}`}
-            />
-          </div>
+        inner = art(
+          style.tagSample,
+          `${style.name} lettering sample on a tag, example name ${style.tagSampleName}`,
         );
       } else {
         inner = art(designOf(design).art, `${designOf(design).name} sample design, example name ${designOf(design).sub}`);
@@ -1010,7 +1052,11 @@ export function App() {
                   <p className="stage-ai">
                     {letteringStyleOf(styleId).name} · Example: {letteringStyleOf(styleId).tagSampleName}
                   </p>
-                  <p className="stage-sample-note">Enter your pet&rsquo;s name to preview this style.</p>
+                  <p className="stage-sample-note">
+                    {name.trim()
+                      ? `Preview ${name.trim()} in this style.`
+                      : "Enter your pet’s name to preview this style."}
+                  </p>
                 </>
               )}
               {side === "front" && frontGen && (
