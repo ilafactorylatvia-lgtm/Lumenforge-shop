@@ -422,9 +422,11 @@ function sessionId(): string {
 }
 
 // The buyer's configurator choices — front design or lettering style,
-// the typed name, and everything the price depends on (size, metal,
-// back, delivery country) — are kept in sessionStorage so a page reload
-// reopens the configurator exactly where the buyer left it. Without
+// the typed name, everything the price depends on (size, metal,
+// back, delivery country), plus the design scale, the buyer's own
+// back text and the selected generation — are kept in sessionStorage
+// so a page reload reopens the configurator exactly where the buyer
+// left it. Checkout personal data is deliberately NOT stored. Without
 // the front choice, a reload after the hero button fell back to the
 // default design (The Raven), while the button itself opens Norse
 // Viking lettering (UX audit v5); without the rest, the total silently
@@ -440,6 +442,20 @@ type FrontChoice = {
   back?: string;
   backDesign?: string;
   country?: string;
+  // Design scale, kept together with the front design/style it was
+  // set for (scaleFor). A scale restored for a different front, or
+  // outside 70–130, falls back to 100% (Design Scale note, 2026-12-21).
+  scale?: number;
+  scaleFor?: string;
+  // The buyer's own back text. null/absent means "never edited": the
+  // field then shows the current language's default suggestion, so a
+  // stored default in one language is never mistaken for the buyer's
+  // text after a language switch. A string (even empty) is the
+  // buyer's text, restored as typed.
+  backText?: string | null;
+  // The selected finished generation, restored after a reload when
+  // the server still has it for this session.
+  genId?: number | null;
 };
 function loadFrontChoice(): FrontChoice {
   try {
@@ -548,7 +564,25 @@ export function App() {
       ? (savedFront.styleId as LetteringStyleId)
       : "norse-viking",
   );
-  const [scale, setScale] = useState(100);
+  // The scale belongs to the front it was set on: it is restored
+  // only when the stored front key matches the restored mode +
+  // design/style, and only inside the slider's 70–130 range.
+  const [scale, setScale] = useState(() => {
+    const restoredDesign = DESIGNS.some((d) => d.id === savedFront.design)
+      ? savedFront.design
+      : "frode";
+    const restoredStyle = LETTERING_STYLES.some((s) => s.id === savedFront.styleId)
+      ? savedFront.styleId
+      : "norse-viking";
+    const restoredKey =
+      savedFront.mode === "lettering" ? `lettering:${restoredStyle}` : restoredDesign;
+    return savedFront.scaleFor === restoredKey &&
+      typeof savedFront.scale === "number" &&
+      savedFront.scale >= 70 &&
+      savedFront.scale <= 130
+      ? savedFront.scale
+      : 100;
+  });
   const [name, setName] = useState(() =>
     typeof savedFront.name === "string" ? savedFront.name : "",
   );
@@ -557,12 +591,23 @@ export function App() {
   );
   // The back's first line starts with a suggestion in the shop's
   // language; it is the buyer's text to edit, engraved as typed.
-  const [line1, setLine1] = useState(() => t("backLine1Default"));
+  // Only text the buyer actually typed is stored (see FrontChoice):
+  // an untouched line follows the current language's default.
+  const [line1Edited, setLine1Edited] = useState(
+    () => typeof savedFront.backText === "string",
+  );
+  const [line1, setLine1] = useState(() =>
+    typeof savedFront.backText === "string" ? savedFront.backText : t("backLine1Default"),
+  );
   const [backDesign, setBackDesign] = useState<string>(() =>
     DESIGNS.some((d) => d.id === savedFront.backDesign) ? (savedFront.backDesign as string) : "saga",
   );
   const [side, setSide] = useState<"front" | "back">("front");
-  const [activeGenId, setActiveGenId] = useState<number | null>(null);
+  // Restored from the session; validated against the server's
+  // generation list once it loads (below) and dropped if it is gone.
+  const [activeGenId, setActiveGenId] = useState<number | null>(() =>
+    typeof savedFront.genId === "number" ? savedFront.genId : null,
+  );
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState("");
@@ -586,9 +631,29 @@ export function App() {
   // size, metal, back and delivery country — exactly as left. Restoring
   // only the design silently changed the total after a reload (UX
   // audit v6: €52.70 became €38.90).
+  // The key of the front the scale belongs to: the library design,
+  // or the lettering style in lettering mode.
+  const frontKey = mode === "lettering" ? `lettering:${styleId}` : design;
   useEffect(() => {
-    saveFrontChoice({ mode, design, styleId, name, size, metal, back, backDesign, country: custCountry });
-  }, [mode, design, styleId, name, size, metal, back, backDesign, custCountry]);
+    saveFrontChoice({
+      mode,
+      design,
+      styleId,
+      name,
+      size,
+      metal,
+      back,
+      backDesign,
+      country: custCountry,
+      scale,
+      scaleFor: frontKey,
+      backText: line1Edited ? line1 : null,
+      genId: activeGenId,
+    });
+  }, [
+    mode, design, styleId, name, size, metal, back, backDesign, custCountry,
+    scale, frontKey, line1, line1Edited, activeGenId,
+  ]);
   // The one and only engraving-phone value. It is edited in exactly one
   // place — the checkout form's phone field — and every other place
   // (step 04, the back preview, the summary) only displays it.
@@ -861,6 +926,14 @@ export function App() {
 
   const generations = gs?.generations ?? [];
   const activeGen: Generation | undefined = generations.find((g) => g.id === activeGenId);
+  // A generation id restored from the session is dropped silently
+  // once the server state has loaded without it (session expired,
+  // list pruned): the buyer just sees no selection, as before.
+  useEffect(() => {
+    if (gs && activeGenId !== null && !gs.generations.some((g) => g.id === activeGenId)) {
+      setActiveGenId(null);
+    }
+  }, [gs, activeGenId]);
   // The front shows the active generation only when it belongs to what is
   // currently chosen: the picked library design, or the picked lettering
   // style in lettering mode.
@@ -883,6 +956,9 @@ export function App() {
   const total = back === "design" ? base * 1.5 : base;
 
   function pickDesign(id: DesignId) {
+    // A different front starts at 100% scale; the stored scale only
+    // ever comes back for the front it was set on.
+    if (id !== design) setScale(100);
     setDesign(id);
     setSide("front");
     setConfirming(false);
@@ -891,6 +967,7 @@ export function App() {
 
   function pickStyle(id: string) {
     const next = id as LetteringStyleId;
+    if (next !== styleId) setScale(100);
     setStyleId(next);
     setSide("front");
     setConfirming(false);
@@ -898,6 +975,7 @@ export function App() {
   }
 
   function pickMode(next: "library" | "lettering") {
+    if (next !== mode) setScale(100);
     setMode(next);
     setSide("front");
     setConfirming(false);
@@ -1554,7 +1632,7 @@ export function App() {
                     <label className="field">
                       {t("fieldFirstLine")}
                       <input {...FIELDS.createOrder.backLine1} type="text" value={line1} autoComplete="off"
-                        onChange={(e) => { setLine1(e.target.value); setSide("back"); }} />
+                        onChange={(e) => { setLine1(e.target.value); setLine1Edited(true); setSide("back"); }} />
                     </label>
                     <div className="phone-display">
                       {t("phoneLabel")}
