@@ -242,14 +242,10 @@ const letteringStyleOf = (id: string) =>
   LETTERING_STYLES.find((s) => s.id === id) ?? LETTERING_STYLES[0];
 const themeOf = (id: DesignThemeId) => DESIGN_THEMES.find((t) => t.id === id) ?? DESIGN_THEMES[0];
 
-// The gallery opens on the whole library ("all"); the themes stay as
-// filters beside it.
-type GalleryTheme = DesignThemeId | "all";
-const GALLERY_THEMES: { id: GalleryTheme; name: string; sub: string }[] = [
-  { id: "all", name: "All designs", sub: "Every design in the library" },
-  ...DESIGN_THEMES,
-];
-
+// The gallery shows the whole library in one grid — no theme tabs.
+// With a small library, categories with one or two designs each make
+// the shop look unfinished; themes can return as filters once there
+// are enough designs to fill them (Igors, 2026-12-21).
 function DesignLibrary({
   current,
   onPick,
@@ -259,12 +255,9 @@ function DesignLibrary({
   onPick: (id: DesignId) => void;
   label: string;
 }) {
-  const selected = designOf(current);
-  const [theme, setTheme] = useState<GalleryTheme>("all");
   const [page, setPage] = useState(0);
   // The sync below must only react to a selection changed elsewhere
-  // (for example, from a saved AI generation) — not to the first render,
-  // which would close the "All designs" view the gallery opens with,
+  // (for example, from a saved AI generation) — not to the first render
   // and not to a pick made inside this library.
   const firstRun = useRef(true);
   const internalPick = useRef(false);
@@ -279,10 +272,8 @@ function DesignLibrary({
       return;
     }
     const design = designOf(current);
-    const inTheme = DESIGNS.filter((d) => d.theme === design.theme);
-    const index = inTheme.findIndex((d) => d.id === design.id);
-    setTheme(design.theme);
-    setPage(Math.floor(index / DESIGNS_PER_VIEW));
+    const index = DESIGNS.findIndex((d) => d.id === design.id);
+    setPage(Math.floor(Math.max(0, index) / DESIGNS_PER_VIEW));
   }, [current]);
 
   function pick(id: DesignId) {
@@ -290,72 +281,24 @@ function DesignLibrary({
     onPick(id);
   }
 
-  const activeTheme =
-    theme === "all"
-      ? { name: "All designs", sub: "Every design in the library" }
-      : themeOf(theme);
-  const themeDesigns =
-    theme === "all" ? [...DESIGNS] : DESIGNS.filter((d) => d.theme === theme);
-  const pageCount = Math.max(1, Math.ceil(themeDesigns.length / DESIGNS_PER_VIEW));
+  const pageCount = Math.max(1, Math.ceil(DESIGNS.length / DESIGNS_PER_VIEW));
   const safePage = Math.min(page, pageCount - 1);
   const firstShown = safePage * DESIGNS_PER_VIEW;
-  const visibleDesigns = themeDesigns.slice(firstShown, firstShown + DESIGNS_PER_VIEW);
-
-  function browseTheme(id: GalleryTheme) {
-    setTheme(id);
-    if (id !== "all" && selected.theme === id) {
-      const inTheme = DESIGNS.filter((d) => d.theme === id);
-      const index = inTheme.findIndex((d) => d.id === selected.id);
-      setPage(Math.floor(index / DESIGNS_PER_VIEW));
-    } else {
-      setPage(0);
-    }
-  }
+  const visibleDesigns = DESIGNS.slice(firstShown, firstShown + DESIGNS_PER_VIEW);
 
   return (
     <div className="design-browser">
-      <div className="theme-tabs" role="group" aria-label={`${label} themes`}>
-        {GALLERY_THEMES.map((item) => {
-          const count =
-            item.id === "all"
-              ? DESIGNS.length
-              : DESIGNS.filter((d) => d.theme === item.id).length;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={item.id === theme}
-              onClick={() => browseTheme(item.id)}
-            >
-              <span>{item.name}</span>
-              <small>{count} {count === 1 ? "design" : "designs"}</small>
-            </button>
-          );
-        })}
-      </div>
-
       <div className="theme-head">
         <div>
-          <h4>{activeTheme.name}</h4>
-          <p>{activeTheme.sub}</p>
+          <h4>{label}</h4>
+          <p>Every design in the library</p>
         </div>
         <span className="theme-count">
-          {themeDesigns.length === 0
-            ? "0 designs"
-            : `${firstShown + 1}–${firstShown + visibleDesigns.length} of ${themeDesigns.length}`}
+          {`${firstShown + 1}–${firstShown + visibleDesigns.length} of ${DESIGNS.length}`}
         </span>
       </div>
 
-      {theme !== "all" && selected.theme !== theme && (
-        <p className="selected-elsewhere">
-          Selected: <b>{selected.name}</b> in {themeOf(selected.theme).name}.{" "}
-          <button type="button" onClick={() => browseTheme(selected.theme)}>
-            View it
-          </button>
-        </p>
-      )}
-
-      <div className="library" role="group" aria-label={`${label}: ${activeTheme.name}`}>
+      <div className="library" role="group" aria-label={label}>
         {visibleDesigns.map((d) => (
           <button key={d.id} type="button" aria-pressed={d.id === current} onClick={() => pick(d.id)}>
             <img
