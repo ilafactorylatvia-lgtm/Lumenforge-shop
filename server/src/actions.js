@@ -34,7 +34,9 @@ import { createPaymentLinkForOrder, verifyPaymentLink } from "./stripe.js";
 import { sendFulfilmentEmails } from "./mailer.js";
 
 const LIMIT = 3;
-const COOLDOWN_MS = 30 * 60 * 1000;
+// The batch reset: 30 minutes after a batch's first use, all 3
+// attempts are available again (see reserveAttempt / jobs.js).
+const RESET_MS = 30 * 60 * 1000;
 // A generation job that has not reported back within this window is treated
 // as lost: the attempt is refunded and the customer can try again.
 const JOB_TIMEOUT_MS = 10 * 60 * 1000;
@@ -143,12 +145,12 @@ function generationOut(r) {
 
 function stateFor(sessionId, s) {
   const generations = listGenerations(sessionId, 24).map(generationOut);
-  const cooling = s.cooldownUntil !== null && s.cooldownUntil > Date.now();
+  const resetting = s.resetAt !== null && s.resetAt > Date.now();
   return {
     used: s.used,
     limit: LIMIT,
-    remaining: cooling ? 0 : Math.max(0, LIMIT - s.used),
-    cooldownUntil: cooling ? s.cooldownUntil : null,
+    remaining: Math.max(0, LIMIT - s.used),
+    resetAt: resetting ? s.resetAt : null,
     serverNow: Date.now(),
     generations,
   };
@@ -178,9 +180,16 @@ function orderSummary(r) {
   };
 }
 
-// Shared first half of generateDesign / generateLettering: limit +
-// cooldown enforcement and attempt reservation. Returns either a blocked
+// Shared first half of generateDesign / generateLettering: limit
+// enforcement and attempt reservation. Returns either a blocked
 // response object or the reserved session.
+//
+// The pool model: 3 attempts per session, shared by both generation
+// modes. The first use of a batch starts the 30-minute reset timer;
+// while it runs the remaining attempts stay usable and using them
+// neither extends nor restarts the timer. When the timer ends the
+// pool is full again — so an emptied pool reopens at the batch's
+// resetAt, not 30 minutes after it emptied.
 function reserveAttempt(sessionId) {
   const session = loadSession(sessionId);
   const now = Date.now();
@@ -195,16 +204,24 @@ function reserveAttempt(sessionId) {
       state: stateFor(sessionId, s),
     },
   });
-  if (session.cooldownUntil !== null && session.cooldownUntil > now) return blocked(session);
   if (session.used >= LIMIT) {
-    const s = { used: LIMIT, cooldownUntil: now + COOLDOWN_MS };
-    saveSession(sessionId, s);
-    return blocked(s);
+    // The wait ends at the batch's resetAt, started by its first use.
+    // (Defensive: a full pool without a timer should not exist —
+    // loadSession and refundAttempt keep them in step — but never
+    // leave a customer blocked with no end in sight.)
+    if (session.resetAt === null) {
+      const s = { used: LIMIT, resetAt: now + RESET_MS };
+      saveSession(sessionId, s);
+      return blocked(s);
+    }
+    return blocked(session);
   }
   // Reserve the attempt before the job starts so parallel clicks can
   // never exceed the limit; refund it if the job fails or times out.
+  // The first use of a full batch starts the reset timer; a timer
+  // already running is kept exactly as it is.
   const used = session.used + 1;
-  const reserved = { used, cooldownUntil: used >= LIMIT ? now + COOLDOWN_MS : null };
+  const reserved = { used, resetAt: session.resetAt ?? now + RESET_MS };
   saveSession(sessionId, reserved);
   return { reserved };
 }

@@ -511,22 +511,27 @@ export function App() {
   const gs = stateQuery.data;
   // Server clock offset, so the countdown is the server's, not the phone's.
   const offset = useMemo(() => (gs ? gs.serverNow - Date.now() : 0), [gs]);
-  const cooldownUntil = gs?.cooldownUntil ?? null;
-  const cooldownLeft = cooldownUntil ? cooldownUntil - (now + offset) : 0;
-  const cooling = cooldownLeft > 0;
-  const remaining = gs ? (cooling ? 0 : gs.remaining) : 3;
+  // The batch reset timer: it starts with the batch's first preview
+  // and, when it ends, all 3 previews are back. It never blocks the
+  // attempts that are still left — only an empty pool waits for it.
+  const resetAt = gs?.resetAt ?? null;
+  const resetLeft = resetAt ? resetAt - (now + offset) : 0;
+  const resetting = resetLeft > 0;
+  const remaining = gs ? gs.remaining : 3;
+  const exhausted = gs !== undefined && remaining <= 0;
+  const resetMins = Math.max(1, Math.ceil(Math.max(0, resetLeft) / 60000));
 
   useEffect(() => {
-    if (!cooling && genStarted === null) return;
+    if (!resetting && genStarted === null) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [cooling, genStarted]);
+  }, [resetting, genStarted]);
 
   useEffect(() => {
-    if (cooldownUntil && cooldownLeft <= 0) {
+    if (resetAt && resetLeft <= 0) {
       queryClient.invalidateQueries({ queryKey: ["generation-state", sid] });
     }
-  }, [cooldownUntil, cooldownLeft, queryClient, sid]);
+  }, [resetAt, resetLeft, queryClient, sid]);
 
   const generate = useMutation({
     mutationFn: () => api.generateDesign({ sessionId: sid, designId: design, petName: name.trim() }),
@@ -953,8 +958,8 @@ export function App() {
     });
   }
 
-  const mm = Math.floor(Math.max(0, cooldownLeft) / 60000);
-  const ss = Math.floor((Math.max(0, cooldownLeft) % 60000) / 1000);
+  const mm = Math.floor(Math.max(0, resetLeft) / 60000);
+  const ss = Math.floor((Math.max(0, resetLeft) % 60000) / 1000);
   const backDesc =
     back === "text"
       ? "Text & phone" + (checkoutPhone.trim() ? ` — ${checkoutPhone.trim()}` : "")
@@ -1243,7 +1248,7 @@ export function App() {
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
-                        if (!cooling && !generating) askGenerate();
+                        if (!exhausted && !generating) askGenerate();
                       }
                     }}
                   />
@@ -1271,14 +1276,15 @@ export function App() {
                     </p>
                   )}
 
-                  {cooling ? (
+                  {exhausted ? (
                     <div className="cooldown">
                       <div className="clock" aria-label={`Next generations in ${mm} minutes ${ss} seconds`}>
                         {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
                       </div>
                       <p>
-                        The forge is resting. Your next 3 previews open when the countdown ends — meanwhile
-                        you can keep designing, compare your results below, and order with any of them.
+                        All 3 previews are used. The full batch of 3 returns when the countdown ends —
+                        meanwhile you can keep designing, compare your results below, and order with any
+                        of them.
                       </p>
                     </div>
                   ) : confirming ? (
@@ -1295,7 +1301,11 @@ export function App() {
                       )}
                       {remaining === 1 && (
                         <p>
-                          <b>Last free preview. More previews will be available in 30 minutes.</b>
+                          <b>
+                            {resetting
+                              ? `Last free preview. All 3 previews return in ${resetMins} min.`
+                              : "Last free preview. More previews will be available in 30 minutes."}
+                          </b>
                         </p>
                       )}
                       <div className="genrow">
@@ -1327,7 +1337,9 @@ export function App() {
                       <p className="preview-counter" aria-live="polite">
                         {stateQuery.isPending
                           ? "Checking your previews…"
-                          : `${remaining} free preview${remaining === 1 ? "" : "s"} remaining · If you use them all, more open after a 30-minute break. A failed preview never uses an attempt.`}
+                          : resetting
+                            ? `${remaining} free preview${remaining === 1 ? "" : "s"} remaining · All 3 back in ${resetMins} min. A failed preview never uses an attempt.`
+                            : `${remaining} free preview${remaining === 1 ? "" : "s"} remaining · All 3 return 30 minutes after your first preview. A failed preview never uses an attempt.`}
                       </p>
                     </>
                   )}

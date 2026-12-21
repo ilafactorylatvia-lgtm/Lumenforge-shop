@@ -36,11 +36,18 @@ export const SAMPLE_NAMES = {
   sigrid: "SIGRID",
 };
 
+// Session attempt pool: 3 attempts per session. The first use of a
+// batch starts a 30-minute reset timer (resetAt, stored in the
+// gen_sessions.cooldown_until column); when it runs out, the pool is
+// full again. Later uses of the same batch neither extend nor restart
+// the timer, and a refund only clears the timer when it returns the
+// pool to full — a failed generation neither uses an attempt nor
+// starts the timer.
 export function saveSession(id, s) {
   const values = {
     id,
     used: s.used,
-    cooldown_until: s.cooldownUntil ?? null,
+    cooldown_until: s.resetAt ?? null,
     updated_at: Date.now(),
   };
   if (getSessionRow(id)) updateRow("gen_sessions", id, values);
@@ -49,18 +56,21 @@ export function saveSession(id, s) {
 
 export function loadSession(id) {
   const row = getSessionRow(id);
-  if (!row) return { used: 0, cooldownUntil: null };
-  // A cooldown that has run out starts a fresh batch of 3.
+  if (!row) return { used: 0, resetAt: null };
+  // A reset timer that has run out restores the full batch of 3.
   if (row.cooldown_until !== null && row.cooldown_until <= Date.now()) {
-    saveSession(id, { used: 0, cooldownUntil: null });
-    return { used: 0, cooldownUntil: null };
+    saveSession(id, { used: 0, resetAt: null });
+    return { used: 0, resetAt: null };
   }
-  return { used: row.used, cooldownUntil: row.cooldown_until };
+  return { used: row.used, resetAt: row.cooldown_until };
 }
 
 export function refundAttempt(sessionId) {
   const s = loadSession(sessionId);
-  if (s.used > 0) saveSession(sessionId, { used: s.used - 1, cooldownUntil: null });
+  if (s.used > 0) {
+    const used = s.used - 1;
+    saveSession(sessionId, { used, resetAt: used === 0 ? null : s.resetAt });
+  }
 }
 
 const running = new Set();

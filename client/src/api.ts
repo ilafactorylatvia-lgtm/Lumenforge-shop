@@ -19,7 +19,7 @@ export interface GenState {
   used: number;
   limit: number;
   remaining: number;
-  cooldownUntil: number | null;
+  resetAt: number | null;
   serverNow: number;
   generations: Generation[];
 }
