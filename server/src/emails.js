@@ -53,6 +53,9 @@ export function shapeNameForDesign(designId) {
 }
 
 export function designDescription(designId) {
+  if (designId.startsWith("upload:")) {
+    return `Customer's own uploaded design, ${shapeNameForDesign(designId)} shape (their artwork, traced to the production SVG)`; 
+  }
   if (designId.startsWith("lettering:")) {
     // Current ids: lettering:<style>:<technique>:<shape>; legacy ids
     // (lettering:<style>:<shape>) predate the technique choice and
@@ -149,6 +152,36 @@ export function composeCustomerEmail(o) {
   return {
     to: o.customer_email,
     subject: `Your LumenForge tag is being made — order ${o.id}`,
+    body,
+  };
+}
+
+// The save-my-design email: the customer asked us to keep a generated
+// design for them. It carries the preview, a restore link that reopens
+// the shop with exactly this design loaded, and their "my designs"
+// link that lists everything saved under the address. Server emails
+// stay English, like the order emails.
+export function composeDesignSaveEmail({ email, petName, designLabel, restoreUrl, designsUrl }) {
+  const body = [
+    `Good news — your LumenForge design for ${petName} is saved.`,
+    "",
+    `Design: ${designLabel}`,
+    `Name on the tag: ${petName}`,
+    "",
+    "Open this link whenever you are ready — the shop reopens with your design in place, ready to order:",
+    restoreUrl,
+    "",
+    "All the designs you have saved with this email address live here:",
+    designsUrl,
+    "",
+    "Keep this email: the links in it are how you get back to your designs. Anyone with a link can open that design, so treat it like a key.",
+    "",
+    "— LumenForge",
+    "Personalised dog ID tags, deep-engraved and hand-finished in Latvia.",
+  ].join("\n");
+  return {
+    to: email,
+    subject: `Your saved LumenForge design for ${petName}`,
     body,
   };
 }

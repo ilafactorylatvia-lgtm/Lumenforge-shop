@@ -83,7 +83,15 @@ export function startGenerationJob(job) {
 
   let script;
   let args;
-  if (job.design_id.startsWith("lettering:")) {
+  if (job.design_id.startsWith("upload:")) {
+    // Customer's own artwork: the action staged source.png (and
+    // source.svg for vector uploads) in the job dir; the pipeline
+    // composites the preview and produces the engraving SVG. No AI
+    // is involved and no attempt was reserved.
+    const shape = job.design_id.slice("upload:".length) || "round";
+    script = path.join(config.pipelinesDir, "upload_pipeline.py");
+    args = ["run", "--job-dir", jobDir, "--shape", shape];
+  } else if (job.design_id.startsWith("lettering:")) {
     // Current ids: lettering:<style>:<technique>:<shape>. Generations
     // made before the technique choice existed carry the legacy
     // lettering:<style>:<shape> — those were all line technique.
@@ -165,7 +173,7 @@ function settleJob(job, jobDir, ok, errorMessage) {
   // Owner jobs never reserved an attempt, so there is nothing to
   // refund when they fail; customer jobs get their attempt back.
   if (!ok) {
-    if (!fresh.is_owner) refundAttempt(fresh.session_id);
+    if (!fresh.is_owner && !fresh.design_id.startsWith("upload:")) refundAttempt(fresh.session_id);
     updateRow("generation_jobs", fresh.id, {
       status: "failed",
       error: errorMessage ?? "The generation did not come through, and it did not use one of your attempts. Please try again.",
@@ -180,7 +188,7 @@ function settleJob(job, jobDir, ok, errorMessage) {
     png = fs.readFileSync(path.join(jobDir, "composite.png"));
     svgText = fs.readFileSync(path.join(jobDir, "production.svg"), "utf8");
   } catch {
-    if (!fresh.is_owner) refundAttempt(fresh.session_id);
+    if (!fresh.is_owner && !fresh.design_id.startsWith("upload:")) refundAttempt(fresh.session_id);
     updateRow("generation_jobs", fresh.id, {
       status: "failed",
       error: "The generation did not come through, and it did not use one of your attempts. Please try again.",
@@ -189,7 +197,7 @@ function settleJob(job, jobDir, ok, errorMessage) {
     return;
   }
   if (!svgText.includes("<svg")) {
-    if (!fresh.is_owner) refundAttempt(fresh.session_id);
+    if (!fresh.is_owner && !fresh.design_id.startsWith("upload:")) refundAttempt(fresh.session_id);
     updateRow("generation_jobs", fresh.id, {
       status: "failed",
       error: "The engraving file came back unreadable, and the generation did not use one of your attempts. Please try again.",
@@ -224,6 +232,8 @@ function settleJob(job, jobDir, ok, errorMessage) {
   // customer at this moment. The workshop's own (owner-mode)
   // generations are not customer interest, so they are not counted.
   if (!fresh.is_owner) {
-    bumpEvent(fresh.design_id.startsWith("lettering:") ? "lettering_generated" : "design_generated");
+    if (!fresh.design_id.startsWith("upload:")) {
+      bumpEvent(fresh.design_id.startsWith("lettering:") ? "lettering_generated" : "design_generated");
+    }
   }
 }

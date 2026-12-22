@@ -21,6 +21,13 @@
 export const TAG_SHAPES = ["round", "octagon", "square"];
 
 export function shapeOfDesignId(designId) {
+  if (typeof designId === "string" && designId.startsWith("upload:")) {
+    // Customer-uploaded artwork: upload:<shape>.
+    const raw = designId.slice("upload:".length);
+    if (raw === "octagon" || raw === "octagonal") return "octagon";
+    if (raw === "square") return "square";
+    return "round";
+  }
   if (typeof designId !== "string" || !designId.startsWith("lettering:")) {
     return "round";
   }

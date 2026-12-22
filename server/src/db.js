@@ -95,6 +95,21 @@ CREATE TABLE IF NOT EXISTS event_counts (
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, event)
 );
+CREATE TABLE IF NOT EXISTS email_identities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  token TEXT NOT NULL UNIQUE,
+  marketing_consent INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS design_saves (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email_id INTEGER NOT NULL,
+  generation_id INTEGER NOT NULL,
+  token TEXT NOT NULL UNIQUE,
+  email_status TEXT NOT NULL DEFAULT 'pending',
+  created_at INTEGER NOT NULL
+);
 `);
 
 // Column additions for databases created before they existed (the
@@ -169,6 +184,40 @@ export function listGenerations(sessionId, limit = 24) {
   return db
     .prepare("SELECT * FROM generations WHERE session_id = ? ORDER BY id DESC LIMIT ?")
     .all(sessionId, limit);
+}
+
+// --- saved designs by email (the light "account") -------------------------
+// A customer who wants to keep a generation gives an email; the shop
+// stores the pairing and emails them a restore link per design plus
+// one "my designs" link per address. No passwords anywhere: the links
+// are the keys, and they only ever travel to that mailbox.
+export function getEmailIdentityByEmail(email) {
+  return db.prepare("SELECT * FROM email_identities WHERE email = ?").get(email) ?? null;
+}
+export function getEmailIdentityByToken(token) {
+  return db.prepare("SELECT * FROM email_identities WHERE token = ?").get(token) ?? null;
+}
+export function getDesignSaveByToken(token) {
+  return db.prepare("SELECT * FROM design_saves WHERE token = ?").get(token) ?? null;
+}
+export function listDesignSaves(emailId) {
+  return db
+    .prepare(
+      `SELECT s.*, g.design_id AS design_id, g.pet_name AS pet_name, g.blob_key AS blob_key,
+              g.created_at AS generation_created_at
+       FROM design_saves s JOIN generations g ON g.id = s.generation_id
+       WHERE s.email_id = ? ORDER BY s.id DESC`,
+    )
+    .all(emailId);
+}
+export function listEmailIdentities(limit = 500) {
+  return db
+    .prepare(
+      `SELECT e.*, COUNT(s.id) AS saves
+       FROM email_identities e LEFT JOIN design_saves s ON s.email_id = e.id
+       GROUP BY e.id ORDER BY e.id DESC LIMIT ?`,
+    )
+    .all(limit);
 }
 
 // Every generation across all sessions, newest first — the owner

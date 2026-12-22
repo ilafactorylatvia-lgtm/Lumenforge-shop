@@ -7,7 +7,7 @@
 // funnel counting). English only: it is a workshop tool, not a shop
 // page.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, getOwnerToken, setOwnerToken, type OwnerGeneration } from "./api";
+import { api, getOwnerToken, setOwnerToken, type OwnerEmail, type OwnerGeneration } from "./api";
 
 const PAGE = 50;
 const MAX_LIMIT = 200;
@@ -349,6 +349,7 @@ export function OwnerPage() {
   const [query, setQuery] = useState("");
   const [orderedOnly, setOrderedOnly] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [emails, setEmails] = useState<OwnerEmail[] | null>(null);
 
   const load = useCallback(async (tok: string, lim: number) => {
     setLoading(true);
@@ -356,6 +357,14 @@ export function OwnerPage() {
     try {
       const res = await api.ownerListGenerations({ token: tok, limit: lim });
       setGenerations(res.generations);
+      // The saved-design email list rides along; an older server
+      // without the action simply leaves the section empty.
+      try {
+        const mail = await api.ownerListEmails({ token: tok });
+        setEmails(mail.emails);
+      } catch {
+        setEmails(null);
+      }
       return true;
     } catch (e) {
       setError(
@@ -516,6 +525,53 @@ export function OwnerPage() {
           ) : null}
         </>
       )}
+      {emails && emails.length > 0 ? (
+        <section style={{ marginTop: 36 }}>
+          <h2 style={{ fontSize: 22, margin: "0 0 6px" }}>
+            Saved-design emails ({emails.length})
+          </h2>
+          <p className="owner-note">
+            Addresses that saved a design by email. “Marketing” marks the ones who explicitly
+            agreed to news and offers — only those may be mailed marketing.
+          </p>
+          <button
+            type="button"
+            className="owner-btn owner-btn-quiet"
+            onClick={() => {
+              const csv = [
+                "email,marketing_consent,saved_designs,since",
+                ...emails.map((e) =>
+                  [
+                    e.email,
+                    e.marketingConsent ? "yes" : "no",
+                    String(e.saves),
+                    new Date(e.createdAt).toISOString().slice(0, 10),
+                  ].join(","),
+                ),
+              ].join("\n");
+              const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "lumenforge-saved-design-emails.csv";
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Download CSV
+          </button>
+          <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "grid", gap: 6 }}>
+            {emails.map((e) => (
+              <li key={e.email} style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 14 }}>
+                <span>{e.email}</span>
+                <span className="owner-sub">
+                  {e.saves} saved · marketing: {e.marketingConsent ? "yes" : "no"} · since{" "}
+                  {new Date(e.createdAt).toISOString().slice(0, 10)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {openGeneration ? (
         <LargeView token={token} generation={openGeneration} onClose={() => setOpenId(null)} />
       ) : null}

@@ -11,7 +11,7 @@ import { dispatchAction } from "./actions.js";
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "20mb" }));
 
 // The action API: POST /api/<actionName> with the arguments as the JSON
 // body; the response is the action's result JSON (400 with { error } for

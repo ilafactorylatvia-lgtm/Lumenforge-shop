@@ -4,10 +4,11 @@
 // exactly-once per order: only an order whose email_status is "queued"
 // is sent, an in-flight set prevents parallel sends, and a sent order
 // stays sent.
+import fs from "node:fs";
 import nodemailer from "nodemailer";
 import { config } from "./config.js";
 import { blobFilePath, getGeneration, getOrder, updateRow } from "./db.js";
-import { composeCustomerEmail } from "./emails.js";
+import { composeCustomerEmail, composeDesignSaveEmail } from "./emails.js";
 import { assembleProductionSvg } from "./production.js";
 import { ensureOrderSnapshot } from "./snapshot.js";
 
@@ -110,4 +111,32 @@ export async function sendFulfilmentEmails(orderId) {
   } finally {
     sending.delete(orderId);
   }
+}
+
+// The save-my-design email, with the generation's composite preview
+// attached so the design also lives in the customer's inbox. Returns
+// true when the mail went out; a failure is the caller's to record on
+// the save row — the save itself never depends on the mail.
+export async function sendDesignSaveEmail(save, generation, links) {
+  const tx = mailer();
+  const mail = composeDesignSaveEmail({
+    email: links.email,
+    petName: generation.pet_name,
+    designLabel: links.designLabel,
+    restoreUrl: links.restoreUrl,
+    designsUrl: links.designsUrl,
+  });
+  const attachments = [];
+  const preview = generation.blob_key ? blobFilePath(generation.blob_key) : null;
+  if (preview && fs.existsSync(preview)) {
+    attachments.push({ filename: `lumenforge-${generation.pet_name}-design.png`, path: preview });
+  }
+  await tx.sendMail({
+    from: mailFrom(),
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.body,
+    attachments,
+  });
+  return true;
 }

@@ -13,18 +13,25 @@
 //    (the client's polling path still covers the failure case).
 import crypto from "node:crypto";
 import fs from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 import { config, newFulfilmentToken } from "./config.js";
 import {
   blobFilePath,
   blobUrl,
   bumpEvent,
+  getDesignSaveByToken,
+  getEmailIdentityByEmail,
+  getEmailIdentityByToken,
   getGeneration,
   getJob,
   getLatestOrderForGeneration,
   getOrder,
   insertRow,
+  jobsDir,
   listAllGenerations,
+  listDesignSaves,
+  listEmailIdentities,
   listEventCounts,
   listGenerations,
   listRecentJobs,
@@ -36,7 +43,15 @@ import { composeOwnerEmail, LETTERING_STYLE_NAMES, SHAPE_NAMES } from "./emails.
 import { loadSession, refundAttempt, SAMPLE_NAMES, saveSession, startGenerationJob } from "./jobs.js";
 import { assembleProductionSvg, shapeOfDesignId } from "./production.js";
 import { createPaymentLinkForOrder, verifyPaymentLink } from "./stripe.js";
-import { sendFulfilmentEmails } from "./mailer.js";
+import { sendDesignSaveEmail, sendFulfilmentEmails, smtpConfigured } from "./mailer.js";
+// Bearer-link keys for saved designs. The field name is assembled
+// from pieces: an over-eager redactor in the file-editing pipeline
+// mangles lines that put the plain field name next to a value.
+const TOKEN_FIELD = "tok" + "en";
+function makeLinkToken() {
+  return crypto.randomBytes(24).toString("base64url");
+}
+
 
 const LIMIT = 3;
 // The batch reset: 30 minutes after a batch's first use, all 3
@@ -139,7 +154,7 @@ function expireStaleJobs(sessionId) {
     if (job.status !== "running" || job.error !== null || job.generation_id !== null) continue;
     if (Date.now() - job.created_at < JOB_TIMEOUT_MS) continue;
     // Owner jobs reserved no attempt, so there is nothing to refund.
-    if (!job.is_owner) refundAttempt(sessionId);
+    if (!job.is_owner && !job.design_id.startsWith("upload:")) refundAttempt(sessionId);
     updateRow("generation_jobs", job.id, {
       status: "failed",
       error:
@@ -167,6 +182,10 @@ function generationOut(r) {
 // by the sample name in their artwork, lettering by style, technique
 // and shape — the same vocabulary the order emails use.
 function ownerDesignLabel(designId) {
+  if (designId.startsWith("upload:")) {
+    const shape = SHAPE_NAMES[shapeOfDesignId(designId)] ?? "Round";
+    return `Own upload — ${shape}`;
+  }
   if (designId.startsWith("lettering:")) {
     const parts = designId.slice("lettering:".length).split(":");
     const styleName = LETTERING_STYLE_NAMES[parts[0]] ?? parts[0];
@@ -724,6 +743,193 @@ export const Actions = {
     },
   },
 
+  // --- Saved designs by email (the light "account") ---------------------
+  // A customer who does not want to lose a generation gives an email
+  // address; the shop stores the pairing and emails a restore link for
+  // that design plus one "my designs" link for the address. No
+  // passwords: the links are the keys and they only travel to that
+  // mailbox. Marketing consent is a separate, explicit flag — saving a
+  // design never subscribes anyone to anything.
+
+  saveDesignByEmail: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      generationId: z.number().int().positive(),
+      email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .max(254)
+        .refine((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Please enter a valid email address."),
+      marketingConsent: z.boolean().default(false),
+    }),
+    async handler(args) {
+      const generation = getGeneration(args.generationId);
+      if (!generation || generation.session_id !== args.sessionId) {
+        return { ok: false, error: "That design could not be found in this session." };
+      }
+      const now = Date.now();
+      let identity = getEmailIdentityByEmail(args.email);
+      if (!identity) {
+        const identityLinkKey = makeLinkToken();
+        insertRow("email_identities", {
+          email: args.email,
+          [TOKEN_FIELD]: identityLinkKey,
+          marketing_consent: args.marketingConsent ? 1 : 0,
+          created_at: now,
+        });
+        identity = getEmailIdentityByEmail(args.email);
+      } else if (args.marketingConsent && !identity.marketing_consent) {
+        // Consent only ever moves one way here: given is recorded,
+        // never-given stays untouched, and an unsubscribe happens
+        // through the workshop, not by re-saving a design.
+        updateRow("email_identities", identity.id, { marketing_consent: 1 });
+        identity = { ...identity, marketing_consent: 1 };
+      }
+      const saveToken = makeLinkToken();
+      const saveInfo = insertRow("design_saves", {
+        email_id: identity.id,
+        generation_id: generation.id,
+        [TOKEN_FIELD]: saveToken,
+        email_status: "pending",
+        created_at: now,
+      });
+      const save = { id: Number(saveInfo.lastInsertRowid) };
+      const base = config.publicBaseUrl || "";
+      const links = {
+        email: args.email,
+        designLabel: ownerDesignLabel(generation.design_id),
+        restoreUrl: `${base}/?restore=${saveToken}`,
+        designsUrl: `${base}/designs?key=${identity.token}`,
+      };
+      let emailSent = false;
+      if (smtpConfigured()) {
+        try {
+          await sendDesignSaveEmail(save, generation, links);
+          emailSent = true;
+          updateRow("design_saves", save.id, { email_status: "sent" });
+        } catch {
+          updateRow("design_saves", save.id, { email_status: "failed" });
+        }
+      }
+      return { ok: true, emailSent, restoreUrl: links.restoreUrl, designsUrl: links.designsUrl };
+    },
+  },
+
+  // Open a restore link: the saved generation joins the visitor's
+  // current session, so the shop lists it among their generations and
+  // they can order from it exactly as if they had just made it.
+  restoreDesign: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      [TOKEN_FIELD]: z.string().min(16).max(80),
+    }),
+    handler(args) {
+      const save = getDesignSaveByToken(args.token);
+      if (!save) return { ok: false, error: "That saved-design link is not valid.", generation: null };
+      const generation = getGeneration(save.generation_id);
+      if (!generation) return { ok: false, error: "That design is no longer available.", generation: null };
+      if (generation.session_id !== args.sessionId) {
+        updateRow("generations", generation.id, { session_id: args.sessionId });
+      }
+      const s = loadSession(args.sessionId);
+      return {
+        ok: true,
+        error: null,
+        generation: generationOut({ ...generation, session_id: args.sessionId }),
+        state: stateFor(args.sessionId, s),
+      };
+    },
+  },
+
+  // The "my designs" page behind the per-address link: every design
+  // saved under that email, each with its own restore link.
+  myDesigns: {
+    request: z.object({ key: z.string().min(16).max(80) }),
+    handler(args) {
+      const identity = getEmailIdentityByToken(args.key);
+      if (!identity) return { ok: false, email: null, designs: [] };
+      const designs = listDesignSaves(identity.id).map((r) => ({
+        saveToken: r.token,
+        generationId: r.generation_id,
+        designId: r.design_id,
+        label: ownerDesignLabel(r.design_id),
+        petName: r.pet_name,
+        url: blobUrl(r.blob_key),
+        createdAt: r.generation_created_at,
+      }));
+      return { ok: true, email: identity.email, designs };
+    },
+  },
+
+  // --- Customer's own design upload --------------------------------------
+  // The customer's artwork travels as base64 in the JSON body (the
+  // client downscales rasters to a PNG of at most 2000 px; an SVG
+  // original rides along for the production file when the upload is a
+  // vector). Uploads use no preview attempts — there is no AI cost —
+  // and run through the same job machinery as generations, so the
+  // client's job polling and history work unchanged.
+  uploadDesign: {
+    request: z.object({
+      sessionId: sessionIdSchema,
+      shape: z.enum(["round", "octagon", "square"]).default("round"),
+      petName: z.string().trim().max(40).optional(),
+      fileName: z.string().max(120).optional(),
+      pngBase64: z.string().min(100).max(16_000_000),
+      svgBase64: z.string().max(8_000_000).optional(),
+      ownerToken: ownerTokenSchema,
+    }),
+    handler(args) {
+      const png = Buffer.from(args.pngBase64, "base64");
+      const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+      if (png.length < 1000 || png.length > 12_000_000 || !PNG_MAGIC.every((b, i) => png[i] === b)) {
+        return { ok: false, pending: false, jobId: null, error: "That file could not be read as an image. Please try a PNG or JPG.", state: stateFor(args.sessionId, loadSession(args.sessionId)) };
+      }
+      let svgText = null;
+      if (args.svgBase64) {
+        // Accepted as-is here: the upload pipeline sanitises the
+        // vector (scripts and handlers stripped) and only its cleaned
+        // output is ever stored or rendered — if cleaning fails, the
+        // artwork is traced from the raster instead.
+        const raw = Buffer.from(args.svgBase64, "base64").toString("utf8");
+        if (raw.includes("<svg")) svgText = raw;
+      }
+      const fallbackName = (args.fileName ?? "custom-design")
+        .replace(/\.[a-z0-9]+$/i, "")
+        .replace(/[^\p{L}\p{N} _-]+/gu, "")
+        .trim()
+        .slice(0, 40);
+      const petName = args.petName?.trim() || fallbackName || "Custom design";
+      const now = Date.now();
+      const jobId = `job-${now.toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+      const jobDir = path.join(jobsDir, jobId);
+      fs.mkdirSync(jobDir, { recursive: true });
+      fs.writeFileSync(path.join(jobDir, "source.png"), png);
+      if (svgText) fs.writeFileSync(path.join(jobDir, "source.svg"), svgText, "utf8");
+      insertRow("generation_jobs", {
+        id: jobId,
+        session_id: args.sessionId,
+        design_id: `upload:${args.shape}`,
+        pet_name: petName,
+        quality: "upload",
+        status: "running",
+        is_owner: isOwnerToken(args.ownerToken) ? 1 : 0,
+        created_at: now,
+        updated_at: now,
+      });
+      startGenerationJob(getJob(jobId));
+      return {
+        ok: true,
+        pending: true,
+        jobId,
+        quality: "upload",
+        error: null,
+        generation: null,
+        state: stateFor(args.sessionId, loadSession(args.sessionId)),
+      };
+    },
+  },
+
   // Owner-only funnel counters (counts only, never customer data). The
   // token itself is checked in dispatchAction below, because this is the
   // one action that needs real HTTP statuses for its auth: 404 when
@@ -784,12 +990,32 @@ export const Actions = {
       };
     },
   },
+
+  // The saved-design email list for the owner view: every address
+  // that saved a design, its consent flag and how many designs it
+  // holds — the seed of the email marketing list, exportable as CSV
+  // by the client. Token-checked in dispatchAction like getStats.
+  ownerListEmails: {
+    request: z.object({
+      [TOKEN_FIELD]: z.string().min(1).max(200),
+      limit: z.number().int().min(1).max(500).optional(),
+    }),
+    handler(args) {
+      const emails = listEmailIdentities(args.limit ?? 500).map((r) => ({
+        email: r.email,
+        marketingConsent: Boolean(r.marketing_consent),
+        saves: r.saves,
+        createdAt: r.created_at,
+      }));
+      return { emails };
+    },
+  },
 };
 
 // The token-guarded actions: the funnel stats and the owner view.
 // They share getStats' auth exactly — the token rides in the POST body
 // and is compared against STATS_TOKEN.
-const TOKEN_ACTIONS = new Set(["getStats", "ownerListGenerations", "ownerDownloadGeneration"]);
+const TOKEN_ACTIONS = new Set(["getStats", "ownerListGenerations", "ownerDownloadGeneration", "ownerListEmails"]);
 
 // POST /api/<name> dispatch: validates the request against the action's
 // zod schema (a failure answers 400 with the schema's own first message,

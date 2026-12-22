@@ -156,6 +156,44 @@ export interface OwnerDownload {
   error?: string;
 }
 
+export interface SaveDesignResult {
+  ok: boolean;
+  error?: string;
+  emailSent?: boolean;
+  restoreUrl?: string;
+  designsUrl?: string;
+}
+
+export interface RestoreResult {
+  ok: boolean;
+  error: string | null;
+  generation: Generation | null;
+  state: GenState;
+}
+
+export interface SavedDesign {
+  saveToken: string;
+  generationId: number;
+  designId: string;
+  label: string;
+  petName: string;
+  url: string;
+  createdAt: number;
+}
+
+export interface MyDesignsResult {
+  ok: boolean;
+  email: string | null;
+  designs: SavedDesign[];
+}
+
+export interface OwnerEmail {
+  email: string;
+  marketingConsent: boolean;
+  saves: number;
+  createdAt: number;
+}
+
 async function call<T>(name: string, args: unknown): Promise<T> {
   const res = await fetch(`/api/${name}`, {
     method: "POST",
@@ -187,6 +225,23 @@ export const api = {
   }) => call<GenerateResult>("generateLettering", { ...args, ...ownerArgs() }),
   getGenerationJob: (args: { sessionId: string; jobId: string }) =>
     call<JobResult>("getGenerationJob", args),
+  saveDesignByEmail: (args: {
+    sessionId: string;
+    generationId: number;
+    email: string;
+    marketingConsent: boolean;
+  }) => call<SaveDesignResult>("saveDesignByEmail", args),
+  restoreDesign: (args: { sessionId: string; token: string }) =>
+    call<RestoreResult>("restoreDesign", args),
+  myDesigns: (args: { key: string }) => call<MyDesignsResult>("myDesigns", args),
+  uploadDesign: (args: {
+    sessionId: string;
+    shape: "round" | "octagon" | "square";
+    petName?: string;
+    fileName?: string;
+    pngBase64: string;
+    svgBase64?: string;
+  }) => call<GenerateResult>("uploadDesign", { ...args, ...ownerArgs() }),
   createOrder: (args: CreateOrderArgs) => call<CreateOrderResult>("createOrder", args),
   confirmOrderPayment: (args: { sessionId: string; orderId: string }) =>
     call<OrderLookup>("confirmOrderPayment", args),
@@ -198,6 +253,8 @@ export const api = {
     generationId: number;
     kind: "raw" | "production";
   }) => call<OwnerDownload>("ownerDownloadGeneration", args),
+  ownerListEmails: (args: { token: string; limit?: number }) =>
+    call<{ emails: OwnerEmail[] }>("ownerListEmails", args),
 };
 
 // Type helper kept from the Space client: ApiResponse<typeof api, "x">

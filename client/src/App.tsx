@@ -286,12 +286,68 @@ const isTagShape = (v: unknown): v is TagShape =>
 const letteringStyleIdOf = (designId: string): string =>
   designId.slice("lettering:".length).split(":")[0] ?? "";
 const tagShapeOfDesignId = (designId: string): TagShape => {
+  if (designId.startsWith("upload:")) {
+    const raw = designId.slice("upload:".length);
+    return raw === "octagon" || raw === "octagonal" ? "octagon" : raw === "square" ? "square" : "round";
+  }
   if (!designId.startsWith("lettering:")) return "round";
   const parts = designId.slice("lettering:".length).split(":");
   // Current ids: <style>:<technique>:<shape>; legacy: <style>:<shape>.
   const raw = parts[1] === "line" || parts[1] === "relief" ? parts[2] : parts[1];
   return raw === "octagon" || raw === "octagonal" ? "octagon" : raw === "square" ? "square" : "round";
 };
+
+// --- Own-design uploads ---------------------------------------------------
+// Every upload is normalised in the browser before it travels: raster
+// images are drawn to a PNG of at most 2000 px on the long side (the
+// server's engraving preparation works from that), and an SVG upload
+// also sends its original text so the production file can be the
+// customer's own vector rather than a trace.
+function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("image load failed"));
+    img.src = url;
+  });
+}
+
+function imageToPngBase64(img: HTMLImageElement, maxSide: number): string {
+  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas unavailable");
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas.toDataURL("image/png").split(",")[1] ?? "";
+}
+
+function utf8ToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+async function prepareUpload(file: File): Promise<{ pngBase64: string; svgBase64?: string }> {
+  const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImageFromUrl(url);
+    const pngBase64 = imageToPngBase64(img, 2000);
+    if (isSvg) {
+      return { pngBase64, svgBase64: utf8ToBase64(await file.text()) };
+    }
+    return { pngBase64 };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 const eur = (n: number) => "€" + (n % 1 ? n.toFixed(2) : n);
 const eurExact = (n: number) => "€" + n.toFixed(2);
@@ -698,6 +754,9 @@ export function App() {
   const techniqueName = (tech: Technique) =>
     t(tech === "relief" ? "technique_relief" : "technique_line");
   const generationLabel = (designId: string): string => {
+    if (designId.startsWith("upload:")) {
+      return `${t("labelOwnDesign")} · ${tagShapeName(tagShapeOfDesignId(designId))}`;
+    }
     if (designId.startsWith("lettering:")) {
       const [styleId] = designId.slice("lettering:".length).split(":");
       const style = LETTERING_STYLES.find((s) => s.id === styleId);
@@ -716,8 +775,8 @@ export function App() {
   const [design, setDesign] = useState<DesignId>(() =>
     DESIGNS.some((d) => d.id === savedFront.design) ? (savedFront.design as DesignId) : "frode",
   );
-  const [mode, setMode] = useState<"library" | "lettering">(() =>
-    savedFront.mode === "lettering" ? "lettering" : "library",
+  const [mode, setMode] = useState<"library" | "lettering" | "upload">(() =>
+    savedFront.mode === "lettering" ? "lettering" : savedFront.mode === "upload" ? "upload" : "library",
   );
   const [styleId, setStyleId] = useState<LetteringStyleId>(() =>
     LETTERING_STYLES.some((s) => s.id === savedFront.styleId)
@@ -808,7 +867,12 @@ export function App() {
   // audit v6: €52.70 became €38.90).
   // The key of the front the scale belongs to: the library design,
   // or the lettering style + technique + shape in lettering mode.
-  const frontKey = mode === "lettering" ? `lettering:${styleId}:${technique}:${tagShape}` : design;
+  const frontKey =
+    mode === "lettering"
+      ? `lettering:${styleId}:${technique}:${tagShape}`
+      : mode === "upload"
+        ? `upload:${tagShape}`
+        : design;
   useEffect(() => {
     saveFrontChoice({
       mode,
@@ -849,6 +913,16 @@ export function App() {
   const [placedGiveUp, setPlacedGiveUp] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [genStarted, setGenStarted] = useState<number | null>(null);
+  // Own-design upload (step 02, third mode): the chosen file, held
+  // until the upload button sends it.
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  // Save-my-design by email: the panel under the generation history.
+  const [saveEmail, setSaveEmail] = useState("");
+  const [saveConsent, setSaveConsent] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveErr, setSaveErr] = useState("");
+  const [saveDoneFor, setSaveDoneFor] = useState<number | null>(null);
+  const [saveDesignsUrl, setSaveDesignsUrl] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
 
@@ -971,6 +1045,45 @@ export function App() {
     },
   });
 
+  const uploadDesign = useMutation({
+    mutationFn: async () => {
+      if (!uploadFile) throw new Error(t("uploadNeedFile"));
+      const prepared = await prepareUpload(uploadFile);
+      return api.uploadDesign({
+        sessionId: sid,
+        shape: tagShape,
+        petName: name.trim() || undefined,
+        fileName: uploadFile.name,
+        pngBase64: prepared.pngBase64,
+        svgBase64: prepared.svgBase64,
+      });
+    },
+    onMutate: () => {
+      setGenStarted(Date.now());
+      setNotice("");
+      setNoticeDone(false);
+      setConfirming(false);
+      setSide("front");
+    },
+    onSuccess: (r) => {
+      if (r.state) queryClient.setQueryData(["generation-state", sid], r.state);
+      if (r.ok && r.pending && r.jobId) {
+        setActiveJobId(r.jobId);
+      } else {
+        setNotice(r.error ?? t("noticeFailedShort"));
+        setNoticeDone(false);
+      }
+    },
+    onError: (e) => {
+      setNotice(e instanceof Error ? e.message : t("noticeFailedShort"));
+      setNoticeDone(false);
+    },
+    onSettled: (r) => {
+      if (!r?.pending) setGenStarted(null);
+      queryClient.invalidateQueries({ queryKey: ["generation-state", sid] });
+    },
+  });
+
   const jobQuery = useQuery({
     queryKey: ["generation-job", sid, activeJobId],
     queryFn: () => api.getGenerationJob({ sessionId: sid, jobId: activeJobId ?? "" }),
@@ -1000,7 +1113,7 @@ export function App() {
     setGenStarted(null);
   }, [jobQuery.data, activeJobId, queryClient, sid]);
 
-  const generating = generate.isPending || generateLettering.isPending || !!activeJobId;
+  const generating = generate.isPending || generateLettering.isPending || uploadDesign.isPending || !!activeJobId;
 
   // Returning from the payment page: the order id arrives in the URL,
   // along with the checkout outcome Stripe redirected with.
@@ -1014,6 +1127,52 @@ export function App() {
       // no query string to read — nothing to confirm
     }
   }, []);
+
+  // Arriving from a saved-design email link (?restore=…): the server
+  // joins the saved generation to this session and hands it back, and
+  // the configurator loads it like a fresh result. Runs once; the
+  // parameter is scrubbed from the address bar either way.
+  const restoreTriedRef = useRef(false);
+  useEffect(() => {
+    if (restoreTriedRef.current) return;
+    let token: string | null = null;
+    try {
+      token = new URLSearchParams(window.location.search).get("restore");
+    } catch {
+      token = null;
+    }
+    if (!token || token.length < 16) return;
+    restoreTriedRef.current = true;
+    api
+      .restoreDesign({ sessionId: sid, token })
+      .then((r) => {
+        if (r.ok && r.generation) {
+          queryClient.setQueryData(["generation-state", sid], r.state);
+          applyGeneration(r.generation);
+          setNotice(t("noticeRestored", { name: r.generation.petName }));
+          setNoticeDone(true);
+        } else {
+          setNotice(t("noticeRestoreFailed"));
+          setNoticeDone(false);
+        }
+      })
+      .catch(() => {
+        setNotice(t("noticeRestoreFailed"));
+        setNoticeDone(false);
+      })
+      .finally(() => {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.delete("restore");
+          window.history.replaceState(null, "", u);
+        } catch {
+          // the link stays in the bar; harmless
+        }
+      });
+    // applyGeneration is a plain function of this render's state
+    // setters; the once-guard makes the missing deps intentional.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sid]);
 
   // Verification polling after a success return gives up after ~3
   // minutes; the order then offers its payment link again below.
@@ -1147,17 +1306,25 @@ export function App() {
         tagShapeOfDesignId(activeGen.designId) === tagShape
         ? activeGen
         : undefined
-      : activeGen && activeGen.designId === design
-        ? activeGen
-        : undefined;
+      : mode === "upload"
+        ? activeGen && activeGen.designId === `upload:${tagShape}`
+          ? activeGen
+          : undefined
+        : activeGen && activeGen.designId === design
+          ? activeGen
+          : undefined;
+  // An uploaded design's label is just a label — the artwork is the
+  // file itself — so the name field never gates it the way it gates a
+  // generated name.
   const nameMatches =
-    !!frontGen && frontGen.petName.trim().toLowerCase() === name.trim().toLowerCase();
+    !!frontGen &&
+    (mode === "upload" || frontGen.petName.trim().toLowerCase() === name.trim().toLowerCase());
 
   // The shape the preview and the summary describe: the lettering
   // pick in lettering mode, round for the library (its tags are only
   // ever round). Every size is sold in every shape — the size is the
   // width across the blank.
-  const shape: TagShape = mode === "lettering" ? tagShape : "round";
+  const shape: TagShape = mode === "library" ? "round" : tagShape;
   const effectiveSize = size;
   const base = PRICES[effectiveSize] ?? 48;
   const total = back === "design" ? base * 1.5 : base;
@@ -1194,13 +1361,44 @@ export function App() {
     setTagShape(next);
     setSide("front");
     setConfirming(false);
-    if (activeGen && activeGen.designId !== `lettering:${styleId}:${technique}:${next}`) setActiveGenId(null);
+    if (!activeGen) return;
+    if (mode === "upload") {
+      if (activeGen.designId !== `upload:${next}`) setActiveGenId(null);
+    } else if (activeGen.designId !== `lettering:${styleId}:${technique}:${next}`) {
+      setActiveGenId(null);
+    }
   }
 
-  function pickMode(next: "library" | "lettering") {
+  function pickMode(next: "library" | "lettering" | "upload") {
     if (next !== mode) setScale(100);
     setMode(next);
     setSide("front");
+    setConfirming(false);
+  }
+
+  // Bring one generation into the configurator as the current front:
+  // the mode, style/shape and name all follow the generation, so the
+  // preview shows exactly what was made. Used by the history list and
+  // by a restored saved design alike.
+  function applyGeneration(g: Generation) {
+    if (g.designId.startsWith("lettering:")) {
+      const [genStyleId] = g.designId.slice("lettering:".length).split(":");
+      const style = LETTERING_STYLES.find((s) => s.id === genStyleId);
+      if (style) setStyleId(style.id);
+      setTechnique(letteringTechniqueOf(g.designId));
+      setTagShape(tagShapeOfDesignId(g.designId));
+      setMode("lettering");
+    } else if (g.designId.startsWith("upload:")) {
+      setTagShape(tagShapeOfDesignId(g.designId));
+      setMode("upload");
+    } else {
+      setDesign(g.designId as DesignId);
+      setMode("library");
+    }
+    setName(g.petName);
+    setActiveGenId(g.id);
+    setSide("front");
+    setNameErr("");
     setConfirming(false);
   }
 
@@ -1512,9 +1710,16 @@ export function App() {
                   </p>
                 </>
               )}
+              {side === "front" && mode === "upload" && !frontGen && (
+                <p className="stage-sample-note">{t("stageUploadHint")}</p>
+              )}
               {side === "front" && frontGen && (
                 <p className="stage-ai">
-                  {mode === "lettering" ? t("stageModeLettering") : t("modeLibraryName")} · {frontGen.petName}
+                  {mode === "lettering"
+                    ? t("stageModeLettering")
+                    : mode === "upload"
+                      ? t("stageModeUpload")
+                      : t("modeLibraryName")} · {frontGen.petName}
                 </p>
               )}
               {side === "front" && frontGen && (
@@ -1592,13 +1797,22 @@ export function App() {
                     {t("modeLetteringName")}
                     <small>{t("modeLetteringSub")}</small>
                   </button>
+                  <button
+                    type="button"
+                    className="opt"
+                    aria-pressed={mode === "upload"}
+                    onClick={() => pickMode("upload")}
+                  >
+                    {t("modeUploadName")}
+                    <small>{t("modeUploadSub")}</small>
+                  </button>
                 </div>
                 {mode === "library" ? (
                   <>
                     <p className="hint">{t("libraryHint")}</p>
                     <DesignLibrary current={design} onPick={pickDesign} label={t("libraryLabelFront")} t={t} />
                   </>
-                ) : (
+                ) : mode === "lettering" ? (
                   <>
                     <p className="hint">{t("letteringHint")}</p>
                     <p className="group-label">{t("techniqueLabel")}</p>
@@ -1642,6 +1856,48 @@ export function App() {
                       ))}
                     </div>
                   </>
+                ) : (
+                  <>
+                    <p className="hint">{t("uploadHint")}</p>
+                    <p className="group-label">{t("groupShape")}</p>
+                    {opts(
+                      TAG_SHAPES.map((s) => ({
+                        id: s,
+                        name: tagShapeName(s),
+                        sub: t(`shapeSub_${s}` as DictKey),
+                      })),
+                      tagShape,
+                      (id) => pickShape(id as TagShape),
+                    )}
+                    <div className="filepick">
+                      <label className="filepick-btn">
+                        {t("uploadChoose")}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
+                          onChange={(e) => {
+                            setUploadFile(e.target.files?.[0] ?? null);
+                            setNotice("");
+                            setNoticeDone(false);
+                          }}
+                        />
+                      </label>
+                      <span className="filepick-name">
+                        {uploadFile ? uploadFile.name : t("uploadNoFile")}
+                      </span>
+                    </div>
+                    <div className="genrow">
+                      <button
+                        className="cta"
+                        type="button"
+                        disabled={generating || !uploadFile}
+                        onClick={() => uploadDesign.mutate()}
+                      >
+                        {generating ? t("generatingEllipsis") : t("uploadButton")}
+                      </button>
+                    </div>
+                    <p className="preview-counter">{t("uploadFree")}</p>
+                  </>
                 )}
                 <div className="scalebox">
                   <div className="row">
@@ -1667,7 +1923,7 @@ export function App() {
               <section className="step">
                 <h3>
                   <span className="n">03</span>{" "}
-                  {mode === "lettering" ? t("step3TitleLettering") : t("step3TitleLibrary")}
+                  {mode === "lettering" ? t("step3TitleLettering") : mode === "upload" ? t("step3TitleUpload") : t("step3TitleLibrary")}
                 </h3>
                 <p className="hint">{t("step3Hint")}</p>
                 {mode === "lettering" && (
@@ -1709,7 +1965,9 @@ export function App() {
                 {nameErr && <p className="err" role="alert">{nameErr}</p>}
 
                 <div className="genbox">
-                  {mode === "lettering" ? (
+                  {mode === "upload" ? (
+                    <p>{t("genUploadIntro")}</p>
+                  ) : mode === "lettering" ? (
                     <p>{t("genLetteringIntro")}</p>
                   ) : (
                     <p>{t("genLibraryIntro")}</p>
@@ -1718,7 +1976,7 @@ export function App() {
                     <p style={{ marginTop: 10 }}>{t("diacriticsNote")}</p>
                   )}
 
-                  {exhausted ? (
+                  {mode !== "upload" && (exhausted ? (
                     <div className="cooldown">
                       <div className="clock" aria-label={t("ariaCooldown", { mm, ss })}>
                         {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
@@ -1786,11 +2044,13 @@ export function App() {
                               : t("counterFullOther", { count: remaining })}
                       </p>
                     </>
-                  )}
+                  ))}
 
                   {generating && (
                     <p className="genstatus" aria-live="polite">
-                      {mode === "lettering"
+                      {mode === "upload"
+                        ? t("uploadGenStatus")
+                        : mode === "lettering"
                         ? t("genStatusLettering", {
                             name: name.trim(),
                             style: labelOf(LETTERING_STYLES, styleId),
@@ -1831,32 +2091,7 @@ export function App() {
                             name: g.petName,
                             label: generationLabel(g.designId),
                           })}
-                          onClick={() => {
-                            if (g.designId.startsWith("lettering:")) {
-                              const [genStyleId] = g.designId
-                                .slice("lettering:".length)
-                                .split(":");
-                              const style = LETTERING_STYLES.find((s) => s.id === genStyleId);
-                              if (style) setStyleId(style.id);
-                              // The generation's technique comes with
-                              // it, so the preview matches the result
-                              // the customer picked.
-                              setTechnique(letteringTechniqueOf(g.designId));
-                              // And its shape likewise: picking a
-                              // generation restores the blank it was
-                              // composed for.
-                              setTagShape(tagShapeOfDesignId(g.designId));
-                              setMode("lettering");
-                            } else {
-                              setDesign(g.designId as DesignId);
-                              setMode("library");
-                            }
-                            setName(g.petName);
-                            setActiveGenId(g.id);
-                            setSide("front");
-                            setNameErr("");
-                            setConfirming(false);
-                          }}
+                          onClick={() => applyGeneration(g)}
                         >
                           <img src={g.url} alt="" loading="lazy" />
                           <span>
@@ -1867,6 +2102,83 @@ export function App() {
                       ))}
                     </div>
                   </>
+                )}
+
+                {activeGen && (
+                  <div className="savebox">
+                    <p className="group-label">{t("saveTitle")}</p>
+                    <p className="hint">{t("saveText", { name: activeGen.petName })}</p>
+                    {saveDoneFor === activeGen.id ? (
+                      <p className="genstatus done">
+                        {t("saveDone")}{" "}
+                        {saveDesignsUrl && (
+                          <a href={saveDesignsUrl} target="_blank" rel="noreferrer">
+                            {t("saveViewAll")}
+                          </a>
+                        )}
+                      </p>
+                    ) : (
+                      <>
+                        <label className="field">
+                          {t("saveEmailLabel")}
+                          <input
+                            type="email"
+                            autoComplete="email"
+                            placeholder="you@example.com"
+                            value={saveEmail}
+                            onChange={(e) => {
+                              setSaveEmail(e.target.value);
+                              setSaveErr("");
+                            }}
+                          />
+                        </label>
+                        <label className="checkline">
+                          <input
+                            type="checkbox"
+                            checked={saveConsent}
+                            onChange={(e) => setSaveConsent(e.target.checked)}
+                          />
+                          <span>{t("saveConsent")}</span>
+                        </label>
+                        {saveErr && (
+                          <p className="err" role="alert">
+                            {saveErr}
+                          </p>
+                        )}
+                        <div className="genrow">
+                          <button
+                            className="ghost"
+                            type="button"
+                            disabled={saveBusy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(saveEmail.trim())}
+                            onClick={async () => {
+                              setSaveBusy(true);
+                              setSaveErr("");
+                              try {
+                                const r = await api.saveDesignByEmail({
+                                  sessionId: sid,
+                                  generationId: activeGen.id,
+                                  email: saveEmail.trim(),
+                                  marketingConsent: saveConsent,
+                                });
+                                if (r.ok) {
+                                  setSaveDoneFor(activeGen.id);
+                                  setSaveDesignsUrl(r.designsUrl ?? null);
+                                } else {
+                                  setSaveErr(r.error ?? t("saveFailed"));
+                                }
+                              } catch {
+                                setSaveErr(t("saveFailed"));
+                              } finally {
+                                setSaveBusy(false);
+                              }
+                            }}
+                          >
+                            {saveBusy ? t("saveSending") : t("saveButton")}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
 
                 <p className="hint" style={{ marginTop: 14 }}>
