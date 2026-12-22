@@ -2,6 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import {
+  initPixel,
+  trackGenerationSuccess,
+  trackInitiateCheckout,
+  trackPurchase,
+} from "./pixel";
+import {
   DICTS,
   LOCALES,
   loadLocale,
@@ -642,6 +648,11 @@ export function App() {
     }
     void api.recordVisit().catch(() => {});
   }, []);
+  // Ad conversion measurement (Meta pixel): PageView on load, then the
+  // funnel events at their steps below. Silent in owner mode.
+  useEffect(() => {
+    initPixel();
+  }, []);
   // Language: restored from the session (or the browser language on a
   // first visit), persisted on every change, and mirrored onto the
   // html lang attribute. All buyer-visible copy goes through t().
@@ -887,6 +898,7 @@ export function App() {
         setActiveJobId(r.jobId);
       } else if (r.ok && r.generation) {
         setActiveGenId(r.generation.id);
+        trackGenerationSuccess(r.generation.designId);
         setNotice(
           t("noticeDoneSpelling", {
             name: r.generation.petName,
@@ -936,6 +948,7 @@ export function App() {
         setActiveJobId(r.jobId);
       } else if (r.ok && r.generation) {
         setActiveGenId(r.generation.id);
+        trackGenerationSuccess(r.generation.designId);
         setNotice(
           t("noticeDoneSpelling", {
             name: r.generation.petName,
@@ -971,6 +984,7 @@ export function App() {
     queryClient.setQueryData(["generation-state", sid], d.state);
     if (d.status === "done" && d.generation) {
       setActiveGenId(d.generation.id);
+      trackGenerationSuccess(d.generation.designId);
       setNotice(
         t("noticeDoneAccents", {
           name: d.generation.petName,
@@ -1027,6 +1041,13 @@ export function App() {
         return;
       }
       setCheckoutErr("");
+      // The order exists now; the buyer leaves for the payment page
+      // next (directly, or once the background task adds its link).
+      trackInitiateCheckout({
+        orderId: r.orderId,
+        totalEur: r.breakdown?.totalEur,
+        currency: r.breakdown?.currency,
+      });
       if (r.checkoutUrl) {
         // Off to Stripe's hosted payment page; we come back with ?order=…
         window.location.href = r.checkoutUrl;
@@ -1091,6 +1112,16 @@ export function App() {
   const verificationInFlight = returnCheckout === "success" && !returnGiveUp;
   const showNotCompleted =
     returnOrder?.status === "awaiting_payment" && !!returnOrder.checkoutUrl && !verificationInFlight;
+  // Ad conversion: the moment the returned order first reads as paid,
+  // report the Purchase once — value and currency come from the order
+  // itself, so the return view always knows the real total.
+  const purchaseTrackedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (returnOrder?.status === "paid" && purchaseTrackedRef.current !== returnOrder.id) {
+      purchaseTrackedRef.current = returnOrder.id;
+      trackPurchase(returnOrder);
+    }
+  }, [returnOrder]);
 
   const generations = gs?.generations ?? [];
   const activeGen: Generation | undefined = generations.find((g) => g.id === activeGenId);
