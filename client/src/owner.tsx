@@ -6,7 +6,7 @@
 // run in owner mode (no preview attempts consumed, no cooldown, no
 // funnel counting). English only: it is a workshop tool, not a shop
 // page.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, getOwnerToken, setOwnerToken, type OwnerGeneration } from "./api";
 
 const PAGE = 50;
@@ -21,6 +21,53 @@ const rigaFormat = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
   hour12: false,
 });
+
+// Stored traces arrive with fixed pixel width/height on the root and
+// sometimes no viewBox, which makes browsers render them cropped or
+// not at all inside a small box. Normalise the root so the artwork
+// always scales to fit its container, aspect preserved.
+function normalizeSvg(svgText: string): string {
+  try {
+    const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const root = doc.querySelector("svg");
+    if (!root || doc.querySelector("parsererror")) return svgText;
+    const w = parseFloat(root.getAttribute("width") ?? "");
+    const h = parseFloat(root.getAttribute("height") ?? "");
+    if (!root.getAttribute("viewBox") && w > 0 && h > 0) {
+      root.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    }
+    root.removeAttribute("width");
+    root.removeAttribute("height");
+    root.setAttribute("width", "100%");
+    root.setAttribute("height", "100%");
+    root.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    return new XMLSerializer().serializeToString(root);
+  } catch {
+    return svgText;
+  }
+}
+
+// Fetch one generation's raw SVG once (shared by the card preview,
+// the large view and the PNG export).
+function useRawSvg(token: string, generation: OwnerGeneration, active: boolean) {
+  const [svg, setSvg] = useState<string | null>(null);
+  useEffect(() => {
+    if (!active || !generation.hasSvg || svg) return;
+    let cancelled = false;
+    api
+      .ownerDownloadGeneration({ token, generationId: generation.id, kind: "raw" })
+      .then((res) => {
+        if (!cancelled && res.content) setSvg(normalizeSvg(res.content));
+      })
+      .catch(() => {
+        // the composite preview stays in place
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, generation.id, generation.hasSvg, active, svg]);
+  return svg;
+}
 
 async function downloadSvg(token: string, generationId: number, kind: "raw" | "production") {
   const res = await api.ownerDownloadGeneration({ token, generationId, kind });
@@ -38,62 +85,213 @@ async function downloadSvg(token: string, generationId: number, kind: "raw" | "p
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-// One row's artwork: the customer's composite preview until the row
+// Rasterise the stored SVG to a PNG on white, in the browser — handy
+// for a quick look or for tools that will not open an SVG.
+async function downloadPng(token: string, generation: OwnerGeneration) {
+  const res = await api.ownerDownloadGeneration({ token, generationId: generation.id, kind: "raw" });
+  if (res.error || !res.content) throw new Error(res.error ?? "The download failed.");
+  const doc = new DOMParser().parseFromString(res.content, "image/svg+xml");
+  const root = doc.querySelector("svg");
+  if (!root) throw new Error("The stored file is not an SVG.");
+  const vb = (root.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+  const vw = vb.length === 4 && vb[2] > 0 ? vb[2] : parseFloat(root.getAttribute("width") ?? "1000");
+  const vh = vb.length === 4 && vb[3] > 0 ? vb[3] : parseFloat(root.getAttribute("height") ?? "1000");
+  const W = 1400;
+  const H = Math.max(1, Math.round((W * vh) / vw));
+  root.setAttribute("width", String(W));
+  root.setAttribute("height", String(H));
+  const svgText = new XMLSerializer().serializeToString(root);
+  const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
+  try {
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("The SVG could not be rendered."));
+      img.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas is not available.");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("The PNG could not be created.");
+    const pngUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = pngUrl;
+    a.download = `lumenforge-generation-${generation.id}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(pngUrl), 5000);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// Card artwork: the customer's composite preview until the card
 // scrolls near the viewport, then the stored traced SVG itself,
 // rendered inline on white the way the workshop reads it.
-function SvgPreview({ token, generation }: { token: string; generation: OwnerGeneration }) {
+function SvgPreview({
+  token,
+  generation,
+  onOpen,
+}: {
+  token: string;
+  generation: OwnerGeneration;
+  onOpen: () => void;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [svg, setSvg] = useState<string | null>(null);
+  const [near, setNear] = useState(false);
+  const svg = useRawSvg(token, generation, near);
   useEffect(() => {
     const el = ref.current;
-    if (!el || !generation.hasSvg) return;
-    let cancelled = false;
+    if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        api
-          .ownerDownloadGeneration({ token, generationId: generation.id, kind: "raw" })
-          .then((res) => {
-            if (!cancelled && res.content) setSvg(res.content);
-          })
-          .catch(() => {
-            // the composite preview stays in place
-          });
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
       },
       { rootMargin: "300px" },
     );
     io.observe(el);
-    return () => {
-      cancelled = true;
-      io.disconnect();
-    };
-  }, [token, generation.id, generation.hasSvg]);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className="owner-art" ref={ref}>
+    <div className="owner-art" ref={ref} onClick={onOpen} title="Open large view">
       {svg ? (
         <div className="owner-svg" dangerouslySetInnerHTML={{ __html: svg }} />
       ) : (
         <img src={generation.previewUrl} alt="" loading="lazy" />
       )}
+      <span className="owner-zoom">⤢</span>
     </div>
   );
 }
 
-function GenerationRow({ token, generation }: { token: string; generation: OwnerGeneration }) {
-  const [busy, setBusy] = useState<"raw" | "production" | null>(null);
+type BgMode = "white" | "dark" | "checker";
+
+function LargeView({
+  token,
+  generation,
+  onClose,
+}: {
+  token: string;
+  generation: OwnerGeneration;
+  onClose: () => void;
+}) {
+  const svg = useRawSvg(token, generation, true);
+  const [bg, setBg] = useState<BgMode>("white");
+  const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const onDownload = (kind: "raw" | "production") => {
-    setBusy(kind);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const run = (label: string, fn: () => Promise<void>) => {
+    setBusy(label);
     setError(null);
-    downloadSvg(token, generation.id, kind)
+    fn()
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "The download failed."))
+      .finally(() => setBusy(null));
+  };
+
+  return (
+    <div className="owner-modal-backdrop" onClick={onClose}>
+      <div className="owner-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="owner-modal-head">
+          <strong>
+            {generation.petName} <span className="owner-id">#{generation.id}</span>
+          </strong>
+          <span className="owner-sub">{generation.label}</span>
+          <button type="button" className="owner-btn owner-btn-quiet" onClick={onClose}>
+            Close ✕
+          </button>
+        </div>
+        <div className={`owner-modal-art owner-bg-${bg}`}>
+          {svg ? (
+            <div className="owner-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+          ) : (
+            <img src={generation.previewUrl} alt="" />
+          )}
+        </div>
+        <div className="owner-modal-bar">
+          <div className="owner-bg-switch" role="group" aria-label="Preview background">
+            {(["white", "dark", "checker"] as BgMode[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={bg === m ? "owner-chip owner-chip-on" : "owner-chip"}
+                onClick={() => setBg(m)}
+              >
+                {m === "white" ? "White" : m === "dark" ? "Dark" : "Checker"}
+              </button>
+            ))}
+          </div>
+          <div className="owner-actions">
+            <button
+              type="button"
+              className="owner-btn"
+              disabled={!generation.hasSvg || busy !== null}
+              onClick={() => run("production", () => downloadSvg(token, generation.id, "production"))}
+            >
+              {busy === "production" ? "Preparing…" : "Production SVG"}
+            </button>
+            <button
+              type="button"
+              className="owner-btn owner-btn-quiet"
+              disabled={!generation.hasSvg || busy !== null}
+              onClick={() => run("raw", () => downloadSvg(token, generation.id, "raw"))}
+            >
+              {busy === "raw" ? "Preparing…" : "Raw SVG"}
+            </button>
+            <button
+              type="button"
+              className="owner-btn owner-btn-quiet"
+              disabled={!generation.hasSvg || busy !== null}
+              onClick={() => run("png", () => downloadPng(token, generation))}
+            >
+              {busy === "png" ? "Preparing…" : "PNG"}
+            </button>
+          </div>
+        </div>
+        {error ? <div className="owner-error">{error}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+function GenerationCard({
+  token,
+  generation,
+  onOpen,
+}: {
+  token: string;
+  generation: OwnerGeneration;
+  onOpen: () => void;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const run = (label: string, fn: () => Promise<void>) => {
+    setBusy(label);
+    setError(null);
+    fn()
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "The download failed."))
       .finally(() => setBusy(null));
   };
   return (
-    <li className="owner-row">
-      <SvgPreview token={token} generation={generation} />
+    <li className="owner-card">
+      <SvgPreview token={token} generation={generation} onOpen={onOpen} />
       <div className="owner-meta">
         <div className="owner-title">
           <strong>{generation.petName}</strong>
@@ -115,7 +313,7 @@ function GenerationRow({ token, generation }: { token: string; generation: Owner
           type="button"
           className="owner-btn"
           disabled={!generation.hasSvg || busy !== null}
-          onClick={() => onDownload("production")}
+          onClick={() => run("production", () => downloadSvg(token, generation.id, "production"))}
         >
           {busy === "production" ? "Preparing…" : "Production SVG"}
         </button>
@@ -123,9 +321,17 @@ function GenerationRow({ token, generation }: { token: string; generation: Owner
           type="button"
           className="owner-btn owner-btn-quiet"
           disabled={!generation.hasSvg || busy !== null}
-          onClick={() => onDownload("raw")}
+          onClick={() => run("raw", () => downloadSvg(token, generation.id, "raw"))}
         >
           {busy === "raw" ? "Preparing…" : "Raw SVG"}
+        </button>
+        <button
+          type="button"
+          className="owner-btn owner-btn-quiet"
+          disabled={!generation.hasSvg || busy !== null}
+          onClick={() => run("png", () => downloadPng(token, generation))}
+        >
+          {busy === "png" ? "Preparing…" : "PNG"}
         </button>
         {generation.hasSvg ? null : <span className="owner-sub">No SVG stored</span>}
       </div>
@@ -140,6 +346,9 @@ export function OwnerPage() {
   const [limit, setLimit] = useState(PAGE);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [query, setQuery] = useState("");
+  const [orderedOnly, setOrderedOnly] = useState(false);
+  const [openId, setOpenId] = useState<number | null>(null);
 
   const load = useCallback(async (tok: string, lim: number) => {
     setLoading(true);
@@ -172,6 +381,26 @@ export function OwnerPage() {
       }
     });
   }, [load]);
+
+  const visible = useMemo(() => {
+    if (!generations) return null;
+    const q = query.trim().toLowerCase();
+    return generations.filter((g) => {
+      if (orderedOnly && !g.order) return false;
+      if (!q) return true;
+      return (
+        g.petName.toLowerCase().includes(q) ||
+        String(g.id) === q ||
+        g.label.toLowerCase().includes(q) ||
+        (g.order ? g.order.id.toLowerCase().includes(q) : false)
+      );
+    });
+  }, [generations, query, orderedOnly]);
+
+  const openGeneration = useMemo(
+    () => generations?.find((g) => g.id === openId) ?? null,
+    [generations, openId],
+  );
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,30 +458,55 @@ export function OwnerPage() {
   }
 
   return (
-    <main className="owner-wrap">
+    <main className="owner-wrap owner-wrap-wide">
       <div className="owner-head">
         <div>
           <p className="brand">LumenForge</p>
           <h1>Generations</h1>
           <p className="owner-note">
-            Owner mode is on in this browser. Newest first. Production SVG is cut at the ordered
-            size, or 30 mm when the generation was never ordered.
+            Owner mode is on in this browser. Newest first. Click a preview for the large view.
+            Production SVG is cut at the ordered size, or 30 mm when the generation was never
+            ordered.
           </p>
         </div>
         <button type="button" className="owner-btn owner-btn-quiet" onClick={onForget}>
           Forget token
         </button>
       </div>
+      <div className="owner-tools">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by name, #id, design or order…"
+          aria-label="Search generations"
+        />
+        <label className="owner-check">
+          <input
+            type="checkbox"
+            checked={orderedOnly}
+            onChange={(e) => setOrderedOnly(e.target.checked)}
+          />
+          Ordered only
+        </label>
+        {visible && generations ? (
+          <span className="owner-sub">
+            Showing {visible.length} of {generations.length}
+          </span>
+        ) : null}
+      </div>
       {error ? <p className="owner-error">{error}</p> : null}
       {generations === null ? (
         <p className="owner-note">{loading ? "Loading…" : "Nothing loaded yet."}</p>
       ) : generations.length === 0 ? (
         <p className="owner-note">No generations stored yet.</p>
+      ) : visible && visible.length === 0 ? (
+        <p className="owner-note">Nothing matches the search.</p>
       ) : (
         <>
-          <ul className="owner-list">
-            {generations.map((g) => (
-              <GenerationRow key={g.id} token={token} generation={g} />
+          <ul className="owner-grid">
+            {(visible ?? []).map((g) => (
+              <GenerationCard key={g.id} token={token} generation={g} onOpen={() => setOpenId(g.id)} />
             ))}
           </ul>
           {generations.length >= limit && limit < MAX_LIMIT ? (
@@ -262,6 +516,9 @@ export function OwnerPage() {
           ) : null}
         </>
       )}
+      {openGeneration ? (
+        <LargeView token={token} generation={openGeneration} onClose={() => setOpenId(null)} />
+      ) : null}
     </main>
   );
 }
