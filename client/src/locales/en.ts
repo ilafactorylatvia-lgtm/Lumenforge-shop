@@ -62,6 +62,7 @@ export const en = {
   groupMetal: "Metal",
   fieldDeliveryCountry: "Delivery country",
   shippingTo: "Shipping to {country}: {price}.",
+  estDelivery: "Estimated delivery: {window}.",
   metal_steel_name: "Stainless steel",
   metal_steel_sub: "Never tarnishes",
   metal_brass_name: "Brass",
@@ -286,6 +287,7 @@ export const en = {
   sumTag: "Tag",
   sumBackDesignRow: "Design on the back",
   sumDeliveryTo: "Delivery to {country}",
+  sumEstDelivery: "Estimated delivery",
   sumTotal: "Total",
 
   // Order state panels

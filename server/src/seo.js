@@ -15,6 +15,15 @@
 // Russian stays interface-only, as everywhere in the shop: there is no
 // public /ru/ page.
 
+import {
+  DELIVERY_RATES_EUR,
+  PRODUCTION_DAYS,
+  TRANSIT_DAYS_BY_COUNTRY,
+  TRANSIT_DAYS_BY_ZONE,
+  transitForCountry,
+  zoneForCountry,
+} from "./pricing.js";
+
 export const BASE_URL = "https://lumen-forge.store";
 
 const SIZES = [
@@ -571,6 +580,8 @@ const MORE_LINKS = [
   ["/designs/knotwork/", "Celtic knot dog name tag"],
   ["/guides/tag-size/", "What size dog tag?"],
   ["/guides/metals/", "Brass vs stainless steel dog tag"],
+  ["/shipping/", "Shipping & delivery times"],
+  ["/returns/", "Returns & refunds"],
 ];
 
 function staticBody(page) {
@@ -657,37 +668,61 @@ const METAL_NAMES = {
   copper: "Copper",
 };
 
-// Shipping zones and rates from the shop's own delivery terms (footer
-// texts, pricing): Latvia €5.90, EU €9.70, UK & Norway €9.90, USA and
-// the rest of the world €20.00. schema.org has no "rest of the world"
-// region, so the €20 zone is listed with the USA — its named market;
-// the other three zones are exact. Handling time is the shop's real
-// made-to-order time, 2–3 business days.
+// Shipping details for the structured data, built from the single
+// source in pricing.js: rates from DELIVERY_RATES_EUR, handling time
+// from PRODUCTION_DAYS (the made-to-order 2–3 business days) and
+// transit times from the TRANSIT tables (Latvijas Pasts business days,
+// handover to buyer). EU countries with their own transit line get
+// their own entry; the remaining EU countries share the EU fallback
+// (up to 10 days). schema.org has no "rest of the world" region, so
+// the €20 rest-of-world zone is represented by the USA entry — its
+// named market; every listed destination is exact.
 const EU_COUNTRIES = [
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
   "HU", "IE", "IT", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI",
   "ES", "SE",
 ];
 
-const SHIPPING_DETAILS = [
-  ["LV", "5.90"],
-  [EU_COUNTRIES, "9.70"],
-  [["GB", "NO"], "9.90"],
-  ["US", "20.00"],
-].map(([countries, value]) => ({
-  "@type": "OfferShippingDetails",
-  shippingRate: { "@type": "MonetaryAmount", value, currency: "EUR" },
-  shippingDestination: { "@type": "DefinedRegion", addressCountry: countries },
-  deliveryTime: {
-    "@type": "ShippingDeliveryTime",
-    handlingTime: {
-      "@type": "QuantitativeValue",
-      minValue: 2,
-      maxValue: 3,
-      unitCode: "DAY",
+function shippingEntry(countries, rateEur, transit) {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: rateEur.toFixed(2),
+      currency: "EUR",
     },
-  },
-}));
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: countries },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: {
+        "@type": "QuantitativeValue",
+        minValue: PRODUCTION_DAYS.min,
+        maxValue: PRODUCTION_DAYS.max,
+        unitCode: "DAY",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: transit.min,
+        maxValue: transit.max,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
+
+const EU_NAMED_TRANSIT = ["DE", "FR", "IT", "ES", "PL"];
+const EU_REST = EU_COUNTRIES.filter((c) => !EU_NAMED_TRANSIT.includes(c));
+
+const SHIPPING_DETAILS = [
+  shippingEntry("LV", DELIVERY_RATES_EUR.latvia, TRANSIT_DAYS_BY_COUNTRY.LV),
+  ...EU_NAMED_TRANSIT.map((c) =>
+    shippingEntry(c, DELIVERY_RATES_EUR.eu, TRANSIT_DAYS_BY_COUNTRY[c]),
+  ),
+  shippingEntry(EU_REST, DELIVERY_RATES_EUR.eu, TRANSIT_DAYS_BY_ZONE.eu),
+  shippingEntry("GB", DELIVERY_RATES_EUR.uk_norway, TRANSIT_DAYS_BY_COUNTRY.GB),
+  shippingEntry("NO", DELIVERY_RATES_EUR.uk_norway, TRANSIT_DAYS_BY_COUNTRY.NO),
+  shippingEntry("US", DELIVERY_RATES_EUR.usa, TRANSIT_DAYS_BY_COUNTRY.US),
+];
 
 // The shop's stated returns practice (footer text footMadeText in the
 // client locales): every tag is personalised and made to order, so it
@@ -944,6 +979,8 @@ function otherLinks(currentPath) {
   const all = [
     ...DESIGN_PAGES.map((d) => [`/designs/${d.slug}/`, `${d.designName} dog tag`]),
     ...GUIDE_PAGES.map((g) => [`/guides/${g.slug}/`, g.h1]),
+    ["/shipping/", "Shipping & delivery"],
+    ["/returns/", "Returns & refunds"],
     ["/", "Design your own pet ID tag"],
   ];
   return all.filter(([href]) => href !== currentPath);
@@ -1037,6 +1074,120 @@ export function renderGuidePage(templateHtml, slug) {
     canonical: `${BASE_URL}/guides/${page.slug}/`,
     ldJson: guideJsonLd(page),
     body: guideBody(page),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Shop information pages: /shipping/ and /returns/ (English only, like
+// the design pages and guides). Every number on the shipping page comes
+// from pricing.js — the same source as the checkout and the structured
+// data — and the returns page states the same practice the shop footer
+// and the MerchantReturnPolicy structured data describe: personalised,
+// made-to-order tags are not returnable unless faulty or wrong.
+// ---------------------------------------------------------------------------
+
+const INFO_PAGES = {
+  shipping: {
+    title: "Shipping & Delivery Times | LumenForge",
+    description:
+      "LumenForge delivery: every tag is made to order in 2–3 business days in Latvia, then posted with Latvijas Pasts. Delivery prices and transit times by country — Latvia €5.90, EU €9.70, UK & Norway €9.90, USA and rest of world €20.00.",
+    h1: "Shipping & delivery",
+  },
+  returns: {
+    title: "Returns & Refunds | LumenForge",
+    description:
+      "LumenForge returns: every tag is personalised and made to order, so it cannot be returned or exchanged unless it arrives faulty or different from what you ordered — then we remake or refund it.",
+    h1: "Returns & refunds",
+  },
+};
+
+function infoJsonLd(slug) {
+  const page = INFO_PAGES[slug];
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: page.h1,
+    description: page.description,
+    author: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
+    publisher: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
+    mainEntityOfPage: `${BASE_URL}/${slug}/`,
+  };
+  return `<script type="application/ld+json">${JSON.stringify(article)}</script>`;
+}
+
+function shippingBody() {
+  const named = [
+    ["Latvia", "LV"],
+    ["Germany", "DE"],
+    ["France", "FR"],
+    ["Italy", "IT"],
+    ["Spain", "ES"],
+    ["Poland", "PL"],
+    ["United Kingdom", "GB"],
+    ["Norway", "NO"],
+    ["United States", "US"],
+  ];
+  const row = (label, rateEur, transit) =>
+    `        <tr><td>${esc(label)}</td><td>€${rateEur.toFixed(2)}</td><td>${transit.min}–${transit.max} business days</td></tr>`;
+  const rows = [
+    ...named.map(([label, code]) =>
+      row(label, DELIVERY_RATES_EUR[zoneForCountry(code)], transitForCountry(code)),
+    ),
+    row("Other EU countries", DELIVERY_RATES_EUR.eu, TRANSIT_DAYS_BY_ZONE.eu),
+    row(
+      "Rest of the world",
+      DELIVERY_RATES_EUR.rest_of_world,
+      TRANSIT_DAYS_BY_ZONE.rest_of_world,
+    ),
+  ].join("\n");
+  const others = otherLinks("/shipping/")
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(INFO_PAGES.shipping.h1)}</h1>
+      <p>Every tag is made to order: production takes ${PRODUCTION_DAYS.min}–${PRODUCTION_DAYS.max} business days in our Latvian workshop. The finished tag is then handed to Latvijas Pasts and posted with tracking. The transit times below count business days from that handover to delivery at your address, so your estimated delivery window is production plus transit — the checkout shows it as dates for the country you choose.</p>
+      <table>
+        <tr><th>Destination</th><th>Delivery price</th><th>Transit (Latvijas Pasts)</th></tr>
+${rows}
+      </table>
+      <p>Customs charges outside the EU, if any, are the buyer's. If your tag has not arrived within the window above, write to us and we will trace it with the post.</p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function returnsBody() {
+  const others = otherLinks("/returns/")
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(INFO_PAGES.returns.h1)}</h1>
+      <p>Every LumenForge tag is personalised and made to order to your specification — your pet's name is drawn into the artwork and engraved for you alone. Because each tag is made to your specification, it cannot be returned or exchanged if you simply change your mind.</p>
+      <h2>If something is wrong</h2>
+      <p>If your tag arrives faulty, or different from what you ordered, contact us within 14 days of delivery at <a href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a> and we will remake it or refund you. A photo of the problem helps us put it right quickly.</p>
+      <p>Nothing in this policy affects your statutory consumer rights.</p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+export function renderInfoPage(templateHtml, slug) {
+  const page = INFO_PAGES[slug];
+  if (!page) return null;
+  return contentShell(templateHtml, {
+    title: page.title,
+    description: page.description,
+    canonical: `${BASE_URL}/${slug}/`,
+    ldJson: infoJsonLd(slug),
+    body: slug === "shipping" ? shippingBody() : returnsBody(),
   });
 }
 

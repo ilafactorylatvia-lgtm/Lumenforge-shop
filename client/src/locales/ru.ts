@@ -59,6 +59,7 @@ export const ru: Dict = {
   groupMetal: "Металл",
   fieldDeliveryCountry: "Страна доставки",
   shippingTo: "Доставка в страну {country}: {price}.",
+  estDelivery: "Estimated delivery: {window}.",
   metal_steel_name: "Нержавеющая сталь",
   metal_steel_sub: "Никогда не тускнеет",
   metal_brass_name: "Латунь",
@@ -273,6 +274,7 @@ export const ru: Dict = {
   sumTag: "Жетон",
   sumBackDesignRow: "Дизайн на обороте",
   sumDeliveryTo: "Доставка: {country}",
+  sumEstDelivery: "Estimated delivery",
   sumTotal: "Итого",
 
   orderWord: "Заказ",

@@ -266,6 +266,60 @@ const zoneForCountry = (code: string): DeliveryZone => {
   return "rest_of_world";
 };
 
+// Production + transit times in business days, mirrored from the
+// server's pricing.js (owner-supplied 2026-12-24; transit is Latvijas
+// Pasts, from handover to the buyer). These drive the estimated-
+// delivery window shown in the checkout; the server's copy is the
+// source of truth, this mirror is display only.
+const PRODUCTION_DAYS = { min: 2, max: 3 };
+const TRANSIT_DAYS_BY_COUNTRY: Record<string, { min: number; max: number }> = {
+  LV: { min: 1, max: 3 },
+  DE: { min: 4, max: 7 },
+  FR: { min: 4, max: 6 },
+  IT: { min: 5, max: 8 },
+  ES: { min: 5, max: 8 },
+  PL: { min: 3, max: 5 },
+  GB: { min: 6, max: 8 },
+  NO: { min: 5, max: 10 },
+  US: { min: 7, max: 14 },
+};
+const TRANSIT_DAYS_BY_ZONE: Record<DeliveryZone, { min: number; max: number }> = {
+  latvia: { min: 1, max: 3 },
+  eu: { min: 3, max: 10 },
+  uk_norway: { min: 5, max: 10 },
+  usa: { min: 7, max: 14 },
+  rest_of_world: { min: 10, max: 21 },
+};
+const transitForCountry = (code: string): { min: number; max: number } =>
+  TRANSIT_DAYS_BY_COUNTRY[code.trim().toUpperCase()] ??
+  TRANSIT_DAYS_BY_ZONE[zoneForCountry(code)];
+
+const addBusinessDays = (from: Date, days: number): Date => {
+  const d = new Date(from);
+  let added = 0;
+  while (added < days) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) added += 1;
+  }
+  return d;
+};
+
+// The estimated delivery window for a country, as dates: production
+// plus transit, in business days from today. Formatted "Jan 5–9" when
+// the window sits inside one month, "Jan 30 – Feb 3" across months,
+// and as a single date when both ends land on the same day.
+const deliveryWindow = (country: string, locale: string): string => {
+  const t = transitForCountry(country);
+  const now = new Date();
+  const first = addBusinessDays(now, PRODUCTION_DAYS.min + t.min);
+  const last = addBusinessDays(now, PRODUCTION_DAYS.max + t.max);
+  const fmt = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" });
+  if (first.toDateString() === last.toDateString()) return fmt.format(first);
+  if (first.getFullYear() === last.getFullYear() && first.getMonth() === last.getMonth())
+    return `${fmt.format(first)}–${last.getDate()}`;
+  return `${fmt.format(first)} – ${fmt.format(last)}`;
+};
+
 const COUNTRIES = [
   { code: "LV", name: "Latvia" },
   { code: "LT", name: "Lithuania" },
@@ -1714,6 +1768,9 @@ export function App() {
   const deliveryZone = zoneForCountry(custCountry);
   const delivery = DELIVERY_RATES[deliveryZone];
   const grandTotal = total + delivery;
+  // Estimated delivery dates for the chosen country (production +
+  // transit business days from today), from the same mirrored table.
+  const estWindow = deliveryWindow(custCountry, locale);
 
   return (
     <div>
@@ -1853,6 +1910,9 @@ export function App() {
                 </label>
                 <p className="hint">
                   {t("shippingTo", { country: countryLabel(custCountry), price: eurExact(delivery) })}
+                </p>
+                <p className="hint">
+                  {t("estDelivery", { window: estWindow })}
                 </p>
               </section>
 
@@ -2362,6 +2422,7 @@ export function App() {
                   <tr><td>{t("sumTag")}</td><td className="r">{eur(base)}</td></tr>
                   {back === "design" && <tr><td>{t("sumBackDesignRow")}</td><td className="r">{eur(base * 0.5)}</td></tr>}
                   <tr><td>{t("sumDeliveryTo", { country: countryLabel(custCountry) })}</td><td className="r">{eur(delivery)}</td></tr>
+                  <tr><td>{t("sumEstDelivery")}</td><td className="r">{estWindow}</td></tr>
                   <tr className="total"><td>{t("sumTotal")}</td><td className="r">{eur(grandTotal)}</td></tr>
                 </tbody>
               </table>
@@ -2522,6 +2583,7 @@ export function App() {
                 <div className="checkout-breakdown" aria-live="polite">
                   <div><span>{t("breakdownTag", { size: effectiveSize, metal: metalName(metal) })}{back === "design" ? t("breakdownBothSides") : ""}</span><b>{eur(total)}</b></div>
                   <div><span>{t("breakdownDelivery", { country: countryLabel(custCountry) })}</span><b>{eur(delivery)}</b></div>
+                  <div><span>{t("sumEstDelivery")}</span><b>{estWindow}</b></div>
                   <div className="grand"><span>{t("breakdownTotal")}</span><b>{eur(grandTotal)}</b></div>
                 </div>
                 {!previewReady && (

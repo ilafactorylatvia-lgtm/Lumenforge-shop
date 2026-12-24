@@ -8,7 +8,7 @@ import express from "express";
 import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
-import { renderSeoPage, renderDesignPage, renderGuidePage } from "./seo.js";
+import { renderSeoPage, renderDesignPage, renderGuidePage, renderInfoPage } from "./seo.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -79,6 +79,19 @@ if (fs.existsSync(config.clientDist)) {
   app.get("/designs/:slug/", seoContent(renderDesignPage));
   app.get("/guides/:slug/", seoContent(renderGuidePage));
   app.get(["/designs/:slug", "/guides/:slug"], (req, res) =>
+    res.redirect(301, `${req.path}/`),
+  );
+  // Shop information pages: /shipping/ and /returns/, prerendered the
+  // same way (numbers from pricing.js, via seo.js).
+  const seoInfo = (slug) => (req, res) => {
+    indexTemplate ??= fs.readFileSync(indexPath, "utf8");
+    const html = renderInfoPage(indexTemplate, slug);
+    if (!html) return res.status(404).type("text/plain").send("Not found");
+    res.type("html").send(html);
+  };
+  app.get("/shipping/", seoInfo("shipping"));
+  app.get("/returns/", seoInfo("returns"));
+  app.get(["/shipping", "/returns"], (req, res) =>
     res.redirect(301, `${req.path}/`),
   );
   app.use(express.static(config.clientDist, { index: false }));

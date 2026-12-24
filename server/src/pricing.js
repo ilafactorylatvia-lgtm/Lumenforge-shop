@@ -39,6 +39,44 @@ const EU_COUNTRY_CODES = new Set([
   "SI", "ES", "SE",
 ]);
 
+// Production and transit times, in business days (owner-supplied
+// 2026-12-24; transit is Latvijas Pasts, from handover to the buyer).
+// This is the single source for every delivery-time promise the shop
+// makes: the /shipping/ page, the structured data in seo.js and — via
+// its mirror in client/src/App.tsx — the checkout's estimated-delivery
+// window all read these numbers.
+export const PRODUCTION_DAYS = { min: 2, max: 3 };
+
+export const TRANSIT_DAYS_BY_COUNTRY = {
+  LV: { min: 1, max: 3 },
+  DE: { min: 4, max: 7 },
+  FR: { min: 4, max: 6 },
+  IT: { min: 5, max: 8 },
+  ES: { min: 5, max: 8 },
+  PL: { min: 3, max: 5 },
+  GB: { min: 6, max: 8 },
+  NO: { min: 5, max: 10 },
+  US: { min: 7, max: 14 },
+};
+
+// Fallbacks for countries without their own line above: the EU as a
+// whole runs up to 10 business days, the rest of the world 10–21.
+export const TRANSIT_DAYS_BY_ZONE = {
+  latvia: { min: 1, max: 3 },
+  eu: { min: 3, max: 10 },
+  uk_norway: { min: 5, max: 10 },
+  usa: { min: 7, max: 14 },
+  rest_of_world: { min: 10, max: 21 },
+};
+
+export function transitForCountry(country) {
+  const code = String(country).trim().toUpperCase();
+  return (
+    TRANSIT_DAYS_BY_COUNTRY[code] ??
+    TRANSIT_DAYS_BY_ZONE[zoneForCountry(code)]
+  );
+}
+
 // Country arrives as an ISO alpha-2 code from the checkout's country
 // select. Anything unrecognised falls into rest_of_world.
 export function zoneForCountry(country) {

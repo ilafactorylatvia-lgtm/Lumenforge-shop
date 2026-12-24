@@ -53,6 +53,7 @@ export const de: Dict = {
   groupMetal: "Metall",
   fieldDeliveryCountry: "Lieferland",
   shippingTo: "Versand nach {country}: {price}.",
+  estDelivery: "Estimated delivery: {window}.",
   metal_steel_name: "Edelstahl",
   metal_steel_sub: "Läuft nie an",
   metal_brass_name: "Messing",
@@ -267,6 +268,7 @@ export const de: Dict = {
   sumTag: "Marke",
   sumBackDesignRow: "Design auf der Rückseite",
   sumDeliveryTo: "Versand nach {country}",
+  sumEstDelivery: "Estimated delivery",
   sumTotal: "Gesamt",
 
   orderWord: "Bestellung",

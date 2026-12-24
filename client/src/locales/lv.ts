@@ -53,6 +53,7 @@ export const lv: Dict = {
   groupMetal: "Metāls",
   fieldDeliveryCountry: "Piegādes valsts",
   shippingTo: "Piegāde uz {country}: {price}.",
+  estDelivery: "Paredzamā piegāde: {window}.",
   metal_steel_name: "Nerūsējošais tērauds",
   metal_steel_sub: "Nekad neaptumšojas",
   metal_brass_name: "Misiņš",
@@ -267,6 +268,7 @@ export const lv: Dict = {
   sumTag: "Žetons",
   sumBackDesignRow: "Dizains aizmugurē",
   sumDeliveryTo: "Piegāde uz {country}",
+  sumEstDelivery: "Paredzamā piegāde",
   sumTotal: "Kopā",
 
   orderWord: "Pasūtījums",
