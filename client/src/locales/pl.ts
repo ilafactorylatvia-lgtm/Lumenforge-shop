@@ -6,7 +6,8 @@ export const pl: Dict = {
   pageTitle: "LumenForge — Personalizowane identyfikatory dla zwierząt, grawerowane głęboko",
 
   protoBar: "Prawdziwe wzory, imię Twojego zwierzaka wplecione w grafikę — wykonywane na zamówienie na Łotwie.",
-  heroTitle: "Imię, wycięte głęboko w metalu.",
+  heroTitle: "Stwórz własny, głęboko grawerowany identyfikator dla zwierzaka",
+  heroSlogan: "Imię, wycięte głęboko w metalu.",
   heroLead:
     "Identyfikatory dla zwierząt grawerowane głęboko laserem światłowodowym w naszym łotewskim warsztacie — nie drukowane, nie tylko znakowane na powierzchni. Imię Twojego zwierzaka jest wplecione w grafikę z przodu, a Twój numer telefonu znajduje się z tyłu. Będzie czytelne jeszcze za dziesięć lat.",
   heroCta: "Stwórz swój identyfikator",

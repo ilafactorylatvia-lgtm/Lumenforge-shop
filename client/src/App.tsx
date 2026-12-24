@@ -1873,6 +1873,7 @@ export function App() {
         <div className="hero-copy">
           <span className="brand">LumenForge</span>
           <h1>{t("heroTitle")}</h1>
+          <p className="slogan">{t("heroSlogan")}</p>
           <p className="lead">{t("heroLead")}</p>
           <a
             className="cta"

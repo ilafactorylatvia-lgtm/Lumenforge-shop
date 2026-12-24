@@ -6,7 +6,8 @@ export const it: Dict = {
   pageTitle: "LumenForge — Medagliette per animali personalizzate, incise in profondità",
 
   protoBar: "Motivi veri, il nome del tuo animale disegnato nell'opera — realizzato su ordinazione in Lettonia.",
-  heroTitle: "Un nome, inciso in profondità nel metallo.",
+  heroTitle: "Crea la tua medaglietta per animali con incisione profonda",
+  heroSlogan: "Un nome, inciso in profondità nel metallo.",
   heroLead:
     "Medagliette per animali incise in profondità con laser a fibra nel nostro laboratorio lettone — non stampate, non solo segnate in superficie. Il nome del tuo animale è intrecciato nel motivo sul davanti, il tuo numero di telefono sul retro. Sarà ancora leggibile tra dieci anni.",
   heroCta: "Crea la tua medaglietta",

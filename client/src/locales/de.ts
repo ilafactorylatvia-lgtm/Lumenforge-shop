@@ -6,7 +6,8 @@ export const de: Dict = {
   pageTitle: "LumenForge — Personalisierte, tief gravierte Tiermarken",
 
   protoBar: "Echte Designs, dein Name ins Motiv gezeichnet — auf Bestellung gefertigt in Lettland.",
-  heroTitle: "Ein Name, tief ins Metall geschnitten.",
+  heroTitle: "Gestalte deine eigene tiefgravierte Tiermarke",
+  heroSlogan: "Ein Name, tief ins Metall geschnitten.",
   heroLead:
     "Tiermarken, in unserer lettischen Werkstatt tief mit dem Faserlaser graviert — nicht gedruckt, nicht nur oberflächlich markiert. Der Name deines Tieres ist vorn ins Motiv eingewoben, deine Telefonnummer steht auf der Rückseite. Noch in zehn Jahren lesbar.",
   heroCta: "Gestalte deine Marke",

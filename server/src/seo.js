@@ -41,7 +41,8 @@ const PAGES = {
     title: "LumenForge — Personalised deep-engraved pet ID tags",
     description:
       "Pet ID tags deep-engraved with a fibre laser in Latvia: your pet's name woven into the artwork on the front, your phone number on the back. From €27, ready in 2–3 business days.",
-    h1: "A name, cut deep into metal.",
+    h1: "Design Your Own Deep-Engraved Pet ID Tag",
+    slogan: "A name, cut deep into metal.",
     lead: "Pet ID tags deep-engraved with a fibre laser in our Latvian workshop — not printed, not surface-marked. Your pet's name is woven into the artwork on the front, your phone number on the back. It will still be readable in ten years.",
     heroLine:
       "From €27 • Free text engraving on the back • Made in Latvia • Ready in 2–3 business days",
@@ -108,7 +109,8 @@ const PAGES = {
     title: "LumenForge — Personalizēti, dziļi gravēti mājdzīvnieku žetoni",
     description:
       "Mājdzīvnieka ID žetoni, dziļi gravēti ar šķiedras lāzeru Latvijā: vārds ieausts priekšpuses zīmējumā, tālruņa numurs aizmugurē. No €27, gatavs 2–3 darba dienās.",
-    h1: "Vārds, dziļi iegravēts metālā.",
+    h1: "Izveido savu dziļi gravēto mājdzīvnieka žetonu",
+    slogan: "Vārds, dziļi iegravēts metālā.",
     lead: "Mājdzīvnieka ID žetoni, dziļi gravēti ar šķiedras lāzeru mūsu darbnīcā Latvijā — nevis drukāti, nevis virspusēji marķēti. Tava mājdzīvnieka vārds ir ieausts priekšpuses zīmējumā, bet tavs tālruņa numurs — aizmugurē. Tas būs salasāms arī pēc desmit gadiem.",
     heroLine:
       "No €27 • Bezmaksas teksta gravējums aizmugurē • Ražots Latvijā • Gatavs 2–3 darba dienās",
@@ -175,7 +177,8 @@ const PAGES = {
     title: "LumenForge — Personalisierte, tief gravierte Tiermarken",
     description:
       "Tiermarken, in Lettland tief mit dem Faserlaser graviert: der Name vorn ins Motiv eingewoben, deine Telefonnummer auf der Rückseite. Ab €27, fertig in 2–3 Werktagen.",
-    h1: "Ein Name, tief ins Metall geschnitten.",
+    h1: "Gestalte deine eigene tiefgravierte Tiermarke",
+    slogan: "Ein Name, tief ins Metall geschnitten.",
     lead: "Tiermarken, in unserer lettischen Werkstatt tief mit dem Faserlaser graviert — nicht gedruckt, nicht nur oberflächlich markiert. Der Name deines Tieres ist vorn ins Motiv eingewoben, deine Telefonnummer steht auf der Rückseite. Noch in zehn Jahren lesbar.",
     heroLine:
       "Ab €27 • Rückseite mit Textgravur inklusive • Gefertigt in Lettland • Fertig in 2–3 Werktagen",
@@ -242,7 +245,8 @@ const PAGES = {
     title: "LumenForge — Médailles pour animaux personnalisées, gravées en profondeur",
     description:
       "Médailles pour animaux gravées en profondeur au laser fibre en Lettonie : le nom de votre animal tissé dans le motif au recto, votre numéro de téléphone au verso. À partir de €27, prêt en 2–3 jours ouvrés.",
-    h1: "Un nom, gravé profondément dans le métal.",
+    h1: "Créez votre propre médaille pour animal profondément gravée",
+    slogan: "Un nom, gravé profondément dans le métal.",
     lead: "Des médailles pour animaux gravées en profondeur au laser fibre dans notre atelier letton — ni imprimées, ni simplement marquées en surface. Le nom de votre animal est tissé dans le motif au recto, votre numéro de téléphone au verso. Il sera encore lisible dans dix ans.",
     heroLine:
       "À partir de €27 • Texte gravé au verso offert • Fabriqué en Lettonie • Prêt en 2–3 jours ouvrés",
@@ -309,7 +313,8 @@ const PAGES = {
     title: "LumenForge — Medagliette per animali personalizzate, incise in profondità",
     description:
       "Medagliette per animali incise in profondità con laser a fibra in Lettonia: il nome del tuo animale intrecciato nel motivo sul davanti, il tuo numero di telefono sul retro. Da €27, pronto in 2–3 giorni lavorativi.",
-    h1: "Un nome, inciso in profondità nel metallo.",
+    h1: "Crea la tua medaglietta per animali con incisione profonda",
+    slogan: "Un nome, inciso in profondità nel metallo.",
     lead: "Medagliette per animali incise in profondità con laser a fibra nel nostro laboratorio lettone — non stampate, non solo segnate in superficie. Il nome del tuo animale è intrecciato nel motivo sul davanti, il tuo numero di telefono sul retro. Sarà ancora leggibile tra dieci anni.",
     heroLine:
       "Da €27 • Testo inciso sul retro gratuito • Realizzato in Lettonia • Pronto in 2–3 giorni lavorativi",
@@ -376,7 +381,8 @@ const PAGES = {
     title: "LumenForge — Placas para mascotas personalizadas, grabadas en profundidad",
     description:
       "Placas de identificación grabadas en profundidad con láser de fibra en Letonia: el nombre de tu mascota tejido en el diseño por delante, tu número de teléfono por detrás. Desde €27, listo en 2–3 días laborables.",
-    h1: "Un nombre, grabado en profundidad en el metal.",
+    h1: "Crea tu propia placa para mascota con grabado profundo",
+    slogan: "Un nombre, grabado en profundidad en el metal.",
     lead: "Placas de identificación grabadas en profundidad con láser de fibra en nuestro taller letón — ni impresas ni solo marcadas en la superficie. El nombre de tu mascota va tejido en el diseño por delante y tu número de teléfono por detrás. Seguirá leyéndose dentro de diez años.",
     heroLine:
       "Desde €27 • Texto grabado en el reverso gratis • Hecho en Letonia • Listo en 2–3 días laborables",
@@ -443,7 +449,8 @@ const PAGES = {
     title: "LumenForge — Personalizowane identyfikatory dla zwierząt, grawerowane głęboko",
     description:
       "Identyfikatory dla zwierząt grawerowane głęboko laserem światłowodowym na Łotwie: imię Twojego zwierzaka wplecione w grafikę z przodu, Twój numer telefonu z tyłu. Od €27, gotowe w 2–3 dni robocze.",
-    h1: "Imię, wycięte głęboko w metalu.",
+    h1: "Stwórz własny, głęboko grawerowany identyfikator dla zwierzaka",
+    slogan: "Imię, wycięte głęboko w metalu.",
     lead: "Identyfikatory dla zwierząt grawerowane głęboko laserem światłowodowym w naszym łotewskim warsztacie — nie drukowane, nie tylko znakowane na powierzchni. Imię Twojego zwierzaka jest wplecione w grafikę z przodu, a Twój numer telefonu znajduje się z tyłu. Będzie czytelne jeszcze za dziesięć lat.",
     heroLine:
       "Od €27 • Grawer tekstu na odwrocie gratis • Wyprodukowano na Łotwie • Gotowe w 2–3 dni robocze",
@@ -603,6 +610,7 @@ function staticBody(page) {
   return `<div id="seo-content" style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917">
       <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
       <h1>${esc(page.h1)}</h1>
+      <p>${esc(page.slogan)}</p>
       <p>${esc(page.lead)}</p>
       <p>${esc(page.heroLine)}</p>
       <p><a href="#create">${esc(page.cta)}</a></p>

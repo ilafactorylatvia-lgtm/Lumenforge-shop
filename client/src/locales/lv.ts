@@ -6,7 +6,8 @@ export const lv: Dict = {
   pageTitle: "LumenForge — Personalizēti, dziļi gravēti mājdzīvnieku žetoni",
 
   protoBar: "Īsti dizaini, tavs vārds iezīmēts mākslas darbā — izgatavots pēc pasūtījuma Latvijā.",
-  heroTitle: "Vārds, dziļi iegravēts metālā.",
+  heroTitle: "Izveido savu dziļi gravēto mājdzīvnieka žetonu",
+  heroSlogan: "Vārds, dziļi iegravēts metālā.",
   heroLead:
     "Mājdzīvnieka ID žetoni, dziļi gravēti ar šķiedras lāzeru mūsu darbnīcā Latvijā — nevis drukāti, nevis virspusēji marķēti. Tava mājdzīvnieka vārds ir ieausts priekšpuses zīmējumā, bet tavs tālruņa numurs — aizmugurē. Tas būs salasāms arī pēc desmit gadiem.",
   heroCta: "Izveido savu žetonu",

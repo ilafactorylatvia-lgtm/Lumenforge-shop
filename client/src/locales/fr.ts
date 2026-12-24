@@ -6,7 +6,8 @@ export const fr: Dict = {
   pageTitle: "LumenForge — Médailles pour animaux personnalisées, gravées en profondeur",
 
   protoBar: "De vrais motifs, le nom de votre animal dessiné dans l'œuvre — fabriqué sur commande en Lettonie.",
-  heroTitle: "Un nom, gravé profondément dans le métal.",
+  heroTitle: "Créez votre propre médaille pour animal profondément gravée",
+  heroSlogan: "Un nom, gravé profondément dans le métal.",
   heroLead:
     "Des médailles pour animaux gravées en profondeur au laser fibre dans notre atelier letton — ni imprimées, ni simplement marquées en surface. Le nom de votre animal est tissé dans le motif au recto, votre numéro de téléphone au verso. Il sera encore lisible dans dix ans.",
   heroCta: "Créez votre médaille",

@@ -6,7 +6,8 @@ export const es: Dict = {
   pageTitle: "LumenForge — Placas para mascotas personalizadas, grabadas en profundidad",
 
   protoBar: "Diseños reales, el nombre de tu mascota dibujado en la obra — hecho por encargo en Letonia.",
-  heroTitle: "Un nombre, grabado en profundidad en el metal.",
+  heroTitle: "Crea tu propia placa para mascota con grabado profundo",
+  heroSlogan: "Un nombre, grabado en profundidad en el metal.",
   heroLead:
     "Placas de identificación grabadas en profundidad con láser de fibra en nuestro taller letón — ni impresas ni solo marcadas en la superficie. El nombre de tu mascota va tejido en el diseño por delante y tu número de teléfono por detrás. Seguirá leyéndose dentro de diez años.",
   heroCta: "Crea tu placa",

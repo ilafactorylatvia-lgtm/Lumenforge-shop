@@ -11,7 +11,8 @@ export const en = {
 
   // Top strip + hero
   protoBar: "Real designs, your name drawn into the artwork — made to order in Latvia.",
-  heroTitle: "A name, cut deep into metal.",
+  heroTitle: "Design Your Own Deep-Engraved Pet ID Tag",
+  heroSlogan: "A name, cut deep into metal.",
   heroLead:
     "Pet ID tags deep-engraved with a fibre laser in our Latvian workshop — not printed, not surface-marked. Your pet's name is woven into the artwork on the front, your phone number on the back. It will still be readable in ten years.",
   heroCta: "Create your tag",
