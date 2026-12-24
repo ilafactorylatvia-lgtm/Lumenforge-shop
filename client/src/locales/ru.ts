@@ -356,6 +356,8 @@ export const ru: Dict = {
   linkReturns: "Возвраты и возмещение",
   copyLink: "Копировать ссылку на дизайн",
   copyLinkDone: "Ссылка скопирована",
+  designCardsAll: "Смотреть все 12 дизайнов",
+  linkAllDesigns: "Все дизайны",
   footerTagline: "Жетоны с глубокой гравировкой · Ручная работа в Латвии · Также на",
   footerAnd: "и",
   footContactLabel: "Контакты",

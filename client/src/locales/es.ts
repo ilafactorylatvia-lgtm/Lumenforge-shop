@@ -350,6 +350,8 @@ export const es: Dict = {
   linkReturns: "Devoluciones y reembolsos",
   copyLink: "Copiar el enlace del diseño",
   copyLinkDone: "Enlace copiado",
+  designCardsAll: "Ver los 12 diseños",
+  linkAllDesigns: "Todos los diseños",
   footerTagline: "Placas para mascotas grabadas en profundidad · Hechas a mano en Letonia · También en",
   footerAnd: "e",
   footContactLabel: "Contacto",

@@ -350,6 +350,8 @@ export const it: Dict = {
   linkReturns: "Resi e rimborsi",
   copyLink: "Copia il link del design",
   copyLinkDone: "Link copiato",
+  designCardsAll: "Vedi tutti i 12 design",
+  linkAllDesigns: "Tutti i design",
   footerTagline: "Medagliette per animali incise in profondità · Fatte a mano in Lettonia · Anche su",
   footerAnd: "e",
   footContactLabel: "Contatti",

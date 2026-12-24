@@ -350,6 +350,8 @@ export const fr: Dict = {
   linkReturns: "Retours et remboursements",
   copyLink: "Copier le lien du design",
   copyLinkDone: "Lien copié",
+  designCardsAll: "Voir les 12 designs",
+  linkAllDesigns: "Tous les designs",
   footerTagline: "Médailles pour animaux gravées en profondeur · Fait main en Lettonie · Aussi sur",
   footerAnd: "et",
   footContactLabel: "Contact",

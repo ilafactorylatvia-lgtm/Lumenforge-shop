@@ -585,11 +585,23 @@ const MORE_LINKS = [
   ["/designs/tree-of-life/", "Tree of Life dog tag"],
   ["/designs/raven/", "Raven dog tag"],
   ["/designs/knotwork/", "Celtic knot dog name tag"],
+  ["/designs/", "All 12 pet ID tag designs"],
   ["/guides/tag-size/", "What size dog tag?"],
   ["/guides/metals/", "Brass vs stainless steel dog tag"],
   ["/shipping/", "Shipping & delivery times"],
   ["/returns/", "Returns & refunds"],
 ];
+
+// On the German home page, every link that has a German page points
+// at it: the two guides, shipping and returns all exist in German
+// (GUIDE_PAGES_DE and INFO_PAGES_DE below). The design pages and the
+// catalogue stay English, as everywhere else for now.
+const MORE_LINKS_DE = {
+  "/guides/tag-size/": ["/de/guides/tag-size/", "Größenratgeber für Tiermarken"],
+  "/guides/metals/": ["/de/guides/metals/", "Tiermarken-Metalle im Vergleich"],
+  "/shipping/": ["/de/shipping/", "Versand & Lieferzeiten"],
+  "/returns/": ["/de/returns/", "Rückgabe & Erstattung"],
+};
 
 function staticBody(page) {
   const facts = page.facts
@@ -607,13 +619,12 @@ function staticBody(page) {
   const langLinks = Object.values(PAGES)
     .map((p) => `<a href="${p.path}">${p.lang.toUpperCase()}</a>`)
     .join(" ");
-  // The size guide exists in German as well (see GUIDE_PAGES_DE): on
-  // the German home page its link points at the German guide, not the
-  // English one. Every other home page keeps the English links.
+  // The guides, shipping and returns exist in German as well (see
+  // GUIDE_PAGES_DE and INFO_PAGES_DE): on the German home page those
+  // links point at the German pages, not the English ones. Every
+  // other home page keeps the English links.
   const moreLinks = MORE_LINKS.map(([href, text]) =>
-    page.lang === "de" && href === "/guides/tag-size/"
-      ? ["/de/guides/tag-size/", "Größenratgeber für Tiermarken"]
-      : [href, text],
+    page.lang === "de" && MORE_LINKS_DE[href] ? MORE_LINKS_DE[href] : [href, text],
   );
   return `<div id="seo-content" style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917">
       <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
@@ -1041,13 +1052,13 @@ const GUIDE_PAGES = [
   },
 ];
 
-// The size guide in German (SEO diagnostics v3): the German home page
-// and the German shop footer link to the guide as "Größenratgeber für
-// Tiermarken", so the link must open a German page, not the English
-// one. A full translation of the English guide above — same facts,
-// same sizes and prices — in the shop's German voice (the informal
-// "du" of the German home page). The metals guide stays English-only
-// for now, like the design pages.
+// The guides in German (SEO diagnostics v3 and v4): the German home
+// page and the German shop footer link to the guides in German, so
+// the links must open German pages, not the English ones. Full
+// translations of the English guides above — same facts, same sizes
+// and prices — in the shop's German voice (the informal "du" of the
+// German home page). The size guide came first (v3); the metals
+// guide followed with the German shipping and returns pages (v4).
 const GUIDE_PAGES_DE = [
   {
     slug: "tag-size",
@@ -1079,6 +1090,38 @@ const GUIDE_PAGES_DE = [
       [
         "Prüfe es in der Vorschau",
         "Für welche Größe du dich auch entscheidest: Die Generator-Vorschau zeigt den echten Namen deines Hundes im echten Motiv in der Größe deiner Wahl — prüfe dort vor der Bestellung jeden Buchstaben, Akzente inklusive.",
+      ],
+    ],
+  },
+  {
+    slug: "metals",
+    lang: "de",
+    title: "Edelstahl, Messing oder Kupfer — Tiermarken im Vergleich | LumenForge",
+    description:
+      "Edelstahl, Messing oder Kupfer für die Tiermarke? Wie die drei Metalle aussehen, wie jedes altert und welche Pflege es braucht — jede LumenForge-Marke ist 2 mm massives Metall zum gleichen Preis.",
+    h1: "Messing, Edelstahl oder Kupfer — welches Metall für die Tiermarke?",
+    image: "/og-tag.jpg",
+    imageAlt: "Tief gravierte Tiermarke aus Metall mit Spaltring",
+    sections: [
+      [
+        "Eine Marke, drei Metalle",
+        "Jede LumenForge-Marke wird aus 2 mm massivem Metall geschnitten — keine Beschichtung, die sich abnutzen kann — und mit dem Faserlaser tief graviert, ganz gleich, welches Metall du wählst. Auch der Preis ist derselbe: Die Größe bestimmt den Preis, nie das Metall. Was sich ändert, ist die Optik — und wie das Metall mit deinem Hund lebt.",
+      ],
+      [
+        "Edelstahl — läuft nie an",
+        "Edelstahl bleibt hell und silbergrau und läuft nie an, er braucht also überhaupt keine Pflege: Die Gravur, die du erhältst, ist genau die, die Jahre später noch da ist. Er ist die praktische Wahl für Hunde, die schwimmen, graben und draußen leben.",
+      ],
+      [
+        "Messing — warm, altert mit Anmut",
+        "Messing hat einen warmen, goldenen Ton, der mit der Zeit sanft nachdunkelt — dieses würdevolle Altern gehört zu seinem Charakter, und viele Besitzer wählen Messing genau wegen dieses belebten Aussehens. Die tiefe Gravur bleibt dunkel und gut lesbar dagegen.",
+      ],
+      [
+        "Kupfer — reiche rotbraune Patina",
+        "Kupfer startet hell und rottönig und setzt mit der Zeit eine reiche rotbraune Patina an. Es ist das wärmste der drei Metalle und das, das sich im Lauf des Markenlebens am stärksten verändert, während der gravierte Name tief in das Metall darunter geschnitten bleibt.",
+      ],
+      [
+        "Welches solltest du wählen?",
+        "Wähle Edelstahl, wenn du gar keine Pflege willst, Messing, wenn du einen warmen Ton magst, der reift, und Kupfer, wenn du die kräftigste Farbveränderung willst. Sieh dir danach den Größenratgeber an — die Größe ist für die Lesbarkeit wichtiger als das Metall.",
       ],
     ],
   },
@@ -1222,6 +1265,19 @@ function otherLinks(
   return all.filter(([href]) => href !== currentPath);
 }
 
+// The "more designs & guides" list for a German content page: the
+// same list the English page gets, but every entry that exists in
+// German points at its German address with a German anchor text
+// (MORE_LINKS_DE holds the swaps). The current page is filtered out
+// by its English path, so a German page never links to itself.
+function germanOthers(currentDePath) {
+  const enPath = currentDePath.replace(/^\/de/, "");
+  return otherLinks(enPath, {
+    href: "/de/",
+    text: "Gestalte deine eigene Tiermarke",
+  }).map(([href, text]) => MORE_LINKS_DE[href] ?? [href, text]);
+}
+
 function designBody(page) {
   const rows = SIZES.map(([mm, eur]) => {
     const links = Object.entries(METAL_NAMES)
@@ -1304,8 +1360,81 @@ export function renderDesignPage(templateHtml, slug) {
   });
 }
 
-// The hreflang pair for the one guide that exists in two languages:
-// the English page is the x-default, the German page its translation.
+// ---------------------------------------------------------------------------
+// The design catalogue at /designs/ (SEO diagnostics v4): the home
+// page cards link to only three design pages, so the catalogue is
+// the one page that lists all twelve — photo, name and a link to
+// each design's own page. English only, like the design pages
+// themselves. Note the customer's saved-designs page lives at
+// /designs without the trailing slash (a client route); the
+// catalogue is /designs/ and the two never collide.
+// ---------------------------------------------------------------------------
+
+const CATALOGUE_PAGE = {
+  title: "Pet ID Tag Designs | LumenForge",
+  description:
+    "All twelve LumenForge pet ID tag designs — deep-engraved in stainless steel, brass or copper in five sizes from 20 to 40 mm. Preview your pet's name in any design before you order.",
+  h1: "Pet ID Tag Designs",
+  intro:
+    "Twelve designs, one workshop. Every design is deep-engraved into 2 mm stainless steel, brass or copper, with your pet's name set into the artwork on the front and your phone number on the back. Open a design to see it up close, check its sizes and prices, and preview your pet's name in it.",
+};
+
+function catalogueJsonLd() {
+  const list = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: CATALOGUE_PAGE.h1,
+    description: CATALOGUE_PAGE.description,
+    itemListElement: DESIGN_PAGES.map((d, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${BASE_URL}/designs/${d.slug}/`,
+      name: `${d.designName} dog ID tag`,
+    })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(list)}</script>`;
+}
+
+function catalogueBody() {
+  const cards = DESIGN_PAGES.map((d) => {
+    const id = DESIGN_SLUG_TO_ID[d.slug];
+    return `      <li>
+        <a href="/designs/${d.slug}/"><img src="/design-photo-${id}.jpg" alt="${esc(d.imageAlt)}" style="max-width:100%;height:auto" /></a>
+        <h2><a href="/designs/${d.slug}/">${esc(d.designName)}</a></h2>
+        <p>${esc(d.description)}</p>
+      </li>`;
+  }).join("\n");
+  const more = otherLinks("/designs/")
+    .filter(([href]) => !href.startsWith("/designs/"))
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(CATALOGUE_PAGE.h1)}</h1>
+      <p>${esc(CATALOGUE_PAGE.intro)}</p>
+      <ul style="list-style:none;padding:0">
+${cards}
+      </ul>
+      <h2>Guides &amp; shop information</h2>
+      <ul>
+${more}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+export function renderDesignCataloguePage(templateHtml) {
+  return contentShell(templateHtml, {
+    title: CATALOGUE_PAGE.title,
+    description: CATALOGUE_PAGE.description,
+    canonical: `${BASE_URL}/designs/`,
+    ldJson: catalogueJsonLd(),
+    body: catalogueBody(),
+  });
+}
+
+// The hreflang pair for a guide that exists in two languages: the
+// English page is the x-default, the German page its translation.
 function guideAlternates(slug) {
   return [
     ["en", `${BASE_URL}/guides/${slug}/`],
@@ -1332,10 +1461,7 @@ export function renderGuidePage(templateHtml, slug, locale = "en") {
         createHref: "/de/#create",
         createText: "Gestalte deine Marke",
         moreTitle: "Weitere Designs & Ratgeber",
-        others: otherLinks(`/de/guides/${page.slug}/`, {
-          href: "/de/",
-          text: "Gestalte deine eigene Tiermarke",
-        }),
+        others: germanOthers(`/de/guides/${page.slug}/`),
       }),
     });
   }
@@ -1346,7 +1472,9 @@ export function renderGuidePage(templateHtml, slug, locale = "en") {
     title: page.title,
     description: page.description,
     canonical,
-    alternates: page.slug === "tag-size" ? guideAlternates(page.slug) : [],
+    alternates: GUIDE_PAGES_DE.some((g) => g.slug === page.slug)
+      ? guideAlternates(page.slug)
+      : [],
     ldJson: guideJsonLd(page, canonical),
     body: guideBody(page, {
       homeHref: "/",
@@ -1360,12 +1488,14 @@ export function renderGuidePage(templateHtml, slug, locale = "en") {
 }
 
 // ---------------------------------------------------------------------------
-// Shop information pages: /shipping/ and /returns/ (English only, like
-// the design pages and guides). Every number on the shipping page comes
-// from pricing.js — the same source as the checkout and the structured
-// data — and the returns page states the same practice the shop footer
-// and the MerchantReturnPolicy structured data describe: personalised,
-// made-to-order tags are not returnable unless faulty or wrong.
+// Shop information pages: /shipping/ and /returns/, each in English
+// and German (the German versions at /de/shipping/ and /de/returns/
+// followed the German guides, SEO diagnostics v4). Every number on
+// the shipping page comes from pricing.js — the same source as the
+// checkout and the structured data — and the returns page states the
+// same practice the shop footer and the MerchantReturnPolicy
+// structured data describe: personalised, made-to-order tags are not
+// returnable unless faulty or wrong.
 // ---------------------------------------------------------------------------
 
 const INFO_PAGES = {
@@ -1383,8 +1513,23 @@ const INFO_PAGES = {
   },
 };
 
-function infoJsonLd(slug) {
-  const page = INFO_PAGES[slug];
+const INFO_PAGES_DE = {
+  shipping: {
+    title: "Versand & Lieferzeiten | LumenForge",
+    description:
+      "LumenForge Versand: Jede Marke wird in 2–3 Werktagen auf Bestellung in Lettland gefertigt und dann mit Latvijas Pasts verschickt. Lieferpreise und Laufzeiten nach Land — Lettland €5.90, EU €9.70, Vereinigtes Königreich & Norwegen €9.90, USA und Rest der Welt €20.00.",
+    h1: "Versand & Lieferung",
+  },
+  returns: {
+    title: "Rückgabe & Erstattung | LumenForge",
+    description:
+      "LumenForge Rückgabe: Jede Marke ist personalisiert und wird auf Bestellung gefertigt, deshalb kann sie nicht zurückgegeben oder umgetauscht werden — es sei denn, sie kommt fehlerhaft an oder weicht von deiner Bestellung ab; dann fertigen wir sie neu oder erstatten dir den Kaufpreis.",
+    h1: "Rückgabe & Erstattung",
+  },
+};
+
+function infoJsonLd(slug, locale = "en") {
+  const page = locale === "de" ? INFO_PAGES_DE[slug] : INFO_PAGES[slug];
   const article = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -1392,9 +1537,21 @@ function infoJsonLd(slug) {
     description: page.description,
     author: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
     publisher: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
-    mainEntityOfPage: `${BASE_URL}/${slug}/`,
+    mainEntityOfPage:
+      locale === "de" ? `${BASE_URL}/de/${slug}/` : `${BASE_URL}/${slug}/`,
+    ...(locale === "de" ? { inLanguage: "de" } : {}),
   };
   return `<script type="application/ld+json">${JSON.stringify(article)}</script>`;
+}
+
+// The hreflang pair for an information page: the English page is the
+// x-default, the German page its translation.
+function infoAlternates(slug) {
+  return [
+    ["en", `${BASE_URL}/${slug}/`],
+    ["de", `${BASE_URL}/de/${slug}/`],
+    ["x-default", `${BASE_URL}/${slug}/`],
+  ];
 }
 
 function shippingBody() {
@@ -1462,13 +1619,93 @@ ${others}
     </div>`;
 }
 
-export function renderInfoPage(templateHtml, slug) {
+function shippingBodyDe() {
+  const named = [
+    ["Lettland", "LV"],
+    ["Deutschland", "DE"],
+    ["Frankreich", "FR"],
+    ["Italien", "IT"],
+    ["Spanien", "ES"],
+    ["Polen", "PL"],
+    ["Vereinigtes Königreich", "GB"],
+    ["Norwegen", "NO"],
+    ["Vereinigte Staaten", "US"],
+  ];
+  const row = (label, rateEur, transit) =>
+    `        <tr><td>${esc(label)}</td><td>€${rateEur.toFixed(2)}</td><td>${transit.min}–${transit.max} Werktage</td></tr>`;
+  const rows = [
+    ...named.map(([label, code]) =>
+      row(label, DELIVERY_RATES_EUR[zoneForCountry(code)], transitForCountry(code)),
+    ),
+    row("Andere EU-Länder", DELIVERY_RATES_EUR.eu, TRANSIT_DAYS_BY_ZONE.eu),
+    row(
+      "Rest der Welt",
+      DELIVERY_RATES_EUR.rest_of_world,
+      TRANSIT_DAYS_BY_ZONE.rest_of_world,
+    ),
+  ].join("\n");
+  const others = germanOthers("/de/shipping/")
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/de/">Gestalte deine eigene Tiermarke</a></p>
+      <h1>${esc(INFO_PAGES_DE.shipping.h1)}</h1>
+      <p>Jede Marke wird auf Bestellung gefertigt: Die Produktion dauert ${PRODUCTION_DAYS.min}–${PRODUCTION_DAYS.max} Werktage in unserer lettischen Werkstatt. Die fertige Marke wird dann an Latvijas Pasts übergeben und mit Sendungsverfolgung verschickt. Die Laufzeiten unten zählen in Werktagen ab dieser Übergabe bis zur Zustellung an deine Adresse — dein voraussichtliches Lieferfenster ist also Produktion plus Laufzeit, und die Kasse zeigt es dir als Daten für das Land deiner Wahl.</p>
+      <table>
+        <tr><th>Ziel</th><th>Lieferpreis</th><th>Laufzeit (Latvijas Pasts)</th></tr>
+${rows}
+      </table>
+      <p>Innerhalb Lettlands ist die Lieferung ab einem Bestellwert von 75 € kostenlos.</p>
+      <p>Etwaige Zollgebühren außerhalb der EU trägt der Käufer. Ist deine Marke innerhalb des oben genannten Zeitfensters nicht angekommen, schreib uns, und wir forschen bei der Post nach.</p>
+      <p>Für Shopping-Plattformen: Der Katalog dieses Shops wird auch als <a href="/product-feed.xml">Google Merchant Center Produktfeed</a> veröffentlicht, erstellt aus denselben Preisen und derselben Liefertabelle wie diese Seite.</p>
+      <h2>Weitere Designs &amp; Ratgeber</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function returnsBodyDe() {
+  const others = germanOthers("/de/returns/")
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/de/">Gestalte deine eigene Tiermarke</a></p>
+      <h1>${esc(INFO_PAGES_DE.returns.h1)}</h1>
+      <p>Jede LumenForge-Marke ist personalisiert und wird nach deinen Vorgaben auf Bestellung gefertigt — der Name deines Tieres wird in das Motiv eingearbeitet und nur für dich graviert. Weil jede Marke nach deinen Vorgaben entsteht, kann sie nicht zurückgegeben oder umgetauscht werden, wenn du es dir einfach anders überlegst.</p>
+      <h2>Wenn etwas nicht stimmt</h2>
+      <p>Kommt deine Marke fehlerhaft an oder anders, als du sie bestellt hast, melde dich innerhalb von 14 Tagen nach der Zustellung bei uns unter <a href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a>, und wir fertigen sie neu oder erstatten dir den Kaufpreis. Ein Foto des Problems hilft uns, es schnell zu korrigieren.</p>
+      <p>Diese Regelung berührt deine gesetzlichen Verbraucherrechte nicht.</p>
+      <h2>Weitere Designs &amp; Ratgeber</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+export function renderInfoPage(templateHtml, slug, locale = "en") {
+  if (locale === "de") {
+    const page = INFO_PAGES_DE[slug];
+    if (!page) return null;
+    return contentShell(templateHtml, {
+      title: page.title,
+      description: page.description,
+      canonical: `${BASE_URL}/de/${slug}/`,
+      lang: "de",
+      alternates: infoAlternates(slug),
+      ldJson: infoJsonLd(slug, "de"),
+      body: slug === "shipping" ? shippingBodyDe() : returnsBodyDe(),
+    });
+  }
   const page = INFO_PAGES[slug];
   if (!page) return null;
   return contentShell(templateHtml, {
     title: page.title,
     description: page.description,
     canonical: `${BASE_URL}/${slug}/`,
+    alternates: infoAlternates(slug),
     ldJson: infoJsonLd(slug),
     body: slug === "shipping" ? shippingBody() : returnsBody(),
   });

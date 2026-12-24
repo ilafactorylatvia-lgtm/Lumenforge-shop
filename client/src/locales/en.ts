@@ -377,6 +377,8 @@ export const en = {
   linkReturns: "Returns & refunds",
   copyLink: "Copy design link",
   copyLinkDone: "Link copied",
+  designCardsAll: "View all 12 designs",
+  linkAllDesigns: "All designs",
   footerTagline: "Deep-engraved pet tags · Handmade in Latvia · Also on",
   footerAnd: "and",
   footContactLabel: "Contact",

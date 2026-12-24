@@ -350,6 +350,8 @@ export const lv: Dict = {
   linkReturns: "Atgriešana un atmaksa",
   copyLink: "Kopēt dizaina saiti",
   copyLinkDone: "Saite nokopēta",
+  designCardsAll: "Skatīt visus 12 dizainus",
+  linkAllDesigns: "Visi dizaini",
   footerTagline: "Dziļi gravēti mājdzīvnieku žetoni · Roku darbs Latvijā · Arī vietnēs",
   footerAnd: "un",
   footContactLabel: "Kontakti",

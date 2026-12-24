@@ -26,10 +26,11 @@ const isDesignsPage = window.location.pathname === "/designs";
 // replaced by the configurator. Their calls to action link back to /,
 // where the shop runs as usual.
 const isSeoContentPage =
+  window.location.pathname === "/designs/" ||
   /^\/designs\/[a-z0-9-]+\/$/.test(window.location.pathname) ||
   /^\/guides\/[a-z0-9-]+\/$/.test(window.location.pathname) ||
   /^\/de\/guides\/[a-z0-9-]+\/$/.test(window.location.pathname) ||
-  /^\/(shipping|returns)\/?$/.test(window.location.pathname);
+  /^\/(de\/)?(shipping|returns)\/?$/.test(window.location.pathname);
 
 if (!isSeoContentPage) {
   createRoot(rootEl).render(

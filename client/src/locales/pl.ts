@@ -350,6 +350,8 @@ export const pl: Dict = {
   linkReturns: "Zwroty i refundacje",
   copyLink: "Kopiuj link do projektu",
   copyLinkDone: "Link skopiowany",
+  designCardsAll: "Zobacz wszystkie 12 wzorów",
+  linkAllDesigns: "Wszystkie wzory",
   footerTagline: "Identyfikatory dla zwierząt grawerowane w głąb · Ręcznie robione na Łotwie · Także na",
   footerAnd: "i",
   footContactLabel: "Kontakt",

@@ -8,7 +8,7 @@ import express from "express";
 import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
-import { renderSeoPage, renderDesignPage, renderGuidePage, renderInfoPage } from "./seo.js";
+import { renderSeoPage, renderDesignPage, renderDesignCataloguePage, renderGuidePage, renderInfoPage } from "./seo.js";
 import { renderProductFeed } from "./feed.js";
 
 const app = express();
@@ -86,6 +86,10 @@ if (fs.existsSync(config.clientDist)) {
     res.type("html").send(html);
   };
   app.get("/designs/:slug/", seoContent(renderDesignPage));
+  // The design catalogue at /designs/ (with trailing slash): all
+  // twelve design pages in one list. The customer's saved-designs
+  // page is /designs without the slash and stays a client route.
+  app.get("/designs/", seoContent((t) => renderDesignCataloguePage(t)));
   app.get("/guides/:slug/", seoContent(renderGuidePage));
   // The size guide in German (SEO diagnostics v3): /de/guides/<slug>/.
   // Only the slugs translated in seo.js resolve; the rest are a 404.
@@ -106,7 +110,17 @@ if (fs.existsSync(config.clientDist)) {
   };
   app.get("/shipping/", seoInfo("shipping"));
   app.get("/returns/", seoInfo("returns"));
-  app.get(["/shipping", "/returns"], (req, res) =>
+  // The same two pages in German (SEO diagnostics v4), following the
+  // /de/guides/ pattern.
+  const seoInfoDe = (slug) => (req, res) => {
+    indexTemplate ??= fs.readFileSync(indexPath, "utf8");
+    const html = renderInfoPage(indexTemplate, slug, "de");
+    if (!html) return res.status(404).type("text/plain").send("Not found");
+    res.type("html").send(html);
+  };
+  app.get("/de/shipping/", seoInfoDe("shipping"));
+  app.get("/de/returns/", seoInfoDe("returns"));
+  app.get(["/shipping", "/returns", "/de/shipping", "/de/returns"], (req, res) =>
     res.redirect(301, `${req.path}/`),
   );
   app.use(express.static(config.clientDist, { index: false }));

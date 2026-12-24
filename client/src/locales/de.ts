@@ -350,6 +350,8 @@ export const de: Dict = {
   linkReturns: "Rückgabe & Erstattung",
   copyLink: "Design-Link kopieren",
   copyLinkDone: "Link kopiert",
+  designCardsAll: "Alle 12 Designs ansehen",
+  linkAllDesigns: "Alle Designs",
   footerTagline: "Tief gravierte Tiermarken · Handgefertigt in Lettland · Auch auf",
   footerAnd: "und",
   footContactLabel: "Kontakt",

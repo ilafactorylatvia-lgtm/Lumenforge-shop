@@ -2735,6 +2735,9 @@ export function App() {
               );
             })}
           </div>
+          <p className="design-cards-all">
+            <a href="/designs/">{t("designCardsAll")}</a>
+          </p>
         </div>
       </section>
 
@@ -2792,13 +2795,22 @@ export function App() {
         <div className="foot-info">
           <p>
             <b>{t("footExploreLabel")}</b> —{" "}
+            <a href="/designs/">{t("linkAllDesigns")}</a> ·{" "}
             <a href={locale === "de" ? "/de/guides/tag-size/" : "/guides/tag-size/"}>
               {t("linkGuideSize")}
             </a>{" "}
             ·{" "}
-            <a href="/guides/metals/">{t("linkGuideMetals")}</a> ·{" "}
-            <a href="/shipping/">{t("linkShipping")}</a> ·{" "}
-            <a href="/returns/">{t("linkReturns")}</a>
+            <a href={locale === "de" ? "/de/guides/metals/" : "/guides/metals/"}>
+              {t("linkGuideMetals")}
+            </a>{" "}
+            ·{" "}
+            <a href={locale === "de" ? "/de/shipping/" : "/shipping/"}>
+              {t("linkShipping")}
+            </a>{" "}
+            ·{" "}
+            <a href={locale === "de" ? "/de/returns/" : "/returns/"}>
+              {t("linkReturns")}
+            </a>
           </p>
           <p>
             <b>{t("footContactLabel")}</b> — {t("footContactText")}{" "}
