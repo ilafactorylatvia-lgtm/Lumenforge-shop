@@ -543,6 +543,8 @@ function jsonLd(page) {
       highPrice: "43.00",
       offerCount: String(SIZES.length * 3),
       availability: "https://schema.org/InStock",
+      shippingDetails: SHIPPING_DETAILS,
+      hasMerchantReturnPolicy: RETURN_POLICY,
     },
   };
   const faqPage = {
@@ -653,6 +655,52 @@ const METAL_NAMES = {
   steel: "Stainless steel",
   brass: "Brass",
   copper: "Copper",
+};
+
+// Shipping zones and rates from the shop's own delivery terms (footer
+// texts, pricing): Latvia €5.90, EU €9.70, UK & Norway €9.90, USA and
+// the rest of the world €20.00. schema.org has no "rest of the world"
+// region, so the €20 zone is listed with the USA — its named market;
+// the other three zones are exact. Handling time is the shop's real
+// made-to-order time, 2–3 business days.
+const EU_COUNTRIES = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
+  "HU", "IE", "IT", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI",
+  "ES", "SE",
+];
+
+const SHIPPING_DETAILS = [
+  ["LV", "5.90"],
+  [EU_COUNTRIES, "9.70"],
+  [["GB", "NO"], "9.90"],
+  ["US", "20.00"],
+].map(([countries, value]) => ({
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value, currency: "EUR" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: countries },
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: {
+      "@type": "QuantitativeValue",
+      minValue: 2,
+      maxValue: 3,
+      unitCode: "DAY",
+    },
+  },
+}));
+
+// The shop's stated returns practice (footer text footMadeText in the
+// client locales): every tag is personalised and made to order, so it
+// cannot be returned or exchanged unless it arrives faulty or different
+// from what was ordered — in that case it is remade or refunded when the
+// buyer contacts the shop within 14 days of delivery. In schema.org
+// terms that is MerchantReturnNotPermitted: there is no general return
+// window for change-of-mind returns; the faulty-item remake/refund is a
+// defect remedy, not a return programme.
+const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: ["LV", ...EU_COUNTRIES, "GB", "NO", "US"],
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
 };
 
 const COMPANY_LINE =
@@ -781,6 +829,32 @@ function variantUrl(slug, sizeMm, metal) {
   return `${BASE_URL}/?design=${slug}&size=${sizeMm}&metal=${metal}`;
 }
 
+// The design pages' FAQ, written from the same shop facts as the home
+// pages. One array feeds both the visible FAQ section in designBody and
+// the FAQPage JSON-LD, so the structured data always matches what the
+// visitor reads on the page.
+function designFaq(page) {
+  const name = page.designName.replace(/^The /, "");
+  return [
+    [
+      `How much does a ${name} dog tag cost?`,
+      "The price is set by the size: 20 mm €27, 25 mm €30, 30 mm €33, 35 mm €41, 40 mm €43 — the same for stainless steel, brass and copper.",
+    ],
+    [
+      "Is the phone number on the back included?",
+      "Yes. Text and phone number engraving on the back is included at no extra cost. A second design on the back instead costs +50% of the tag price.",
+    ],
+    [
+      "How long does it take, and what does delivery cost?",
+      "Every tag is made to order in 2–3 business days and then posted with tracking. Delivery: Latvia €5.90, EU €9.70, UK & Norway €9.90, USA and the rest of the world €20.00.",
+    ],
+    [
+      "Can I preview my dog's name in this design before ordering?",
+      `Yes — the generator preview shows your dog's actual name set into the ${name} artwork at the size and metal you pick, before you order. Check every letter there, accents included.`,
+    ],
+  ];
+}
+
 function designJsonLd(page) {
   const designId = DESIGN_SLUG_TO_ID[page.slug];
   const group = {
@@ -799,18 +873,35 @@ function designJsonLd(page) {
         description: page.description,
         image: `${BASE_URL}${page.image}`,
         material: metalName,
-        size: `${mm} mm`,
+        // Millimetres as a QuantitativeValue with the schema.org unit
+        // code MMT, so the unit is machine-readable and cannot be
+        // misread (a free-text size was displayed as centimetres in
+        // Google's Rich Results Test).
+        size: { "@type": "QuantitativeValue", value: mm, unitCode: "MMT" },
         offers: {
           "@type": "Offer",
           url: variantUrl(page.slug, mm, metal),
           priceCurrency: "EUR",
           price: eur.toFixed(2),
           availability: "https://schema.org/InStock",
+          shippingDetails: SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: RETURN_POLICY,
         },
       })),
     ),
   };
-  return `<script type="application/ld+json">${JSON.stringify(group)}</script>`;
+  const faqPage = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: designFaq(page).map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+  return [group, faqPage]
+    .map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`)
+    .join("\n    ");
 }
 
 function guideJsonLd(page) {
@@ -869,6 +960,11 @@ function designBody(page) {
     return `        <tr><td>${mm} mm</td><td>€${eur}</td><td>${links}</td></tr>`;
   }).join("\n");
   const about = page.about.map((p) => `      <p>${esc(p)}</p>`).join("\n");
+  const faq = designFaq(page)
+    .map(
+      ([q, a]) => `        <dt>${esc(q)}</dt>\n        <dd>${esc(a)}</dd>`,
+    )
+    .join("\n");
   const others = otherLinks(`/designs/${page.slug}/`)
     .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
     .join("\n");
@@ -887,6 +983,10 @@ ${about}
 ${rows}
       </table>
       <p>Back text and phone number engraving are included at no extra cost. Every tag is made to order in 2–3 business days in Latvia and posted with tracking.</p>
+      <h2>Frequently asked questions</h2>
+      <dl>
+${faq}
+      </dl>
       <h2>More designs &amp; guides</h2>
       <ul>
 ${others}
