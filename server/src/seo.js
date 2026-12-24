@@ -1,12 +1,13 @@
 // Prerendered home pages for search engines and AI search (SEO plan,
-// phase 1). The shop itself is a React SPA whose bundle only renders in
-// a browser, so crawlers that do not run JavaScript used to see an empty
-// shell. For the three public home URLs — / (EN), /lv/ and /de/ — the
-// server returns the same built index.html with a real, readable page
-// already inside #root: heading, product facts, sizes and prices, how it
-// works, FAQ and the workshop story. When the bundle loads, React's
-// createRoot replaces that static content with the live app, so buyers
-// see no change.
+// phase 1; fr/it/es/pl added in phase 3, SEO plan days 31–60). The shop
+// itself is a React SPA whose bundle only renders in a browser, so
+// crawlers that do not run JavaScript used to see an empty shell. For
+// the seven public home URLs — / (EN), /lv/, /de/, /fr/, /it/, /es/ and
+// /pl/ — the server returns the same built index.html with a real,
+// readable page already inside #root: heading, product facts, sizes and
+// prices, how it works, FAQ and the workshop story. When the bundle
+// loads, React's createRoot replaces that static content with the live
+// app, so buyers see no change.
 //
 // Texts are taken from the client's own locale dictionaries
 // (client/src/locales) wherever they exist; the FAQ and the three steps
@@ -226,6 +227,274 @@ const PAGES = {
     productDescription:
       "Tiermarke, tief mit dem Faserlaser graviert: Name im Motiv auf der Vorderseite, Telefonnummer auf der Rückseite. 2 mm Edelstahl, Messing oder Kupfer, fünf Größen von 20 bis 40 mm, Spaltring und Präsentationsdose inklusive.",
   },
+  fr: {
+    lang: "fr",
+    path: "/fr/",
+    title: "LumenForge — Médailles pour animaux personnalisées, gravées en profondeur",
+    description:
+      "Médailles pour animaux gravées en profondeur au laser fibre en Lettonie : le nom de votre animal tissé dans le motif au recto, votre numéro de téléphone au verso. À partir de €27, prêt en 2–3 jours ouvrés.",
+    h1: "Un nom, gravé profondément dans le métal.",
+    lead: "Des médailles pour animaux gravées en profondeur au laser fibre dans notre atelier letton — ni imprimées, ni simplement marquées en surface. Le nom de votre animal est tissé dans le motif au recto, votre numéro de téléphone au verso. Il sera encore lisible dans dix ans.",
+    heroLine:
+      "À partir de €27 • Texte gravé au verso offert • Fabriqué en Lettonie • Prêt en 2–3 jours ouvrés",
+    cta: "Créez votre médaille",
+    etsyLink: "Notre boutique Etsy",
+    factsTitle: "Ce que vous recevez",
+    facts: [
+      ["Métal massif de 2 mm", "Acier inoxydable, laiton ou cuivre — aucun placage qui s'use"],
+      ["Gravure profonde au laser fibre", "Creusée dans le métal, lisible après des années au collier"],
+      ["Numéro de téléphone inclus", "Texte gravé au verso sans supplément"],
+      ["Anneau & écrin cadeau", "Anneau brisé monté, présentée dans un écrin en métal"],
+    ],
+    stepsTitle: "Comment ça marche",
+    steps: [
+      "Choisissez un motif dans la bibliothèque, un style de lettrage, ou importez votre propre visuel, et ajoutez le nom de votre animal.",
+      "Voyez le nom dans l'œuvre réelle avant de commander — vérifiez chaque lettre, accents compris.",
+      "Nous gravons votre médaille en profondeur en Lettonie en 2–3 jours ouvrés, la finissons à la main et l'expédions avec suivi.",
+    ],
+    sizesTitle: "Tailles & prix",
+    sizeHead: "Taille",
+    priceHead: "Prix",
+    sizeHelp:
+      "20–25 mm conviennent aux chats et aux petits chiens, 30 mm est la taille classique pour les chiens moyens, 35–40 mm donnent de l'espace aux grands chiens — et aux noms longs.",
+    metalsTitle: "Métaux",
+    metals: "Acier inoxydable (ne ternit jamais), laiton (chaleureux, vieillit avec élégance) ou cuivre (riche patine brun-rouge) — chaque taille dans chaque métal, 2 mm d'épaisseur.",
+    faqTitle: "Questions fréquentes",
+    faq: [
+      [
+        "Combien coûte une médaille personnalisée pour animal ?",
+        "De €27 à €43 selon la taille : 20 mm €27, 25 mm €30, 30 mm €33, 35 mm €41, 40 mm €43. Le prix est le même pour l'acier inoxydable, le laiton et le cuivre.",
+      ],
+      [
+        "Le numéro de téléphone au verso est-il inclus ?",
+        "Oui. La gravure du texte et du numéro de téléphone au verso est incluse sans supplément. Un second motif au verso à la place coûte +50 % du prix de la médaille.",
+      ],
+      [
+        "Combien de temps cela prend-il, et combien coûte la livraison ?",
+        "Chaque médaille est fabriquée sur commande en 2–3 jours ouvrés, puis expédiée avec suivi. Livraison : Lettonie €5.90, UE €9.70, Royaume-Uni & Norvège €9.90, États-Unis et reste du monde €20.00.",
+      ],
+      [
+        "Puis-je importer mon propre motif ?",
+        "Oui — l'import est gratuit et n'utilise aucun de vos aperçus. Les zones sombres de votre visuel sont gravées dans le métal et les zones claires restent en relief ; les visuels simples et contrastés se gravent le mieux.",
+      ],
+      [
+        "Qu'est-ce qui est inclus avec la médaille ?",
+        "Une médaille en métal massif de 2 mm avec votre motif gravé en profondeur au recto et votre texte au verso, un anneau brisé monté et un écrin de présentation en métal.",
+      ],
+    ],
+    storyTitle: "Fabriqué un par un, en Lettonie",
+    story:
+      "Chaque médaille commence comme un disque vierge de métal de 2 mm. Le nom est placé dans l'œuvre, et le laser fibre grave le motif profondément dans la surface en fines passes hachurées. Après la gravure vient le travail manuel — chaque médaille est poncée et polie à la main jusqu'à obtenir son aspect solide et fini. Elle est ensuite munie d'un anneau brisé et emballée dans un écrin de présentation.",
+    story2:
+      "Nous avons vendu plus de six mille médailles via notre boutique Etsy. Cette page, c'est le même atelier, sans la place de marché entre les deux.",
+    company:
+      "LumenForge est exploité par SIA ILA Factory, n° d'enregistrement 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Lettonie.",
+    moreTitle: "Motifs & guides",
+    productName: "Médaille d'identification personnalisée pour animal, gravée en profondeur",
+    productDescription:
+      "Médaille pour animal gravée en profondeur au laser fibre : le nom dans le motif au recto, le numéro de téléphone au verso. Acier inoxydable, laiton ou cuivre de 2 mm, cinq tailles de 20 à 40 mm, anneau brisé et écrin de présentation inclus.",
+  },
+  it: {
+    lang: "it",
+    path: "/it/",
+    title: "LumenForge — Medagliette per animali personalizzate, incise in profondità",
+    description:
+      "Medagliette per animali incise in profondità con laser a fibra in Lettonia: il nome del tuo animale intrecciato nel motivo sul davanti, il tuo numero di telefono sul retro. Da €27, pronto in 2–3 giorni lavorativi.",
+    h1: "Un nome, inciso in profondità nel metallo.",
+    lead: "Medagliette per animali incise in profondità con laser a fibra nel nostro laboratorio lettone — non stampate, non solo segnate in superficie. Il nome del tuo animale è intrecciato nel motivo sul davanti, il tuo numero di telefono sul retro. Sarà ancora leggibile tra dieci anni.",
+    heroLine:
+      "Da €27 • Testo inciso sul retro gratuito • Realizzato in Lettonia • Pronto in 2–3 giorni lavorativi",
+    cta: "Crea la tua medaglietta",
+    etsyLink: "Il nostro negozio Etsy",
+    factsTitle: "Cosa ricevi",
+    facts: [
+      ["Metallo pieno da 2 mm", "Acciaio inox, ottone o rame — nessuna placcatura che si consuma"],
+      ["Incisione profonda al laser a fibra", "Tagliata nel metallo, leggibile dopo anni al collare"],
+      ["Numero di telefono incluso", "Testo inciso sul retro senza costi aggiuntivi"],
+      ["Anello & scatola regalo", "Anello a spirale montato, presentata in una scatola di metallo"],
+    ],
+    stepsTitle: "Come funziona",
+    steps: [
+      "Scegli un motivo dalla libreria, uno stile di lettering o carica la tua grafica, e aggiungi il nome del tuo animale.",
+      "Guarda il nome nell'opera vera prima di ordinare — controlla ogni lettera, accenti inclusi.",
+      "Incidiamo la tua medaglietta in profondità in Lettonia in 2–3 giorni lavorativi, la rifiniamo a mano e la spediamo con tracciamento.",
+    ],
+    sizesTitle: "Misure & prezzi",
+    sizeHead: "Misura",
+    priceHead: "Prezzo",
+    sizeHelp:
+      "20–25 mm vanno bene per gatti e cani piccoli, 30 mm è la misura classica per i cani medi, 35–40 mm danno spazio ai cani grandi — e ai nomi lunghi.",
+    metalsTitle: "Metalli",
+    metals: "Acciaio inox (non si ossida mai), ottone (caldo, invecchia con eleganza) o rame (ricca patina rosso-bruna) — ogni misura in ogni metallo, 2 mm di spessore.",
+    faqTitle: "Domande frequenti",
+    faq: [
+      [
+        "Quanto costa una medaglietta personalizzata per animali?",
+        "Da €27 a €43 a seconda della misura: 20 mm €27, 25 mm €30, 30 mm €33, 35 mm €41, 40 mm €43. Il prezzo è lo stesso per acciaio inox, ottone e rame.",
+      ],
+      [
+        "Il numero di telefono sul retro è incluso?",
+        "Sì. L'incisione del testo e del numero di telefono sul retro è inclusa senza costi aggiuntivi. Un secondo motivo sul retro costa invece +50% del prezzo della medaglietta.",
+      ],
+      [
+        "Quanto tempo ci vuole, e quanto costa la consegna?",
+        "Ogni medaglietta è realizzata su ordinazione in 2–3 giorni lavorativi e poi spedita con tracciamento. Consegna: Lettonia €5.90, UE €9.70, Regno Unito & Norvegia €9.90, USA e resto del mondo €20.00.",
+      ],
+      [
+        "Posso caricare il mio motivo?",
+        "Sì — il caricamento è gratuito e non usa nessuna delle tue anteprime. Le aree scure della tua grafica vengono incise nel metallo e quelle chiare restano in rilievo; le grafiche semplici e contrastate si incidono meglio.",
+      ],
+      [
+        "Cosa è incluso con la medaglietta?",
+        "Una medaglietta in metallo pieno da 2 mm con il tuo motivo inciso in profondità sul davanti e il tuo testo sul retro, un anello a spirale montato e una scatola di presentazione in metallo.",
+      ],
+    ],
+    storyTitle: "Realizzato uno alla volta, in Lettonia",
+    story:
+      "Ogni medaglietta inizia come un disco grezzo di metallo da 2 mm. Il nome viene inserito nell'opera, e il laser a fibra incide il motivo in profondità nella superficie con fini passaggi a tratteggio incrociato. Dopo l'incisione inizia il lavoro manuale — ogni medaglietta viene levigata e lucidata a mano, finché non ottiene il suo aspetto solido e rifinito. Poi viene dotata di anello a spirale e confezionata in una scatola di presentazione.",
+    story2:
+      "Abbiamo venduto più di seimila medagliette tramite il nostro negozio Etsy. Questa pagina è lo stesso laboratorio, senza la piattaforma in mezzo.",
+    company:
+      "LumenForge è gestito da SIA ILA Factory, n. di registrazione 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Lettonia.",
+    moreTitle: "Motivi & guide",
+    productName: "Medaglietta identificativa personalizzata per animali, incisa in profondità",
+    productDescription:
+      "Medaglietta per animali incisa in profondità con laser a fibra: il nome nel motivo sul davanti, il numero di telefono sul retro. Acciaio inox, ottone o rame da 2 mm, cinque misure da 20 a 40 mm, anello a spirale e scatola di presentazione inclusi.",
+  },
+  es: {
+    lang: "es",
+    path: "/es/",
+    title: "LumenForge — Placas para mascotas personalizadas, grabadas en profundidad",
+    description:
+      "Placas de identificación grabadas en profundidad con láser de fibra en Letonia: el nombre de tu mascota tejido en el diseño por delante, tu número de teléfono por detrás. Desde €27, listo en 2–3 días laborables.",
+    h1: "Un nombre, grabado en profundidad en el metal.",
+    lead: "Placas de identificación grabadas en profundidad con láser de fibra en nuestro taller letón — ni impresas ni solo marcadas en la superficie. El nombre de tu mascota va tejido en el diseño por delante y tu número de teléfono por detrás. Seguirá leyéndose dentro de diez años.",
+    heroLine:
+      "Desde €27 • Texto grabado en el reverso gratis • Hecho en Letonia • Listo en 2–3 días laborables",
+    cta: "Crea tu placa",
+    etsyLink: "Nuestra tienda de Etsy",
+    factsTitle: "Qué recibes",
+    facts: [
+      ["Metal macizo de 2 mm", "Acero inoxidable, latón o cobre — sin chapado que se desgaste"],
+      ["Grabado profundo con láser de fibra", "Cortado en el metal, legible tras años en el collar"],
+      ["Número de teléfono incluido", "Texto grabado en el reverso sin coste extra"],
+      ["Anilla & caja de regalo", "Anilla partida montada, presentada en una caja de metal"],
+    ],
+    stepsTitle: "Cómo funciona",
+    steps: [
+      "Elige un diseño de la biblioteca, un estilo de letras o sube tu propia imagen, y añade el nombre de tu mascota.",
+      "Mira el nombre en la obra real antes de pedir — comprueba cada letra, acentos incluidos.",
+      "Grabamos tu placa en profundidad en Letonia en 2–3 días laborables, la acabamos a mano y la enviamos con seguimiento.",
+    ],
+    sizesTitle: "Tamaños & precios",
+    sizeHead: "Tamaño",
+    priceHead: "Precio",
+    sizeHelp:
+      "20–25 mm van bien para gatos y perros pequeños, 30 mm es el tamaño clásico para perros medianos, 35–40 mm dan espacio a los perros grandes — y a los nombres largos.",
+    metalsTitle: "Metales",
+    metals: "Acero inoxidable (nunca se empaña), latón (cálido, envejece con elegancia) o cobre (rica pátina marrón rojiza) — cada tamaño en cada metal, 2 mm de grosor.",
+    faqTitle: "Preguntas frecuentes",
+    faq: [
+      [
+        "¿Cuánto cuesta una placa personalizada para mascotas?",
+        "De €27 a €43 según el tamaño: 20 mm €27, 25 mm €30, 30 mm €33, 35 mm €41, 40 mm €43. El precio es el mismo para acero inoxidable, latón y cobre.",
+      ],
+      [
+        "¿El número de teléfono en el reverso está incluido?",
+        "Sí. El grabado del texto y el número de teléfono en el reverso está incluido sin coste extra. Un segundo diseño en el reverso cuesta en su lugar +50% del precio de la placa.",
+      ],
+      [
+        "¿Cuánto tarda y cuánto cuesta la entrega?",
+        "Cada placa se hace por encargo en 2–3 días laborables y después se envía con seguimiento. Entrega: Letonia €5.90, UE €9.70, Reino Unido & Noruega €9.90, EE. UU. y resto del mundo €20.00.",
+      ],
+      [
+        "¿Puedo subir mi propio diseño?",
+        "Sí — la subida es gratuita y no usa ninguna de tus vistas previas. Las zonas oscuras de tu imagen se graban en el metal y las claras quedan en relieve; las imágenes simples y contrastadas se graban mejor.",
+      ],
+      [
+        "¿Qué incluye la placa?",
+        "Una placa de metal macizo de 2 mm con tu diseño grabado en profundidad por delante y tu texto por detrás, una anilla partida montada y una caja de presentación de metal.",
+      ],
+    ],
+    storyTitle: "Hecho de uno en uno, en Letonia",
+    story:
+      "Cada placa empieza como un disco virgen de metal de 2 mm. El nombre se coloca en la obra, y el láser de fibra graba el diseño en profundidad en la superficie con finas pasadas de trama cruzada. Tras el grabado empieza el trabajo manual: cada placa se lija y se pule a mano hasta conseguir su aspecto sólido y acabado. Después se le monta una anilla partida y se embala en una caja de presentación.",
+    story2:
+      "Hemos vendido más de seis mil placas a través de nuestra tienda de Etsy. Esta página es el mismo taller, sin la plataforma en medio.",
+    company:
+      "LumenForge es operado por SIA ILA Factory, n.º de registro 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Letonia.",
+    moreTitle: "Diseños & guías",
+    productName: "Placa de identificación personalizada para mascotas, grabada en profundidad",
+    productDescription:
+      "Placa para mascotas grabada en profundidad con láser de fibra: el nombre en el diseño por delante, el número de teléfono por detrás. Acero inoxidable, latón o cobre de 2 mm, cinco tamaños de 20 a 40 mm, anilla partida y caja de presentación incluidas.",
+  },
+  pl: {
+    lang: "pl",
+    path: "/pl/",
+    title: "LumenForge — Personalizowane identyfikatory dla zwierząt, grawerowane głęboko",
+    description:
+      "Identyfikatory dla zwierząt grawerowane głęboko laserem światłowodowym na Łotwie: imię Twojego zwierzaka wplecione w grafikę z przodu, Twój numer telefonu z tyłu. Od €27, gotowe w 2–3 dni robocze.",
+    h1: "Imię, wycięte głęboko w metalu.",
+    lead: "Identyfikatory dla zwierząt grawerowane głęboko laserem światłowodowym w naszym łotewskim warsztacie — nie drukowane, nie tylko znakowane na powierzchni. Imię Twojego zwierzaka jest wplecione w grafikę z przodu, a Twój numer telefonu znajduje się z tyłu. Będzie czytelne jeszcze za dziesięć lat.",
+    heroLine:
+      "Od €27 • Grawer tekstu na odwrocie gratis • Wyprodukowano na Łotwie • Gotowe w 2–3 dni robocze",
+    cta: "Stwórz swój identyfikator",
+    etsyLink: "Nasz sklep na Etsy",
+    factsTitle: "Co otrzymujesz",
+    facts: [
+      ["Pełny metal 2 mm", "Stal nierdzewna, mosiądz lub miedź — bez powłoki, która mogłaby się zetrzeć"],
+      ["Głęboki grawer laserem światłowodowym", "Wycięty w metalu, czytelny po latach na obroży"],
+      ["Numer telefonu w cenie", "Grawer tekstu na odwrocie bez dopłaty"],
+      ["Kółko i pudełko prezentowe", "Z zamontowanym kółkiem łączonym, w metalowym pudełku"],
+    ],
+    stepsTitle: "Jak to działa",
+    steps: [
+      "Wybierz wzór z biblioteki, styl liter lub prześlij własną grafikę i dodaj imię swojego zwierzaka.",
+      "Zobacz imię w prawdziwej grafice, zanim zamówisz — sprawdź każdą literę, ze znakami diakrytycznymi włącznie.",
+      "Grawerujemy Twój identyfikator głęboko na Łotwie w 2–3 dni robocze, wykańczamy go ręcznie i wysyłamy z śledzeniem przesyłki.",
+    ],
+    sizesTitle: "Rozmiary i ceny",
+    sizeHead: "Rozmiar",
+    priceHead: "Cena",
+    sizeHelp:
+      "20–25 mm pasują kotom i małym psom, 30 mm to klasyczny rozmiar dla średnich psów, 35–40 mm dają miejsce dużym psom — i długim imionom.",
+    metalsTitle: "Metale",
+    metals: "Stal nierdzewna (nigdy nie matowieje), mosiądz (ciepły, starzeje się z godnością) lub miedź (bogata czerwonobrązowa patyna) — każdy rozmiar w każdym metalu, grubość 2 mm.",
+    faqTitle: "Najczęstsze pytania",
+    faq: [
+      [
+        "Ile kosztuje personalizowany identyfikator dla zwierzaka?",
+        "Od €27 do €43 w zależności od rozmiaru: 20 mm €27, 25 mm €30, 30 mm €33, 35 mm €41, 40 mm €43. Cena jest taka sama dla stali nierdzewnej, mosiądzu i miedzi.",
+      ],
+      [
+        "Czy numer telefonu na odwrocie jest w cenie?",
+        "Tak. Grawer tekstu i numeru telefonu na odwrocie jest wliczony bez dopłaty. Drugi wzór na odwrocie kosztuje zamiast tego +50% ceny identyfikatora.",
+      ],
+      [
+        "Ile to trwa i ile kosztuje dostawa?",
+        "Każdy identyfikator jest wykonywany na zamówienie w 2–3 dni robocze, a potem wysyłany z śledzeniem przesyłki. Dostawa: Łotwa €5.90, UE €9.70, Wielka Brytania i Norwegia €9.90, USA i reszta świata €20.00.",
+      ],
+      [
+        "Czy mogę przesłać własny wzór?",
+        "Tak — przesłanie jest bezpłatne i nie zużywa Twoich podglądów. Ciemne obszary Twojej grafiki są grawerowane w metalu, a jasne pozostają wypukłe; najlepiej grawerują się proste, kontrastowe grafiki.",
+      ],
+      [
+        "Co zawiera identyfikator?",
+        "Identyfikator z pełnego metalu o grubości 2 mm z Twoim wzorem głęboko wygrawerowanym z przodu i tekstem z tyłu, zamontowane kółko łączone oraz metalowe pudełko prezentowe.",
+      ],
+    ],
+    storyTitle: "Wykonywane po jednym, na Łotwie",
+    story:
+      "Każdy identyfikator zaczyna się jako surowy krążek metalu o grubości 2 mm. Imię trafia do grafiki, a laser światłowodowy głęboko graweruje wzór w powierzchnię drobnymi przejściami kreskowania krzyżowego. Po grawerowaniu zaczyna się praca ręczna — każdy identyfikator jest ręcznie szlifowany i polerowany, aż uzyska solidny, wykończony wygląd. Potem jest wyposażany w kółko łączone i pakowany do pudełka prezentowego.",
+    story2:
+      "Sprzedaliśmy ponad sześć tysięcy identyfikatorów przez nasz sklep na Etsy. Ta strona to ten sam warsztat, bez platformy pośredniczącej.",
+    company:
+      "LumenForge prowadzi SIA ILA Factory, nr rejestracyjny 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Łotwa.",
+    moreTitle: "Wzory i poradniki",
+    productName: "Personalizowany identyfikator dla zwierząt, grawerowany głęboko",
+    productDescription:
+      "Identyfikator dla zwierząt grawerowany głęboko laserem światłowodowym: imię w grafice z przodu, numer telefonu z tyłu. Stal nierdzewna, mosiądz lub miedź o grubości 2 mm, pięć rozmiarów od 20 do 40 mm, kółko łączone i pudełko prezentowe w cenie.",
+  },
 };
 
 export const SEO_LOCALES = Object.keys(PAGES);
@@ -315,8 +584,11 @@ function staticBody(page) {
       ([q, a]) => `        <dt>${esc(q)}</dt>\n        <dd>${esc(a)}</dd>`,
     )
     .join("\n");
+  const langLinks = Object.values(PAGES)
+    .map((p) => `<a href="${p.path}">${p.lang.toUpperCase()}</a>`)
+    .join(" ");
   return `<div id="seo-content" style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917">
-      <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · <a href="/">${esc("EN")}</a> <a href="/lv/">LV</a> <a href="/de/">DE</a></p>
+      <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
       <h1>${esc(page.h1)}</h1>
       <p>${esc(page.lead)}</p>
       <p>${esc(page.heroLine)}</p>
@@ -678,9 +950,10 @@ export function renderSeoPage(templateHtml, locale) {
   const head = [
     `<meta name="description" content="${esc(page.description)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
-    `<link rel="alternate" hreflang="en" href="${BASE_URL}/" />`,
-    `<link rel="alternate" hreflang="lv" href="${BASE_URL}/lv/" />`,
-    `<link rel="alternate" hreflang="de" href="${BASE_URL}/de/" />`,
+    ...Object.values(PAGES).map(
+      (p) =>
+        `<link rel="alternate" hreflang="${p.lang}" href="${BASE_URL}${p.path}" />`,
+    ),
     `<link rel="alternate" hreflang="x-default" href="${BASE_URL}/" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="LumenForge" />`,

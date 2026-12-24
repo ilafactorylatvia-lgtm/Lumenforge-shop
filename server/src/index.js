@@ -43,11 +43,12 @@ app.get("/blobs/*key", (req, res) => {
   res.sendFile(file);
 });
 
-// The built client. The three public home pages (/, /lv/, /de/) are
-// served prerendered from seo.js so crawlers get real content; the SPA
-// fallback covers only the shop's own client routes (/, /owner,
-// /designs — the payment return lands on /?order=… which is just the
-// index page). Every other unknown public path is a plain 404.
+// The built client. The seven public home pages (/, /lv/, /de/, /fr/,
+// /it/, /es/, /pl/) are served prerendered from seo.js so crawlers get
+// real content; the SPA fallback covers only the shop's own client
+// routes (/, /owner, /designs — the payment return lands on /?order=…
+// which is just the index page). Every other unknown public path is a
+// plain 404.
 if (fs.existsSync(config.clientDist)) {
   const indexPath = path.join(config.clientDist, "index.html");
   let indexTemplate = null;
@@ -58,9 +59,13 @@ if (fs.existsSync(config.clientDist)) {
     res.type("html").send(html);
   };
   app.get("/", seoHome("en"));
-  app.get("/lv/", seoHome("lv"));
-  app.get("/de/", seoHome("de"));
-  app.get(["/lv", "/de"], (req, res) => res.redirect(301, `${req.path}/`));
+  const SEO_LOCALE_PATHS = ["lv", "de", "fr", "it", "es", "pl"];
+  for (const loc of SEO_LOCALE_PATHS) {
+    app.get(`/${loc}/`, seoHome(loc));
+  }
+  app.get(SEO_LOCALE_PATHS.map((loc) => `/${loc}`), (req, res) =>
+    res.redirect(301, `${req.path}/`),
+  );
   // Phase-2 content pages (SEO plan days 11–30): design landings and
   // guides, prerendered the same way. Unknown slugs are a plain 404.
   // Note /designs itself stays the customer's saved-designs page — only
