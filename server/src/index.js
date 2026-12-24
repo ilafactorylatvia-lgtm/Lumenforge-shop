@@ -87,7 +87,13 @@ if (fs.existsSync(config.clientDist)) {
   };
   app.get("/designs/:slug/", seoContent(renderDesignPage));
   app.get("/guides/:slug/", seoContent(renderGuidePage));
-  app.get(["/designs/:slug", "/guides/:slug"], (req, res) =>
+  // The size guide in German (SEO diagnostics v3): /de/guides/<slug>/.
+  // Only the slugs translated in seo.js resolve; the rest are a 404.
+  app.get(
+    "/de/guides/:slug/",
+    seoContent((t, slug) => renderGuidePage(t, slug, "de")),
+  );
+  app.get(["/designs/:slug", "/guides/:slug", "/de/guides/:slug"], (req, res) =>
     res.redirect(301, `${req.path}/`),
   );
   // Shop information pages: /shipping/ and /returns/, prerendered the

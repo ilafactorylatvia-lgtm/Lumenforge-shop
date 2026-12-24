@@ -88,7 +88,43 @@
     <loc>https://lumen-forge.store/designs/knotwork/</loc>
   </url>
   <url>
+    <loc>https://lumen-forge.store/designs/sword-runestones/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/snowflake/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/longship/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/waves-compass/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/mjolnir/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/odins-ravens/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/bear/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/falcon/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/moon/</loc>
+  </url>
+  <url>
     <loc>https://lumen-forge.store/guides/tag-size/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/guides/tag-size/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/guides/tag-size/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/guides/tag-size/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/guides/tag-size/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/guides/tag-size/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/guides/tag-size/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/guides/tag-size/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/guides/metals/</loc>

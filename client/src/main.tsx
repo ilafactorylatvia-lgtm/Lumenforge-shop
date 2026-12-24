@@ -28,6 +28,7 @@ const isDesignsPage = window.location.pathname === "/designs";
 const isSeoContentPage =
   /^\/designs\/[a-z0-9-]+\/$/.test(window.location.pathname) ||
   /^\/guides\/[a-z0-9-]+\/$/.test(window.location.pathname) ||
+  /^\/de\/guides\/[a-z0-9-]+\/$/.test(window.location.pathname) ||
   /^\/(shipping|returns)\/?$/.test(window.location.pathname);
 
 if (!isSeoContentPage) {

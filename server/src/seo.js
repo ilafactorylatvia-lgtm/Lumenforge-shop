@@ -607,6 +607,14 @@ function staticBody(page) {
   const langLinks = Object.values(PAGES)
     .map((p) => `<a href="${p.path}">${p.lang.toUpperCase()}</a>`)
     .join(" ");
+  // The size guide exists in German as well (see GUIDE_PAGES_DE): on
+  // the German home page its link points at the German guide, not the
+  // English one. Every other home page keeps the English links.
+  const moreLinks = MORE_LINKS.map(([href, text]) =>
+    page.lang === "de" && href === "/guides/tag-size/"
+      ? ["/de/guides/tag-size/", "Größenratgeber für Tiermarken"]
+      : [href, text],
+  );
   return `<div id="seo-content" style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917">
       <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
       <h1>${esc(page.h1)}</h1>
@@ -633,7 +641,7 @@ ${rows}
       <p>${esc(page.metals)}</p>
       <h2>${esc(page.moreTitle)}</h2>
       <ul>
-${MORE_LINKS.map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`).join("\n")}
+${moreLinks.map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`).join("\n")}
       </ul>
       <h2>${esc(page.faqTitle)}</h2>
       <dl>
@@ -659,15 +667,27 @@ ${faq}
 // DESIGN_SLUG_TO_ID, mirrored in the client.
 //
 // The pages are English only in this phase, as the plan schedules the
-// other languages for days 31–60. Unlike the home pages these are pure
-// content pages: the client bundle deliberately does not mount on them
-// (see main.tsx), so what the server sends is what the visitor reads.
+// other languages for days 31–60 — with one exception: the size guide
+// also exists in German at /de/guides/tag-size/ (GUIDE_PAGES_DE below),
+// because the German home page already linked to it. Unlike the home
+// pages these are pure content pages: the client bundle deliberately
+// does not mount on them (see main.tsx), so what the server sends is
+// what the visitor reads.
 // ---------------------------------------------------------------------------
 
 export const DESIGN_SLUG_TO_ID = {
   "tree-of-life": "saga",
   raven: "frode",
   knotwork: "sigrid",
+  "sword-runestones": "ragnar",
+  snowflake: "skadi",
+  longship: "ivar",
+  "waves-compass": "milo",
+  mjolnir: "thor",
+  "odins-ravens": "odin",
+  bear: "bjorn",
+  falcon: "freya",
+  moon: "luna",
 };
 
 const METAL_NAMES = {
@@ -801,6 +821,159 @@ const DESIGN_PAGES = [
       "Every knotwork tag starts as a blank disc of 2 mm metal. The fibre laser engraves the design deep into the surface in fine cross-hatch passes; after engraving, each tag is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number is engraved on the back at no extra cost.",
     ],
   },
+  {
+    slug: "sword-runestones",
+    designName: "Sword & Runestones",
+    title: "Sword & Runestones Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in the Sword & Runestones design — an upright sword between two rune-carved stones. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Sword & Runestones dog tag",
+    intro:
+      "See how your dog's name fits the Sword & Runestones artwork before ordering. We engrave your chosen design into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-photo-ragnar.jpg",
+    imageAlt: "Round steel dog tag with the name Ragnar engraved in a Sword & Runestones design",
+    cta: "Preview my Sword & Runestones tag",
+    about: [
+      "An upright sword stands between two standing stones, each carved with a single rune, and knotwork runs like surf around the base — the Sword & Runestones design on the example tag above, which carries the name Ragnar. It is the tag for a dog who stands his ground: the sword and stones take the top of the disc, and your dog's name is set large into the artwork beneath them.",
+      "Each tag begins as a blank 2 mm disc of stainless steel, brass or copper. The fibre laser cuts the design deep into the surface in fine cross-hatch passes, then the tag is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number goes on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "snowflake",
+    designName: "Snowflake",
+    title: "Snowflake Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in the Snowflake design — a single snowflake over mountain peaks and pine forest. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Snowflake dog tag",
+    intro:
+      "See how your dog's name fits the Snowflake artwork before ordering. We deep-engrave the design into 2 mm metal and finish every tag by hand in our Latvian workshop.",
+    image: "/design-photo-skadi.jpg",
+    imageAlt: "Round steel dog tag with the name Skaði engraved in a Snowflake design",
+    cta: "Preview my Snowflake tag",
+    about: [
+      "One large snowflake hangs over a ridge of mountain peaks and pine trees, framed by knotwork — the Snowflake design on the example tag above, which carries the name Skaði, after the Norse goddess of winter. The flake's six arms are drawn fine and geometric, so the engraving reads as frost cut into metal; it suits dogs who come alive in cold weather, and white or grey coats wear it especially well.",
+      "The tag is cut from a 2 mm disc of solid metal — stainless steel, brass or copper — and the fibre laser engraves the snowflake deep into the surface in fine cross-hatch passes. After engraving it is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin, with your phone number engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "longship",
+    designName: "The Longship",
+    title: "Longship Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in The Longship design — a Norse longship under a striped sail, shields along the hull. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Longship dog tag",
+    intro:
+      "See how your dog's name fits The Longship artwork before ordering. We engrave the design deep into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-photo-ivar.jpg",
+    imageAlt: "Round steel dog tag with the name Ivar engraved in a Longship design",
+    cta: "Preview my Longship tag",
+    about: [
+      "A longship rides the top of the disc — striped sail up, a dragon's head at the prow and a row of round shields along the hull — with stylised waves underneath and knotwork below. The example tag above carries the name Ivar, set in large letters under the ship. It is the design for dogs who are always ready to go somewhere: travellers, swimmers and dogs who treat every walk as a voyage.",
+      "From a blank 2 mm disc, the fibre laser cuts the longship deep into the metal in fine cross-hatch passes. The finished tag is then sanded and polished by hand until it gets its solid look, fitted with a split ring and packed in a metal presentation tin — with your phone number engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "waves-compass",
+    designName: "Waves & Compass",
+    title: "Waves & Compass Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in the Waves & Compass design — curling waves rising around a compass star. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Waves & Compass dog tag",
+    intro:
+      "See how your dog's name fits the Waves & Compass artwork before ordering. We engrave your chosen design into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-photo-milo.jpg",
+    imageAlt: "Round steel dog tag with the name Milo engraved in a Waves & Compass design",
+    cta: "Preview my Waves & Compass tag",
+    about: [
+      "Two curling waves rise around an eight-pointed compass star, and your dog's name sits in the swell beneath it — the Waves & Compass design on the example tag above, which carries the name Milo. It is the one design in the library that belongs to the sea theme rather than the northern one: made for beach dogs, boat dogs and any dog who heads for the water first and asks questions later.",
+      "The tag starts as a 2 mm disc of solid metal. In the workshop the fibre laser engraves the waves deep into the surface in fine cross-hatch passes; the tag is then sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number is engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "mjolnir",
+    designName: "Mjölnir & Peaks",
+    title: "Mjölnir & Peaks Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in the Mjölnir & Peaks design — Thor's hammer and lightning over mountain peaks. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Mjölnir dog tag",
+    intro:
+      "See how your dog's name fits the Mjölnir & Peaks artwork before ordering. We deep-engrave the design into 2 mm metal and finish every tag by hand in Latvia.",
+    image: "/design-photo-thor.jpg",
+    imageAlt: "Round steel dog tag with the name Thor engraved in a Mjölnir & Peaks design",
+    cta: "Preview my Mjölnir tag",
+    about: [
+      "Thor's hammer hangs at the top of the disc with a lightning bolt striking down on either side, a range of bare peaks along the bottom and a knotwork ring around the edge — the Mjölnir & Peaks design on the example tag above, which carries the name Thor in heavy knotwork letters across the middle. A big design for a big presence: it suits strong dogs, loud dogs and dogs named after thunder.",
+      "Each tag is made one at a time from a blank 2 mm metal disc. The fibre laser cuts Mjölnir and the peaks deep into the surface in fine cross-hatch passes, and after engraving the tag is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number goes on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "odins-ravens",
+    designName: "Odin's Ravens",
+    title: "Odin's Ravens Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in the Odin's Ravens design — Odin's two ravens over dense knotwork. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Odin's Ravens dog tag",
+    intro:
+      "See how your dog's name fits the Odin's Ravens artwork before ordering. We engrave the design deep into 2 mm metal and finish each tag by hand in our Latvian workshop.",
+    image: "/design-photo-odin.jpg",
+    imageAlt: "Round steel dog tag with the name Odin engraved in an Odin's Ravens design",
+    cta: "Preview my Odin's Ravens tag",
+    about: [
+      "Two ravens spread their wings at the top of the disc — Huginn and Muninn, Odin's messengers — over a field of dense knotwork with a spear point below and runes worked into the pattern. The example tag above carries the name Odin, woven into the knotwork itself. Note that this is a different design from The Raven, which shows a single bird; Odin's Ravens is the fuller, more intricate of the two, and it rewards the larger sizes, where the knotwork has room to breathe.",
+      "Every tag begins as a blank disc of 2 mm stainless steel, brass or copper. The fibre laser engraves the ravens and knotwork deep into the surface in fine cross-hatch passes; the tag is then finished by hand — sanded and polished — fitted with a split ring and packed in a metal presentation tin, with your phone number engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "bear",
+    designName: "The Bear",
+    title: "Bear Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in The Bear design — a bear's paw print and crossed axes around bold knotwork letters. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Bear dog tag",
+    intro:
+      "See how your dog's name fits The Bear artwork before ordering. We engrave your chosen design into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-photo-bjorn.jpg",
+    imageAlt: "Round steel dog tag with the name Björn engraved in a Bear design",
+    cta: "Preview my Bear tag",
+    about: [
+      "The Bear design keeps the metal mostly bare and lets the lettering do the work: your dog's name in large knotwork-filled letters, a bear's paw print above it and two crossed axes below, with single runes spaced around the rim. The example tag above carries the name Björn — Swedish for bear. Because the layout is open and bold, this is one of the clearest-reading designs at the small sizes, and a natural fit for sturdy, big-hearted dogs.",
+      "The tag is a 2 mm disc of solid metal, deep-engraved with a fibre laser in fine cross-hatch passes and finished by hand — sanded and polished — in our Latvian workshop. It arrives fitted with a split ring and packed in a metal presentation tin, and your phone number is engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "falcon",
+    designName: "The Falcon",
+    title: "Falcon Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in The Falcon design — a falcon with spread wings inside a ring of runes. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Falcon dog tag",
+    intro:
+      "See how your dog's name fits The Falcon artwork before ordering. We deep-engrave the design into 2 mm metal and finish every tag by hand in Latvia.",
+    image: "/design-photo-freya.jpg",
+    imageAlt: "Round steel dog tag with the name Freya engraved in a Falcon design",
+    cta: "Preview my Falcon tag",
+    about: [
+      "A falcon with wings spread wide tops the disc — Freyja's feather cloak, in the old stories — with a crescent moon and star beneath the name and a full ring of runes running around the edge. The example tag above carries the name Freya in knotwork letters. It is the most graceful design in the northern collection: a good match for elegant, quick dogs, and for sighthounds who look like they could fly.",
+      "From a blank 2 mm disc, the fibre laser cuts the falcon deep into the metal in fine cross-hatch passes. After engraving, each tag is sanded and polished by hand until it gets its solid, finished look, then fitted with a split ring and packed in a metal presentation tin. Your phone number is engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "moon",
+    designName: "The Moon",
+    title: "Moon Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in The Moon design — a crescent moon and stars framed by feathered wings. Stainless steel, brass or copper in five sizes. Back text included. Made in Latvia.",
+    h1: "Design your own Moon dog tag",
+    intro:
+      "See how your dog's name fits The Moon artwork before ordering. We engrave the design deep into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-photo-luna.jpg",
+    imageAlt: "Round steel dog tag with the name Luna engraved in a Moon design",
+    cta: "Preview my Moon tag",
+    about: [
+      "A crescent moon and small stars hang over the name, and two large feathered wings frame the disc on either side, with a knotwork band and a row of runes below — The Moon design on the example tag above, which carries the name Luna. It is the calmest design in the library: made for night owls, gentle dogs and the many dogs actually named Luna, whose name deserves more than plain lettering.",
+      "The tag starts as a blank 2 mm disc of stainless steel, brass or copper, and the fibre laser engraves the moon and wings deep into the surface in fine cross-hatch passes. After engraving it is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin, with your phone number engraved on the back at no extra cost.",
+    ],
+  },
 ];
 
 const GUIDE_PAGES = [
@@ -863,6 +1036,49 @@ const GUIDE_PAGES = [
       [
         "Which one should you pick?",
         "Pick steel if you want zero upkeep, brass if you like a warm tone that matures, and copper if you want the richest colour change. Then check the size guide — the size matters more to readability than the metal does.",
+      ],
+    ],
+  },
+];
+
+// The size guide in German (SEO diagnostics v3): the German home page
+// and the German shop footer link to the guide as "Größenratgeber für
+// Tiermarken", so the link must open a German page, not the English
+// one. A full translation of the English guide above — same facts,
+// same sizes and prices — in the shop's German voice (the informal
+// "du" of the German home page). The metals guide stays English-only
+// for now, like the design pages.
+const GUIDE_PAGES_DE = [
+  {
+    slug: "tag-size",
+    lang: "de",
+    title: "Größenratgeber für Tiermarken | LumenForge",
+    description:
+      "Größen für Tiermarken erklärt: 20, 25, 30, 35 und 40 mm im gleichen Maßstab verglichen — welche Größe zu Katzen, kleinen, mittleren und großen Hunden passt und wie die Länge des Namens die Wahl verändert.",
+    h1: "Welche Größe sollte die Tiermarke haben?",
+    image: "/tag-sizes.jpg",
+    imageAlt:
+      "Tiermarken in 20, 25, 30, 35 und 40 mm im gleichen Maßstab, daneben ein Lineal",
+    sections: [
+      [
+        "Die fünf Größen in einem Maßstab",
+        "Jede LumenForge-Marke ist eine 2 mm starke Scheibe, und die Größe ist ihre Breite: 20, 25, 30, 35 oder 40 mm. Das Foto oben zeigt alle fünf im gleichen Maßstab — der Unterschied, den du siehst, ist genau der Unterschied am Halsband.",
+      ],
+      [
+        "Katzen und kleine Hunde: 20–25 mm",
+        "Die beiden kleinsten Größen passen zu Katzen und kleinen Hunden. Sie sind leicht an einem kleinen Halsband, und ein kurzer Name — wie die meisten Katzen- und Kleinhundenamen — wird selbst bei 20 mm groß und deutlich graviert.",
+      ],
+      [
+        "Mittlere Hunde: 30 mm",
+        "30 mm ist die klassische Größe für mittlere Hunde und die Wahl der meisten unserer Kunden: groß genug, damit der Name auf einen Blick lesbar ist, und klein genug, um ordentlich am Halsband zu sitzen.",
+      ],
+      [
+        "Große Hunde und lange Namen: 35–40 mm",
+        "Die beiden größten Größen geben großen Hunden — und langen Namen — Raum zum Atmen. Der Name wird in das Motiv eingearbeitet, deshalb braucht ein längerer Name eine breitere Scheibe, um genauso markant zu wirken wie ein kurzer. Hat der Name deines Hundes mehr als etwa acht Buchstaben, wähle eine Nummer größer als die Größe, die du zuerst im Sinn hattest.",
+      ],
+      [
+        "Prüfe es in der Vorschau",
+        "Für welche Größe du dich auch entscheidest: Die Generator-Vorschau zeigt den echten Namen deines Hundes im echten Motiv in der Größe deiner Wahl — prüfe dort vor der Bestellung jeden Buchstaben, Akzente inklusive.",
       ],
     ],
   },
@@ -948,7 +1164,7 @@ function designJsonLd(page) {
     .join("\n    ");
 }
 
-function guideJsonLd(page) {
+function guideJsonLd(page, pageUrl) {
   const article = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -957,15 +1173,23 @@ function guideJsonLd(page) {
     image: `${BASE_URL}${page.image}`,
     author: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
     publisher: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
-    mainEntityOfPage: `${BASE_URL}/guides/${page.slug}/`,
+    mainEntityOfPage: pageUrl,
+    ...(page.lang === "de" ? { inLanguage: "de" } : {}),
   };
   return `<script type="application/ld+json">${JSON.stringify(article)}</script>`;
 }
 
-function contentShell(templateHtml, { title, description, canonical, ldJson, body }) {
+function contentShell(
+  templateHtml,
+  { title, description, canonical, ldJson, body, lang = "en", alternates = [] },
+) {
   const head = [
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
+    ...alternates.map(
+      ([hreflang, href]) =>
+        `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`,
+    ),
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="LumenForge" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
@@ -976,7 +1200,7 @@ function contentShell(templateHtml, { title, description, canonical, ldJson, bod
     ldJson,
   ].join("\n    ");
   return templateHtml
-    .replace('<html lang="en">', `<html lang="en">`)
+    .replace('<html lang="en">', `<html lang="${lang}">`)
     .replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>\n    ${head}`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
@@ -984,13 +1208,16 @@ function contentShell(templateHtml, { title, description, canonical, ldJson, bod
 const CONTENT_STYLE =
   'style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917"';
 
-function otherLinks(currentPath) {
+function otherLinks(
+  currentPath,
+  home = { href: "/", text: "Design your own pet ID tag" },
+) {
   const all = [
     ...DESIGN_PAGES.map((d) => [`/designs/${d.slug}/`, `${d.designName} dog tag`]),
     ...GUIDE_PAGES.map((g) => [`/guides/${g.slug}/`, g.h1]),
     ["/shipping/", "Shipping & delivery"],
     ["/returns/", "Returns & refunds"],
-    ["/", "Design your own pet ID tag"],
+    [home.href, home.text],
   ];
   return all.filter(([href]) => href !== currentPath);
 }
@@ -1041,20 +1268,23 @@ ${others}
     </div>`;
 }
 
-function guideBody(page) {
+// The guide page chrome (home link, call to action, "more" heading and
+// link list) in the page's own language; the article itself comes from
+// the page object.
+function guideBody(page, chrome) {
   const sections = page.sections
     .map(([h, p]) => `      <h2>${esc(h)}</h2>\n      <p>${esc(p)}</p>`)
     .join("\n");
-  const others = otherLinks(`/guides/${page.slug}/`)
+  const others = chrome.others
     .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
     .join("\n");
   return `<div id="seo-content" ${CONTENT_STYLE}>
-      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <p><strong>LumenForge</strong> · <a href="${chrome.homeHref}">${esc(chrome.homeText)}</a></p>
       <h1>${esc(page.h1)}</h1>
       <img src="${page.image}" alt="${esc(page.imageAlt)}" style="max-width:100%;height:auto" />
 ${sections}
-      <p><a href="/#create">Create your tag</a></p>
-      <h2>More designs &amp; guides</h2>
+      <p><a href="${chrome.createHref}">${esc(chrome.createText)}</a></p>
+      <h2>${esc(chrome.moreTitle)}</h2>
       <ul>
 ${others}
       </ul>
@@ -1074,15 +1304,58 @@ export function renderDesignPage(templateHtml, slug) {
   });
 }
 
-export function renderGuidePage(templateHtml, slug) {
+// The hreflang pair for the one guide that exists in two languages:
+// the English page is the x-default, the German page its translation.
+function guideAlternates(slug) {
+  return [
+    ["en", `${BASE_URL}/guides/${slug}/`],
+    ["de", `${BASE_URL}/de/guides/${slug}/`],
+    ["x-default", `${BASE_URL}/guides/${slug}/`],
+  ];
+}
+
+export function renderGuidePage(templateHtml, slug, locale = "en") {
+  if (locale === "de") {
+    const page = GUIDE_PAGES_DE.find((g) => g.slug === slug);
+    if (!page) return null;
+    const canonical = `${BASE_URL}/de/guides/${page.slug}/`;
+    return contentShell(templateHtml, {
+      title: page.title,
+      description: page.description,
+      canonical,
+      lang: "de",
+      alternates: guideAlternates(page.slug),
+      ldJson: guideJsonLd(page, canonical),
+      body: guideBody(page, {
+        homeHref: "/de/",
+        homeText: "Gestalte deine eigene Tiermarke",
+        createHref: "/de/#create",
+        createText: "Gestalte deine Marke",
+        moreTitle: "Weitere Designs & Ratgeber",
+        others: otherLinks(`/de/guides/${page.slug}/`, {
+          href: "/de/",
+          text: "Gestalte deine eigene Tiermarke",
+        }),
+      }),
+    });
+  }
   const page = GUIDE_PAGES.find((g) => g.slug === slug);
   if (!page) return null;
+  const canonical = `${BASE_URL}/guides/${page.slug}/`;
   return contentShell(templateHtml, {
     title: page.title,
     description: page.description,
-    canonical: `${BASE_URL}/guides/${page.slug}/`,
-    ldJson: guideJsonLd(page),
-    body: guideBody(page),
+    canonical,
+    alternates: page.slug === "tag-size" ? guideAlternates(page.slug) : [],
+    ldJson: guideJsonLd(page, canonical),
+    body: guideBody(page, {
+      homeHref: "/",
+      homeText: "Design your own pet ID tag",
+      createHref: "/#create",
+      createText: "Create your tag",
+      moreTitle: "More designs & guides",
+      others: otherLinks(`/guides/${page.slug}/`),
+    }),
   });
 }
 

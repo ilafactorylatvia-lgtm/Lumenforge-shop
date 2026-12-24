@@ -146,6 +146,15 @@ const DESIGN_SLUG_TO_ID: Record<string, string> = {
   "tree-of-life": "saga",
   raven: "frode",
   knotwork: "sigrid",
+  "sword-runestones": "ragnar",
+  snowflake: "skadi",
+  longship: "ivar",
+  "waves-compass": "milo",
+  mjolnir: "thor",
+  "odins-ravens": "odin",
+  bear: "bjorn",
+  falcon: "freya",
+  moon: "luna",
 };
 const DESIGN_ID_TO_SLUG: Record<string, string> = Object.fromEntries(
   Object.entries(DESIGN_SLUG_TO_ID).map(([slug, id]) => [id, slug]),
@@ -2783,7 +2792,10 @@ export function App() {
         <div className="foot-info">
           <p>
             <b>{t("footExploreLabel")}</b> —{" "}
-            <a href="/guides/tag-size/">{t("linkGuideSize")}</a> ·{" "}
+            <a href={locale === "de" ? "/de/guides/tag-size/" : "/guides/tag-size/"}>
+              {t("linkGuideSize")}
+            </a>{" "}
+            ·{" "}
             <a href="/guides/metals/">{t("linkGuideMetals")}</a> ·{" "}
             <a href="/shipping/">{t("linkShipping")}</a> ·{" "}
             <a href="/returns/">{t("linkReturns")}</a>
