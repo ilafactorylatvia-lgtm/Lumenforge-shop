@@ -9,6 +9,7 @@ import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
 import { renderSeoPage, renderDesignPage, renderGuidePage, renderInfoPage } from "./seo.js";
+import { renderProductFeed } from "./feed.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -41,6 +42,14 @@ app.get("/blobs/*key", (req, res) => {
   if (!file || !fs.existsSync(file)) return res.status(404).send("Not found");
   res.type(MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream");
   res.sendFile(file);
+});
+
+// Google Merchant Center product feed: generated from pricing.js on
+// every request, so it always matches the live prices and delivery
+// table. Registered before the static client so no build artefact can
+// shadow it.
+app.get("/product-feed.xml", (req, res) => {
+  res.type("application/xml").send(renderProductFeed());
 });
 
 // The built client. The seven public home pages (/, /lv/, /de/, /fr/,

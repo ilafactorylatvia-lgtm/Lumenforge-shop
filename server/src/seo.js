@@ -1153,6 +1153,7 @@ function shippingBody() {
 ${rows}
       </table>
       <p>Customs charges outside the EU, if any, are the buyer's. If your tag has not arrived within the window above, write to us and we will trace it with the post.</p>
+      <p>For shopping platforms: this shop's catalogue is also published as a <a href="/product-feed.xml">Google Merchant Center product feed</a>, generated from the same prices and delivery table as this page.</p>
       <h2>More designs &amp; guides</h2>
       <ul>
 ${others}
