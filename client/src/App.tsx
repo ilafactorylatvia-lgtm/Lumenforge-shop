@@ -136,6 +136,44 @@ const DESIGNS = [
 ] as const;
 type DesignId = (typeof DESIGNS)[number]["id"];
 
+// Public deep-link slugs for the design landing pages (SEO plan
+// phase 2): a /designs/<slug>/ page links into the generator as
+// /?design=<slug>, optionally with &size=<mm>&metal=<metal>. The
+// slugs are the phrases buyers search for; the values are this
+// library's own design ids. A raw design id in the parameter works
+// too. Mirrored server-side in server/src/seo.js.
+const DESIGN_SLUG_TO_ID: Record<string, string> = {
+  "tree-of-life": "saga",
+  raven: "frode",
+  knotwork: "sigrid",
+};
+
+// The generator deep link in this page's URL, validated against the
+// library, the price table and the metal list — an unknown value is
+// simply ignored, exactly like a mistyped restore token.
+function readGeneratorLink(): {
+  designId: string | null;
+  size: number | null;
+  metal: string | null;
+} {
+  const none = { designId: null, size: null, metal: null };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawDesign = params.get("design");
+    const designId = rawDesign
+      ? (DESIGN_SLUG_TO_ID[rawDesign] ??
+        (DESIGNS.some((d) => d.id === rawDesign) ? rawDesign : null))
+      : null;
+    const rawSize = Number(params.get("size"));
+    const size = Number.isInteger(rawSize) && rawSize in PRICES ? rawSize : null;
+    const rawMetal = params.get("metal");
+    const metal = rawMetal && METALS.some((m) => m.id === rawMetal) ? rawMetal : null;
+    return { designId, size, metal };
+  } catch {
+    return none;
+  }
+}
+
 // Lettering mode: the name itself is the artwork. Gemini draws the whole
 // name in one of these styles (the workshop's own PATHFORM pipeline), the
 // artwork is cleaned and traced into the production SVG.
@@ -765,18 +803,36 @@ export function App() {
     }
     return designOf(designId).name;
   };
+  // A generator deep link (from a design landing page) outranks the
+  // session restore: the visitor clicked through for exactly this
+  // design and variant, so the configurator opens on it.
+  const [urlLink] = useState(readGeneratorLink);
   const [savedFront] = useState(loadFrontChoice);
-  const [size, setSize] = useState(() =>
-    typeof savedFront.size === "number" && savedFront.size in PRICES ? savedFront.size : 30,
+  const [size, setSize] = useState(
+    () =>
+      urlLink.size ??
+      (typeof savedFront.size === "number" && savedFront.size in PRICES ? savedFront.size : 30),
   );
-  const [metal, setMetal] = useState<string>(() =>
-    METALS.some((m) => m.id === savedFront.metal) ? (savedFront.metal as string) : "steel",
+  const [metal, setMetal] = useState<string>(
+    () =>
+      urlLink.metal ??
+      (METALS.some((m) => m.id === savedFront.metal) ? (savedFront.metal as string) : "steel"),
   );
   const [design, setDesign] = useState<DesignId>(() =>
-    DESIGNS.some((d) => d.id === savedFront.design) ? (savedFront.design as DesignId) : "frode",
+    urlLink.designId
+      ? (urlLink.designId as DesignId)
+      : DESIGNS.some((d) => d.id === savedFront.design)
+        ? (savedFront.design as DesignId)
+        : "frode",
   );
   const [mode, setMode] = useState<"library" | "lettering" | "upload">(() =>
-    savedFront.mode === "lettering" ? "lettering" : savedFront.mode === "upload" ? "upload" : "library",
+    urlLink.designId
+      ? "library"
+      : savedFront.mode === "lettering"
+        ? "lettering"
+        : savedFront.mode === "upload"
+          ? "upload"
+          : "library",
   );
   const [styleId, setStyleId] = useState<LetteringStyleId>(() =>
     LETTERING_STYLES.some((s) => s.id === savedFront.styleId)
@@ -1115,6 +1171,25 @@ export function App() {
 
   const generating = generate.isPending || generateLettering.isPending || uploadDesign.isPending || !!activeJobId;
 
+  // Arriving on a generator deep link counts as the funnel's design
+  // selection — the landing page already chose the design for this
+  // visitor — and the #create anchor the landing pages link to gets
+  // its scroll once the configurator has rendered (React replaces the
+  // prerendered home content, so the browser's own anchor jump can
+  // fire before the section exists).
+  const deepLinkCountedRef = useRef(false);
+  useEffect(() => {
+    if (!deepLinkCountedRef.current && urlLink.designId) {
+      deepLinkCountedRef.current = true;
+      void api.recordEvent({ event: "design_select" }).catch(() => {});
+    }
+    if (window.location.hash !== "#create") return;
+    const timer = setTimeout(() => {
+      document.getElementById("create")?.scrollIntoView();
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [urlLink.designId]);
+
   // Returning from the payment page: the order id arrives in the URL,
   // along with the checkout outcome Stripe redirected with.
   useEffect(() => {
@@ -1332,7 +1407,12 @@ export function App() {
   function pickDesign(id: DesignId) {
     // A different front starts at 100% scale; the stored scale only
     // ever comes back for the front it was set on.
-    if (id !== design) setScale(100);
+    if (id !== design) {
+      setScale(100);
+      // Funnel: a genuine design selection (counts only, fire-and-
+      // forget — a failed count must never bother a visitor).
+      void api.recordEvent({ event: "design_select" }).catch(() => {});
+    }
     setDesign(id);
     setSide("front");
     setConfirming(false);

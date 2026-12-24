@@ -8,7 +8,7 @@ import express from "express";
 import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
-import { renderSeoPage } from "./seo.js";
+import { renderSeoPage, renderDesignPage, renderGuidePage } from "./seo.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -61,6 +61,21 @@ if (fs.existsSync(config.clientDist)) {
   app.get("/lv/", seoHome("lv"));
   app.get("/de/", seoHome("de"));
   app.get(["/lv", "/de"], (req, res) => res.redirect(301, `${req.path}/`));
+  // Phase-2 content pages (SEO plan days 11–30): design landings and
+  // guides, prerendered the same way. Unknown slugs are a plain 404.
+  // Note /designs itself stays the customer's saved-designs page — only
+  // /designs/<slug>/ is a landing page.
+  const seoContent = (render) => (req, res) => {
+    indexTemplate ??= fs.readFileSync(indexPath, "utf8");
+    const html = render(indexTemplate, req.params.slug);
+    if (!html) return res.status(404).type("text/plain").send("Not found");
+    res.type("html").send(html);
+  };
+  app.get("/designs/:slug/", seoContent(renderDesignPage));
+  app.get("/guides/:slug/", seoContent(renderGuidePage));
+  app.get(["/designs/:slug", "/guides/:slug"], (req, res) =>
+    res.redirect(301, `${req.path}/`),
+  );
   app.use(express.static(config.clientDist, { index: false }));
   const CLIENT_ROUTES = new Set(["/owner", "/designs"]);
   app.get("*splat", (req, res, next) => {

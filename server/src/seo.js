@@ -90,6 +90,7 @@ const PAGES = {
     productName: "Personalised deep-engraved pet ID tag",
     productDescription:
       "Pet ID tag deep-engraved with a fibre laser: pet's name in the artwork on the front, phone number on the back. 2 mm stainless steel, brass or copper, five sizes from 20 to 40 mm, split ring and presentation tin included.",
+    moreTitle: "Designs & guides",
   },
   lv: {
     lang: "lv",
@@ -153,6 +154,7 @@ const PAGES = {
       "Caur mūsu Etsy veikalu esam pārdevuši vairāk nekā sešus tūkstošus žetonu. Šī lapa ir tā pati darbnīca, bez tirgus platformas pa vidu.",
     company:
       "LumenForge pārvalda SIA ILA Factory, reģ. Nr. 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Latvija.",
+    moreTitle: "Dizaini un ceļveži",
     productName: "Personalizēts, dziļi gravēts mājdzīvnieka ID žetons",
     productDescription:
       "Mājdzīvnieka ID žetons, dziļi gravēts ar šķiedras lāzeru: vārds zīmējumā priekšpusē, tālruņa numurs aizmugurē. 2 mm nerūsējošais tērauds, misiņš vai varš, pieci izmēri no 20 līdz 40 mm, sadalītais riņķis un dāvanu kārbīte iekļauti.",
@@ -219,6 +221,7 @@ const PAGES = {
       "Wir haben über unseren Etsy-Shop mehr als sechstausend Marken verkauft. Diese Seite ist dieselbe Werkstatt, ohne den Marktplatz dazwischen.",
     company:
       "LumenForge wird betrieben von SIA ILA Factory, Reg.-Nr. 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Lettland.",
+    moreTitle: "Designs & Ratgeber",
     productName: "Personalisierte, tief gravierte Tiermarke",
     productDescription:
       "Tiermarke, tief mit dem Faserlaser graviert: Name im Motiv auf der Vorderseite, Telefonnummer auf der Rückseite. 2 mm Edelstahl, Messing oder Kupfer, fünf Größen von 20 bis 40 mm, Spaltring und Präsentationsdose inklusive.",
@@ -287,6 +290,18 @@ function jsonLd(page) {
     .join("\n    ");
 }
 
+// Internal links from every home page to the phase-2 content pages
+// (design landings and guides, English only for now — the plan adds the
+// other languages in days 31–60). The anchor texts are the phrases
+// buyers actually search for.
+const MORE_LINKS = [
+  ["/designs/tree-of-life/", "Tree of Life dog tag"],
+  ["/designs/raven/", "Raven dog tag"],
+  ["/designs/knotwork/", "Celtic knot dog name tag"],
+  ["/guides/tag-size/", "What size dog tag?"],
+  ["/guides/metals/", "Brass vs stainless steel dog tag"],
+];
+
 function staticBody(page) {
   const facts = page.facts
     .map(([t, s]) => `        <li><strong>${esc(t)}</strong> — ${esc(s)}</li>`)
@@ -323,6 +338,10 @@ ${rows}
       <p>${esc(page.sizeHelp)}</p>
       <h2>${esc(page.metalsTitle)}</h2>
       <p>${esc(page.metals)}</p>
+      <h2>${esc(page.moreTitle)}</h2>
+      <ul>
+${MORE_LINKS.map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`).join("\n")}
+      </ul>
       <h2>${esc(page.faqTitle)}</h2>
       <dl>
 ${faq}
@@ -332,6 +351,321 @@ ${faq}
       <p>${esc(page.story2)}</p>
       <p>${esc(page.company)}</p>
     </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 (SEO plan days 11–30): design landing pages and guides.
+//
+// Each design page is a real, readable document whose call to action
+// deep-links into the generator with that design — and, per size row,
+// that exact size and metal — already selected: /?design=<slug>&size=<mm>
+// &metal=<metal>#create. The client reads those parameters on load
+// (see the URL-parameter handling in client/src/App.tsx). The public
+// slugs below are the names buyers search for; the generator's own
+// design ids live in client/src/App.tsx (DESIGNS) and the mapping is
+// DESIGN_SLUG_TO_ID, mirrored in the client.
+//
+// The pages are English only in this phase, as the plan schedules the
+// other languages for days 31–60. Unlike the home pages these are pure
+// content pages: the client bundle deliberately does not mount on them
+// (see main.tsx), so what the server sends is what the visitor reads.
+// ---------------------------------------------------------------------------
+
+export const DESIGN_SLUG_TO_ID = {
+  "tree-of-life": "saga",
+  raven: "frode",
+  knotwork: "sigrid",
+};
+
+const METAL_NAMES = {
+  steel: "Stainless steel",
+  brass: "Brass",
+  copper: "Copper",
+};
+
+const COMPANY_LINE =
+  "LumenForge is operated by SIA ILA Factory, reg. no. 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Latvia.";
+
+const DESIGN_PAGES = [
+  {
+    slug: "tree-of-life",
+    designName: "Tree of Life",
+    title: "Tree of Life Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in a Tree of Life design. Choose stainless steel, brass or copper in five sizes. Back text is included. Made in Latvia.",
+    h1: "Design your own Tree of Life dog tag",
+    intro:
+      "See how your dog's name fits the Tree of Life artwork before ordering. We engrave your chosen design into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-tree-of-life.jpg",
+    imageAlt: "Round steel dog tag with the name Saga engraved in a Tree of Life design",
+    cta: "Preview my Tree of Life tag",
+    about: [
+      "The Tree of Life is the design our own workshop reaches for first: roots and branches in one unbroken circle, and your dog's name set into the artwork itself — not stamped underneath it. The example tag above carries the name Saga, deep-engraved so the lettering is cut into the metal and stays readable for years on a collar.",
+      "Every Tree of Life tag starts as a blank disc of 2 mm metal. The fibre laser engraves the design deep into the surface in fine cross-hatch passes; after engraving, each tag is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number is engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "raven",
+    designName: "The Raven",
+    title: "Raven Dog ID Tag with Custom Engraving | LumenForge",
+    description:
+      "Preview your dog's name in The Raven design — a single bold raven, deep-engraved. Stainless steel, brass or copper in five sizes. Back text is included. Made in Latvia.",
+    h1: "Design your own Raven dog tag",
+    intro:
+      "See how your dog's name fits The Raven artwork before ordering. We engrave your chosen design into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-raven.jpg",
+    imageAlt: "Round steel dog tag with the name Frode engraved in The Raven design",
+    cta: "Preview my Raven tag",
+    about: [
+      "The Raven is a single, bold raven — the design on the example tag above, which carries the name Frode. It is not the same design as Odin's Ravens: that one shows Odin's two messenger ravens together, while The Raven gives one bird the whole tag, with your dog's name set into the artwork around it.",
+      "Every Raven tag starts as a blank disc of 2 mm metal. The fibre laser engraves the design deep into the surface in fine cross-hatch passes; after engraving, each tag is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number is engraved on the back at no extra cost.",
+    ],
+  },
+  {
+    slug: "knotwork",
+    designName: "Knotwork Name",
+    title: "Celtic Knot Dog Name Tag with Custom Engraving | LumenForge",
+    description:
+      "Your dog's name woven into Celtic knotwork. Preview short and long names in the Knotwork Name design. Five sizes, three metals, back text included. Made in Latvia.",
+    h1: "Design your own Celtic knot dog tag",
+    intro:
+      "See how your dog's name fits the Knotwork Name artwork before ordering. We engrave your chosen design into 2 mm metal and finish each tag by hand in Latvia.",
+    image: "/design-knotwork.jpg",
+    imageAlt: "Round steel dog tag with the name Sigrid engraved in a Celtic knotwork design",
+    cta: "Preview my knotwork tag",
+    about: [
+      "In the Knotwork Name design the lettering is the artwork: your dog's name is drawn into an unbroken Celtic knotwork band, as on the example tag above, which carries the name Sigrid. A short name — Max, Rex, Luna — sits large and bold in the band. A longer name is set a little smaller so the knotwork stays unbroken, and the preview shows you exactly how your name will look before you order.",
+      "Every knotwork tag starts as a blank disc of 2 mm metal. The fibre laser engraves the design deep into the surface in fine cross-hatch passes; after engraving, each tag is sanded and polished by hand, fitted with a split ring and packed in a metal presentation tin. Your phone number is engraved on the back at no extra cost.",
+    ],
+  },
+];
+
+const GUIDE_PAGES = [
+  {
+    slug: "tag-size",
+    title: "What Size Dog Tag? A 20–40 mm Guide | LumenForge",
+    description:
+      "Dog tag sizes explained: 20, 25, 30, 35 and 40 mm compared at one scale — which size suits cats, small, medium and large dogs, and how your dog's name length changes the answer.",
+    h1: "What size dog tag should you choose?",
+    image: "/tag-sizes.jpg",
+    imageAlt: "Pet ID tags in 20, 25, 30, 35 and 40 mm shown at one scale next to a ruler",
+    sections: [
+      [
+        "The five sizes, at one scale",
+        "Every LumenForge tag is a 2 mm thick disc, and the size is the width across it: 20, 25, 30, 35 or 40 mm. The photo above shows all five at the same scale, so the difference you see is the difference on the collar.",
+      ],
+      [
+        "Cats and small dogs: 20–25 mm",
+        "The two smallest sizes suit cats and small dogs. They are light on a small collar, and a short name — most cat and small-dog names — engraves large and clear even at 20 mm.",
+      ],
+      [
+        "Medium dogs: 30 mm",
+        "30 mm is the classic medium-dog size and the one most of our customers choose: big enough for the name to read at a glance, small enough to sit neatly on the collar.",
+      ],
+      [
+        "Large dogs and long names: 35–40 mm",
+        "The two largest sizes give large dogs — and long names — room to breathe. The name is drawn into the artwork, so a longer name needs a wider disc to stay as bold as a short one. If your dog's name has more than about eight letters, step one size up from the size you first had in mind.",
+      ],
+      [
+        "Check it in the preview",
+        "Whichever size you lean towards, the generator preview shows your dog's actual name in the actual artwork at the size you picked — check every letter there before ordering, accents included.",
+      ],
+    ],
+  },
+  {
+    slug: "metals",
+    title: "Brass vs Stainless Steel vs Copper Dog Tags | LumenForge",
+    description:
+      "Stainless steel, brass or copper for a dog tag? How the three metals look, how each one ages, and what care each needs — every LumenForge tag is 2 mm solid metal at the same price.",
+    h1: "Brass, stainless steel or copper — which tag metal?",
+    image: "/og-tag.jpg",
+    imageAlt: "Deep-engraved metal pet ID tag with split ring",
+    sections: [
+      [
+        "One tag, three metals",
+        "Every LumenForge tag is cut from 2 mm solid metal — no plating to wear off — and deep-engraved with a fibre laser the same way, whichever metal you choose. The price is also the same: the size sets the price, never the metal. What changes is the look, and how the metal lives with your dog.",
+      ],
+      [
+        "Stainless steel — never tarnishes",
+        "Stainless steel stays bright and silver-grey and never tarnishes, so it asks for no upkeep at all: the engraving you receive is the engraving that is still there years later. It is the practical choice for dogs that swim, dig and live outdoors.",
+      ],
+      [
+        "Brass — warm, ages gracefully",
+        "Brass has a warm, golden tone that deepens softly as it ages — the graceful ageing is part of its character, and many owners choose brass for exactly that lived-in look. The deep engraving stays dark and readable against it.",
+      ],
+      [
+        "Copper — rich red-brown patina",
+        "Copper starts bright and red-toned and settles into a rich red-brown patina. It is the warmest-looking of the three and the one that changes most over the tag's life, while the engraved name stays cut deep into the metal underneath.",
+      ],
+      [
+        "Which one should you pick?",
+        "Pick steel if you want zero upkeep, brass if you like a warm tone that matures, and copper if you want the richest colour change. Then check the size guide — the size matters more to readability than the metal does.",
+      ],
+    ],
+  },
+];
+
+function variantUrl(slug, sizeMm, metal) {
+  return `${BASE_URL}/?design=${slug}&size=${sizeMm}&metal=${metal}`;
+}
+
+function designJsonLd(page) {
+  const designId = DESIGN_SLUG_TO_ID[page.slug];
+  const group = {
+    "@context": "https://schema.org",
+    "@type": "ProductGroup",
+    name: `${page.designName} personalised dog ID tag`,
+    description: page.description,
+    url: `${BASE_URL}/designs/${page.slug}/`,
+    productGroupID: designId,
+    brand: { "@type": "Brand", name: "LumenForge" },
+    variesBy: ["size", "material"],
+    hasVariant: SIZES.flatMap(([mm, eur]) =>
+      Object.entries(METAL_NAMES).map(([metal, metalName]) => ({
+        "@type": "Product",
+        name: `${page.designName} dog ID tag — ${mm} mm, ${metalName.toLowerCase()}`,
+        description: page.description,
+        image: `${BASE_URL}${page.image}`,
+        material: metalName,
+        size: `${mm} mm`,
+        offers: {
+          "@type": "Offer",
+          url: variantUrl(page.slug, mm, metal),
+          priceCurrency: "EUR",
+          price: eur.toFixed(2),
+          availability: "https://schema.org/InStock",
+        },
+      })),
+    ),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(group)}</script>`;
+}
+
+function guideJsonLd(page) {
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: page.h1,
+    description: page.description,
+    image: `${BASE_URL}${page.image}`,
+    author: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
+    publisher: { "@type": "Organization", name: "LumenForge", url: `${BASE_URL}/` },
+    mainEntityOfPage: `${BASE_URL}/guides/${page.slug}/`,
+  };
+  return `<script type="application/ld+json">${JSON.stringify(article)}</script>`;
+}
+
+function contentShell(templateHtml, { title, description, canonical, ldJson, body }) {
+  const head = [
+    `<meta name="description" content="${esc(description)}" />`,
+    `<link rel="canonical" href="${canonical}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="LumenForge" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${canonical}" />`,
+    `<meta property="og:image" content="${BASE_URL}/og-tag.jpg" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    ldJson,
+  ].join("\n    ");
+  return templateHtml
+    .replace('<html lang="en">', `<html lang="en">`)
+    .replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>\n    ${head}`)
+    .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+}
+
+const CONTENT_STYLE =
+  'style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917"';
+
+function otherLinks(currentPath) {
+  const all = [
+    ...DESIGN_PAGES.map((d) => [`/designs/${d.slug}/`, `${d.designName} dog tag`]),
+    ...GUIDE_PAGES.map((g) => [`/guides/${g.slug}/`, g.h1]),
+    ["/", "Design your own pet ID tag"],
+  ];
+  return all.filter(([href]) => href !== currentPath);
+}
+
+function designBody(page) {
+  const rows = SIZES.map(([mm, eur]) => {
+    const links = Object.entries(METAL_NAMES)
+      .map(
+        ([metal, metalName]) =>
+          `<a href="/?design=${page.slug}&amp;size=${mm}&amp;metal=${metal}#create">${esc(metalName)}</a>`,
+      )
+      .join(" · ");
+    return `        <tr><td>${mm} mm</td><td>€${eur}</td><td>${links}</td></tr>`;
+  }).join("\n");
+  const about = page.about.map((p) => `      <p>${esc(p)}</p>`).join("\n");
+  const others = otherLinks(`/designs/${page.slug}/`)
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(page.h1)}</h1>
+      <p>${esc(page.intro)}</p>
+      <img src="${page.image}" alt="${esc(page.imageAlt)}" style="max-width:100%;height:auto" />
+      <p><a href="/?design=${page.slug}#create">${esc(page.cta)}</a></p>
+      <h2>About this design</h2>
+${about}
+      <h2>Sizes &amp; prices</h2>
+      <p>The price is set by the size only — stainless steel, brass and copper cost the same. Pick a metal to open the generator with exactly that variant selected:</p>
+      <table>
+        <tr><th>Size</th><th>Price</th><th>Preview in</th></tr>
+${rows}
+      </table>
+      <p>Back text and phone number engraving are included at no extra cost. Every tag is made to order in 2–3 business days in Latvia and posted with tracking.</p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function guideBody(page) {
+  const sections = page.sections
+    .map(([h, p]) => `      <h2>${esc(h)}</h2>\n      <p>${esc(p)}</p>`)
+    .join("\n");
+  const others = otherLinks(`/guides/${page.slug}/`)
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(page.h1)}</h1>
+      <img src="${page.image}" alt="${esc(page.imageAlt)}" style="max-width:100%;height:auto" />
+${sections}
+      <p><a href="/#create">Create your tag</a></p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+export function renderDesignPage(templateHtml, slug) {
+  const page = DESIGN_PAGES.find((d) => d.slug === slug);
+  if (!page) return null;
+  return contentShell(templateHtml, {
+    title: page.title,
+    description: page.description,
+    canonical: `${BASE_URL}/designs/${page.slug}/`,
+    ldJson: designJsonLd(page),
+    body: designBody(page),
+  });
+}
+
+export function renderGuidePage(templateHtml, slug) {
+  const page = GUIDE_PAGES.find((g) => g.slug === slug);
+  if (!page) return null;
+  return contentShell(templateHtml, {
+    title: page.title,
+    description: page.description,
+    canonical: `${BASE_URL}/guides/${page.slug}/`,
+    ldJson: guideJsonLd(page),
+    body: guideBody(page),
+  });
 }
 
 // Builds the full HTML for one locale home page from the built SPA index

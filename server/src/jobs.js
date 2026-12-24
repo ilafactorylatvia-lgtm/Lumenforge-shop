@@ -232,6 +232,10 @@ function settleJob(job, jobDir, ok, errorMessage) {
   // customer at this moment. The workshop's own (owner-mode)
   // generations are not customer interest, so they are not counted.
   if (!fresh.is_owner) {
+    // The measurement plan's preview_success: the customer asked for
+    // a preview and got one. Uploads count here (their preview is the
+    // step too) even though they are not "generated" designs below.
+    bumpEvent("preview_success");
     if (!fresh.design_id.startsWith("upload:")) {
       bumpEvent(fresh.design_id.startsWith("lettering:") ? "lettering_generated" : "design_generated");
     }

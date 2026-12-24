@@ -22,4 +22,19 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/"/>
   </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/tree-of-life/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/raven/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/designs/knotwork/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/guides/tag-size/</loc>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/guides/metals/</loc>
+  </url>
 </urlset>

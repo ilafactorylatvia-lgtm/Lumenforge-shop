@@ -80,8 +80,23 @@ const LETTERING_STYLE_IDS = [
 const DIACRITICS = /[āčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ]/;
 
 // The funnel events counted in event_counts (see db.js). getStats
-// reports exactly these, in this order.
-const STAT_EVENTS = ["page_visit", "design_generated", "lettering_generated", "order_created", "order_paid"];
+// reports exactly these, in this order. The phase-2 measurement plan
+// (design_select → preview_success → begin_checkout → purchase) rides
+// alongside the original counters: design_select is reported by the
+// client through recordEvent, the other three are bumped server-side
+// at the same single points as order_created / order_paid and the
+// generation counters.
+const STAT_EVENTS = [
+  "page_visit",
+  "design_select",
+  "design_generated",
+  "lettering_generated",
+  "preview_success",
+  "begin_checkout",
+  "order_created",
+  "purchase",
+  "order_paid",
+];
 
 // The last n Europe/Riga day strings (YYYY-MM-DD), oldest first. The
 // calendar arithmetic runs on the day string itself (via a UTC date),
@@ -613,7 +628,10 @@ export const Actions = {
       const row = getOrder(orderId);
       if (!row) return fail("The order could not be saved. Please try again.");
       // The order row exists from here on — that is a created order,
-      // whatever happens later with its payment link.
+      // whatever happens later with its payment link. It is also the
+      // funnel's begin_checkout: checkout has genuinely started, with
+      // a real order behind it.
+      bumpEvent("begin_checkout");
       bumpEvent("order_created");
 
       // Payment: the Stripe Payment Link is created right here (the
@@ -696,7 +714,9 @@ export const Actions = {
             });
             // Counted only on the transition to paid: orders already
             // paid return early at the top of this handler, so repeat
-            // confirm calls never reach this line.
+            // confirm calls never reach this line. "purchase" is the
+            // measurement plan's name for the same single transition.
+            bumpEvent("purchase");
             bumpEvent("order_paid");
             // Fire-and-forget: the send is guarded exactly-once inside
             // the mailer and its outcome lands on the order row.
@@ -739,6 +759,24 @@ export const Actions = {
       // The workshop's own visits are not funnel traffic: with a valid
       // owner token the visit is acknowledged but never counted.
       if (!isOwnerToken(args.ownerToken)) bumpEvent("page_visit");
+      return { ok: true };
+    },
+  },
+
+  // The one funnel step that happens entirely in the browser: the
+  // visitor picking a library design (or arriving on a design deep
+  // link, which pre-picks it). The event name is the whole payload —
+  // no design id, name or any other visitor data is accepted or
+  // stored, and the allowlist keeps this from becoming a free-form
+  // counter. The rest of the funnel is counted server-side where it
+  // happens. Owner exclusion works exactly like recordVisit.
+  recordEvent: {
+    request: z.object({
+      event: z.enum(["design_select"]),
+      ownerToken: ownerTokenSchema,
+    }),
+    handler(args) {
+      if (!isOwnerToken(args.ownerToken)) bumpEvent(args.event);
       return { ok: true };
     },
   },

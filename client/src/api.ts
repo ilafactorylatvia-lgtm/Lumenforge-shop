@@ -213,6 +213,11 @@ async function call<T>(name: string, args: unknown): Promise<T> {
 
 export const api = {
   recordVisit: () => call<{ ok: boolean }>("recordVisit", ownerArgs()),
+  // Funnel events the client can see (the rest of the funnel is
+  // counted server-side at its single points). Counts only — the
+  // event name is the whole payload, never anything about the visitor.
+  recordEvent: (args: { event: "design_select" }) =>
+    call<{ ok: boolean }>("recordEvent", { ...args, ...ownerArgs() }),
   getGenerationState: (args: { sessionId: string }) => call<GenState>("getGenerationState", args),
   generateDesign: (args: { sessionId: string; designId: string; petName: string }) =>
     call<GenerateResult>("generateDesign", { ...args, ...ownerArgs() }),

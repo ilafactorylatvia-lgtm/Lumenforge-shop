@@ -243,8 +243,9 @@ export function listRecentJobs(sessionId, limit = 6) {
 }
 
 // --- funnel event counters -------------------------------------------------
-// Daily counts of the shop's funnel events (page_visit, design_generated,
-// lettering_generated, order_created, order_paid), read back through the
+// Daily counts of the shop's funnel events (page_visit, design_select,
+// design_generated, lettering_generated, preview_success, begin_checkout,
+// order_created, purchase, order_paid), read back through the
 // token-guarded getStats action. Counts only — no customer data is ever
 // stored here. The day is the Europe/Riga calendar date, so a "day" of
 // shop activity matches the workshop's day.
