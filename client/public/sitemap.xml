@@ -80,42 +80,159 @@
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/tree-of-life/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/tree-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/tree-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/tree-of-life/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/tree-of-life/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/tree-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/tree-of-life/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/tree-of-life/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/raven/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/raven/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/raven/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/raven/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/raven/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/raven/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/raven/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/raven/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/knotwork/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/knotwork/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/knotwork/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/knotwork/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/knotwork/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/knotwork/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/knotwork/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/knotwork/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/sword-runestones/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/sword-runestones/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/sword-runestones/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/sword-runestones/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/sword-runestones/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/sword-runestones/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/sword-runestones/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/sword-runestones/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/snowflake/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/snowflake/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/snowflake/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/snowflake/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/snowflake/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/snowflake/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/snowflake/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/snowflake/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/longship/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/longship/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/longship/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/longship/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/longship/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/longship/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/longship/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/longship/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/waves-compass/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/waves-compass/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/waves-compass/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/waves-compass/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/waves-compass/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/waves-compass/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/waves-compass/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/waves-compass/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/mjolnir/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/mjolnir/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/mjolnir/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/mjolnir/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/mjolnir/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/mjolnir/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/mjolnir/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/mjolnir/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/odins-ravens/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/odins-ravens/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/odins-ravens/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/odins-ravens/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/odins-ravens/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/odins-ravens/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/odins-ravens/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/odins-ravens/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/bear/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/bear/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/bear/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/bear/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/bear/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/bear/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/bear/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/bear/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/falcon/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/falcon/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/falcon/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/falcon/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/falcon/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/falcon/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/falcon/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/falcon/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/designs/moon/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/moon/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/moon/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/moon/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/designs/moon/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/designs/moon/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/designs/moon/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/designs/moon/"/>
   </url>
   <url>
     <loc>https://lumen-forge.store/guides/tag-size/</loc>

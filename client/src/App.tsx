@@ -2723,7 +2723,11 @@ export function App() {
             {DESIGN_PAGE_CARDS.map((card) => {
               const d = designOf(card.id);
               return (
-                <a key={card.id} className="design-card" href={card.href}>
+                <a
+                  key={card.id}
+                  className="design-card"
+                  href={locale === "de" ? card.href.replace("/designs/", "/de/designs/") : card.href}
+                >
                   <img
                     src={d.photo}
                     alt={t("altDesignPhoto", { name: d.name, example: d.sub })}
@@ -2736,7 +2740,7 @@ export function App() {
             })}
           </div>
           <p className="design-cards-all">
-            <a href="/designs/">{t("designCardsAll")}</a>
+            <a href={locale === "de" ? "/de/designs/" : "/designs/"}>{t("designCardsAll")}</a>
           </p>
         </div>
       </section>
@@ -2795,7 +2799,7 @@ export function App() {
         <div className="foot-info">
           <p>
             <b>{t("footExploreLabel")}</b> —{" "}
-            <a href="/designs/">{t("linkAllDesigns")}</a> ·{" "}
+            <a href={locale === "de" ? "/de/designs/" : "/designs/"}>{t("linkAllDesigns")}</a> ·{" "}
             <a href={locale === "de" ? "/de/guides/tag-size/" : "/guides/tag-size/"}>
               {t("linkGuideSize")}
             </a>{" "}
