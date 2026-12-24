@@ -908,11 +908,12 @@ function designJsonLd(page) {
         description: page.description,
         image: `${BASE_URL}${page.image}`,
         material: metalName,
-        // Millimetres as a QuantitativeValue with the schema.org unit
-        // code MMT, so the unit is machine-readable and cannot be
-        // misread (a free-text size was displayed as centimetres in
-        // Google's Rich Results Test).
-        size: { "@type": "QuantitativeValue", value: mm, unitCode: "MMT" },
+        // Plain text with the unit spelled out: Google's Rich Results
+        // Test rejects QuantitativeValue for a Product's size field
+        // ("invalid object type for the size field" — only Text or
+        // SizeSpecification are accepted), and "30 mm" cannot be
+        // misread as centimetres the way a bare number was.
+        size: `${mm} mm`,
         offers: {
           "@type": "Offer",
           url: variantUrl(page.slug, mm, metal),
