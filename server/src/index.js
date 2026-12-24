@@ -8,6 +8,7 @@ import express from "express";
 import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
+import { renderSeoPage } from "./seo.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -42,13 +43,32 @@ app.get("/blobs/*key", (req, res) => {
   res.sendFile(file);
 });
 
-// The built client, with SPA fallback for the shop's own routes (the
-// payment return lands on /?order=… which is just the index page).
+// The built client. The three public home pages (/, /lv/, /de/) are
+// served prerendered from seo.js so crawlers get real content; the SPA
+// fallback covers only the shop's own client routes (/, /owner,
+// /designs — the payment return lands on /?order=… which is just the
+// index page). Every other unknown public path is a plain 404.
 if (fs.existsSync(config.clientDist)) {
+  const indexPath = path.join(config.clientDist, "index.html");
+  let indexTemplate = null;
+  const seoHome = (locale) => (req, res) => {
+    indexTemplate ??= fs.readFileSync(indexPath, "utf8");
+    const html = renderSeoPage(indexTemplate, locale);
+    if (!html) return res.status(404).send("Not found");
+    res.type("html").send(html);
+  };
+  app.get("/", seoHome("en"));
+  app.get("/lv/", seoHome("lv"));
+  app.get("/de/", seoHome("de"));
+  app.get(["/lv", "/de"], (req, res) => res.redirect(301, `${req.path}/`));
   app.use(express.static(config.clientDist, { index: false }));
+  const CLIENT_ROUTES = new Set(["/owner", "/designs"]);
   app.get("*splat", (req, res, next) => {
     if (req.path.startsWith("/api/") || req.path.startsWith("/blobs/")) return next();
-    res.sendFile(path.join(config.clientDist, "index.html"));
+    if (CLIENT_ROUTES.has(req.path)) {
+      return res.sendFile(indexPath);
+    }
+    return res.status(404).type("text/plain").send("Not found");
   });
 } else {
   console.warn(`Client build not found at ${config.clientDist} — serving API only. Run the client build first.`);

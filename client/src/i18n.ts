@@ -25,6 +25,14 @@ const isLocale = (v: string | null | undefined): v is Locale =>
 // language. On a first visit it comes from the browser language when
 // that is one of the eight; otherwise English.
 export function loadLocale(): Locale {
+  // The public language URLs (/lv/, /de/) name their language outright —
+  // a visitor who follows one gets that language, whatever is saved.
+  try {
+    const seg = window.location.pathname.split("/").filter(Boolean)[0];
+    if (seg === "lv" || seg === "de") return seg;
+  } catch {
+    // no location to read — fall through to the saved choice
+  }
   try {
     const saved = sessionStorage.getItem(LANG_KEY);
     if (isLocale(saved)) return saved;
