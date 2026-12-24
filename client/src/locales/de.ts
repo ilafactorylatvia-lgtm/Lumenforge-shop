@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 // Deutsch — „du“-Form, wie in den Etsy-Übersetzungen des Shops.
 export const de: Dict = {
   langSwitcherLabel: "Sprache",
+  pageTitle: "LumenForge — Personalisierte, tief gravierte Tiermarken",
 
   protoBar: "Echte Designs, dein Name ins Motiv gezeichnet — auf Bestellung gefertigt in Lettland.",
   heroTitle: "Ein Name, tief ins Metall geschnitten.",
@@ -338,6 +339,16 @@ export const de: Dict = {
   reviewsMetaTao: "Tao · über Etsy, September 2026",
   reviewsMetaTiia: "Tiia · über Etsy, November 2026",
   reviewsMetaNina: "Nina · über Etsy, Dezember 2026",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Designs im Detail",
+  designCardCta: "Designseite ansehen",
+  footExploreLabel: "Entdecken",
+  linkGuideSize: "Größenratgeber für Tiermarken",
+  linkGuideMetals: "Metalle im Vergleich",
+  linkShipping: "Versand & Lieferung",
+  linkReturns: "Rückgabe & Erstattung",
+  copyLink: "Design-Link kopieren",
+  copyLinkDone: "Link kopiert",
   footerTagline: "Tief gravierte Tiermarken · Handgefertigt in Lettland · Auch auf",
   footerAnd: "und",
   footContactLabel: "Kontakt",

@@ -7,6 +7,7 @@
 export const en = {
   // Language switcher
   langSwitcherLabel: "Language",
+  pageTitle: "LumenForge — Personalised deep-engraved pet ID tags",
 
   // Top strip + hero
   protoBar: "Real designs, your name drawn into the artwork — made to order in Latvia.",
@@ -365,6 +366,16 @@ export const en = {
   reviewsMetaNina: "Nina · via Etsy, December 2026",
 
   // Footer
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Designs in detail",
+  designCardCta: "See the design page",
+  footExploreLabel: "Explore",
+  linkGuideSize: "Tag size guide",
+  linkGuideMetals: "Metals compared",
+  linkShipping: "Shipping & delivery",
+  linkReturns: "Returns & refunds",
+  copyLink: "Copy design link",
+  copyLinkDone: "Link copied",
   footerTagline: "Deep-engraved pet tags · Handmade in Latvia · Also on",
   footerAnd: "and",
   footContactLabel: "Contact",

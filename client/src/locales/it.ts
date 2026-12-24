@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 // Italiano — tono e-commerce naturale, forma “tu”.
 export const it: Dict = {
   langSwitcherLabel: "Lingua",
+  pageTitle: "LumenForge — Medagliette per animali personalizzate, incise in profondità",
 
   protoBar: "Motivi veri, il nome del tuo animale disegnato nell'opera — realizzato su ordinazione in Lettonia.",
   heroTitle: "Un nome, inciso in profondità nel metallo.",
@@ -338,6 +339,16 @@ export const it: Dict = {
   reviewsMetaTao: "Tao · recensione Etsy, settembre 2026",
   reviewsMetaTiia: "Tiia · recensione Etsy, novembre 2026",
   reviewsMetaNina: "Nina · recensione Etsy, dicembre 2026",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "I design nel dettaglio",
+  designCardCta: "Vedi la pagina del design",
+  footExploreLabel: "Esplora",
+  linkGuideSize: "Guida alle misure",
+  linkGuideMetals: "Metalli a confronto",
+  linkShipping: "Spedizione e consegna",
+  linkReturns: "Resi e rimborsi",
+  copyLink: "Copia il link del design",
+  copyLinkDone: "Link copiato",
   footerTagline: "Medagliette per animali incise in profondità · Fatte a mano in Lettonia · Anche su",
   footerAnd: "e",
   footContactLabel: "Contatti",

@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 // Español — tono e-commerce natural, forma “tú”.
 export const es: Dict = {
   langSwitcherLabel: "Idioma",
+  pageTitle: "LumenForge — Placas para mascotas personalizadas, grabadas en profundidad",
 
   protoBar: "Diseños reales, el nombre de tu mascota dibujado en la obra — hecho por encargo en Letonia.",
   heroTitle: "Un nombre, grabado en profundidad en el metal.",
@@ -338,6 +339,16 @@ export const es: Dict = {
   reviewsMetaTao: "Tao · reseña de Etsy, septiembre de 2026",
   reviewsMetaTiia: "Tiia · reseña de Etsy, noviembre de 2026",
   reviewsMetaNina: "Nina · reseña de Etsy, diciembre de 2026",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Los diseños en detalle",
+  designCardCta: "Ver la página del diseño",
+  footExploreLabel: "Explorar",
+  linkGuideSize: "Guía de tamaños",
+  linkGuideMetals: "Metales comparados",
+  linkShipping: "Envío y entrega",
+  linkReturns: "Devoluciones y reembolsos",
+  copyLink: "Copiar el enlace del diseño",
+  copyLinkDone: "Enlace copiado",
   footerTagline: "Placas para mascotas grabadas en profundidad · Hechas a mano en Letonia · También en",
   footerAnd: "e",
   footContactLabel: "Contacto",

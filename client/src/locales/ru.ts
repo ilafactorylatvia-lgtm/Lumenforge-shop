@@ -4,6 +4,7 @@ import type { Dict } from "./en";
 // естественный тон электронной коммерции.
 export const ru: Dict = {
   langSwitcherLabel: "Язык",
+  pageTitle: "LumenForge — Персонализированные жетоны для питомцев с глубокой гравировкой",
 
   protoBar:
     "Настоящие дизайны, имя врисовано прямо в рисунок — изготавливаем на заказ в Латвии.",
@@ -344,6 +345,16 @@ export const ru: Dict = {
   reviewsMetaTao: "Tao · отзыв с Etsy, сентябрь 2026",
   reviewsMetaTiia: "Tiia · отзыв с Etsy, ноябрь 2026",
   reviewsMetaNina: "Nina · отзыв с Etsy, декабрь 2026",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Дизайны подробнее",
+  designCardCta: "Смотреть страницу дизайна",
+  footExploreLabel: "Разделы",
+  linkGuideSize: "Гид по размерам жетонов",
+  linkGuideMetals: "Сравнение металлов",
+  linkShipping: "Доставка",
+  linkReturns: "Возвраты и возмещение",
+  copyLink: "Копировать ссылку на дизайн",
+  copyLinkDone: "Ссылка скопирована",
   footerTagline: "Жетоны с глубокой гравировкой · Ручная работа в Латвии · Также на",
   footerAnd: "и",
   footContactLabel: "Контакты",

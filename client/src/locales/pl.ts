@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 // Polski — naturalny ton e-commerce.
 export const pl: Dict = {
   langSwitcherLabel: "Język",
+  pageTitle: "LumenForge — Personalizowane identyfikatory dla zwierząt, grawerowane głęboko",
 
   protoBar: "Prawdziwe wzory, imię Twojego zwierzaka wplecione w grafikę — wykonywane na zamówienie na Łotwie.",
   heroTitle: "Imię, wycięte głęboko w metalu.",
@@ -338,6 +339,16 @@ export const pl: Dict = {
   reviewsMetaTao: "Tao · opinia z Etsy, wrzesień 2026",
   reviewsMetaTiia: "Tiia · opinia z Etsy, listopad 2026",
   reviewsMetaNina: "Nina · opinia z Etsy, grudzień 2026",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Projekty w szczegółach",
+  designCardCta: "Zobacz stronę projektu",
+  footExploreLabel: "Odkryj",
+  linkGuideSize: "Przewodnik po rozmiarach",
+  linkGuideMetals: "Porównanie metali",
+  linkShipping: "Wysyłka i dostawa",
+  linkReturns: "Zwroty i refundacje",
+  copyLink: "Kopiuj link do projektu",
+  copyLinkDone: "Link skopiowany",
   footerTagline: "Identyfikatory dla zwierząt grawerowane w głąb · Ręcznie robione na Łotwie · Także na",
   footerAnd: "i",
   footContactLabel: "Kontakt",

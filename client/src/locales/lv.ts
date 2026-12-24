@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 // Latviešu — „tu“ forma, dabiskā e-komercijas tonī.
 export const lv: Dict = {
   langSwitcherLabel: "Valoda",
+  pageTitle: "LumenForge — Personalizēti, dziļi gravēti mājdzīvnieku žetoni",
 
   protoBar: "Īsti dizaini, tavs vārds iezīmēts mākslas darbā — izgatavots pēc pasūtījuma Latvijā.",
   heroTitle: "Vārds, dziļi iegravēts metālā.",
@@ -338,6 +339,16 @@ export const lv: Dict = {
   reviewsMetaTao: "Tao · atsauksme no Etsy, 2026. gada septembris",
   reviewsMetaTiia: "Tiia · atsauksme no Etsy, 2026. gada novembris",
   reviewsMetaNina: "Nina · atsauksme no Etsy, 2026. gada decembris",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Dizaini tuvāk",
+  designCardCta: "Skatīt dizaina lapu",
+  footExploreLabel: "Izpēti",
+  linkGuideSize: "Žetonu izmēru ceļvedis",
+  linkGuideMetals: "Metālu salīdzinājums",
+  linkShipping: "Piegāde",
+  linkReturns: "Atgriešana un atmaksa",
+  copyLink: "Kopēt dizaina saiti",
+  copyLinkDone: "Saite nokopēta",
   footerTagline: "Dziļi gravēti mājdzīvnieku žetoni · Roku darbs Latvijā · Arī vietnēs",
   footerAnd: "un",
   footContactLabel: "Kontakti",

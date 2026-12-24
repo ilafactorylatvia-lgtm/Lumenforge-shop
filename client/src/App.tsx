@@ -147,6 +147,27 @@ const DESIGN_SLUG_TO_ID: Record<string, string> = {
   raven: "frode",
   knotwork: "sigrid",
 };
+const DESIGN_ID_TO_SLUG: Record<string, string> = Object.fromEntries(
+  Object.entries(DESIGN_SLUG_TO_ID).map(([slug, id]) => [id, slug]),
+);
+
+// The three designs with their own landing pages, in the order the
+// homepage cards show them. The hrefs are the pages' canonical paths.
+const DESIGN_PAGE_CARDS = [
+  { id: "saga", href: "/designs/tree-of-life/" },
+  { id: "frode", href: "/designs/raven/" },
+  { id: "sigrid", href: "/designs/knotwork/" },
+] as const;
+
+// The public language addresses: seven of the shop's eight languages
+// live at their own URL (English at the root), and switching between
+// them is a navigation, so the address, the served page and the tab
+// title all agree. Russian has no public address — it stays a
+// session-only switch, like before.
+const PUBLIC_LOCALES = ["en", "lv", "de", "fr", "it", "es", "pl"] as const;
+const isPublicLocale = (l: Locale): boolean =>
+  (PUBLIC_LOCALES as readonly string[]).includes(l);
+const localePath = (l: Locale): string => (l === "en" ? "/" : `/${l}/`);
 
 // The generator deep link in this page's URL, validated against the
 // library, the price table and the metal list — an unknown value is
@@ -803,13 +824,16 @@ export function App() {
   }, []);
   // Language: restored from the session (or the browser language on a
   // first visit), persisted on every change, and mirrored onto the
-  // html lang attribute. All buyer-visible copy goes through t().
+  // html lang attribute and the tab title — the title follows the
+  // language even where no server page set it (the Russian switch and
+  // any in-app change). All buyer-visible copy goes through t().
   const [locale, setLocale] = useState<Locale>(loadLocale);
   const dict = DICTS[locale];
   const t: TranslateFn = (key, params) => translate(dict, key, params);
   useEffect(() => {
     saveLocale(locale);
     document.documentElement.lang = locale;
+    document.title = dict.pageTitle;
   }, [locale]);
   // Country names in the delivery pickers follow the chosen language.
   const regionNames = useMemo(() => {
@@ -1033,6 +1057,7 @@ export function App() {
   const [saveErr, setSaveErr] = useState("");
   const [saveDoneFor, setSaveDoneFor] = useState<number | null>(null);
   const [saveDesignsUrl, setSaveDesignsUrl] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
 
@@ -1772,20 +1797,75 @@ export function App() {
   // transit business days from today), from the same mirrored table.
   const estWindow = deliveryWindow(custCountry, locale);
 
+  // The current library variant as a generator deep link — the same
+  // ?design=&size=&metal= format the design landing pages link in
+  // with and readGeneratorLink reads back. Only the design, size and
+  // metal ever travel in a URL: never the pet's name, the phone
+  // number or the delivery address. Lettering and upload fronts have
+  // no deep-link form, so outside the library there is nothing to
+  // carry and the links stay bare.
+  const variantQuery =
+    mode === "library"
+      ? `?design=${DESIGN_ID_TO_SLUG[design] ?? design}&size=${size}&metal=${metal}`
+      : "";
+  // Switching between the public languages is a navigation to that
+  // language's own address, carrying the variant along; the server
+  // answers with that language's page, so a reload — or the link
+  // opened in another tab — stays in the chosen language.
+  const languageHref = (l: Locale): string =>
+    `${localePath(l)}${variantQuery}${variantQuery ? "#create" : ""}`;
+  // "Copy design link": the absolute deep link for this exact variant,
+  // on the current language's address (the root while Russian, which
+  // has no public address, is active).
+  const copyDesignLink = async () => {
+    const url = `${window.location.origin}${isPublicLocale(locale) ? localePath(locale) : "/"}?design=${DESIGN_ID_TO_SLUG[design] ?? design}&size=${size}&metal=${metal}#create`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Clipboard API refused (permissions, non-secure context): fall
+      // back to selecting a temporary field and copying from it.
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        // Nothing more to try — the button simply shows no tick.
+      }
+      ta.remove();
+    }
+    setLinkCopied(true);
+    window.setTimeout(() => setLinkCopied(false), 2500);
+  };
+
   return (
     <div>
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       <div className="langbar" role="group" aria-label={t("langSwitcherLabel")}>
-        {LOCALES.map((l) => (
-          <button
-            key={l}
-            type="button"
-            aria-pressed={l === locale}
-            onClick={() => setLocale(l)}
-          >
-            {l.toUpperCase()}
-          </button>
-        ))}
+        {LOCALES.map((l) =>
+          isPublicLocale(l) ? (
+            <a
+              key={l}
+              href={languageHref(l)}
+              hrefLang={l}
+              aria-current={l === locale ? "true" : undefined}
+            >
+              {l.toUpperCase()}
+            </a>
+          ) : (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={l === locale}
+              onClick={() => setLocale(l)}
+            >
+              {l.toUpperCase()}
+            </button>
+          ),
+        )}
       </div>
       <div className="proto">{t("protoBar")}</div>
 
@@ -2426,6 +2506,13 @@ export function App() {
                   <tr className="total"><td>{t("sumTotal")}</td><td className="r">{eur(grandTotal)}</td></tr>
                 </tbody>
               </table>
+              {mode === "library" && (
+                <p className="copy-link-row">
+                  <button type="button" className="copy-link" onClick={copyDesignLink}>
+                    {linkCopied ? t("copyLinkDone") : t("copyLink")}
+                  </button>
+                </p>
+              )}
             </div>
 
             {returnOrder?.status === "paid" ? (
@@ -2619,6 +2706,28 @@ export function App() {
         </section>
       </main>
 
+      <section className="design-pages">
+        <div className="wrap">
+          <h2>{t("designCardsTitle")}</h2>
+          <div className="design-cards">
+            {DESIGN_PAGE_CARDS.map((card) => {
+              const d = designOf(card.id);
+              return (
+                <a key={card.id} className="design-card" href={card.href}>
+                  <img
+                    src={d.photo}
+                    alt={t("altDesignPhoto", { name: d.name, example: d.sub })}
+                    loading="lazy"
+                  />
+                  <span className="design-card-name">{d.name}</span>
+                  <span className="design-card-cta">{t("designCardCta")}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <section className="story">
         <img src={collarImg} alt={t("altCollar")} />
         <div className="txt">
@@ -2671,6 +2780,13 @@ export function App() {
         <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">Etsy</a>{" "}
         {t("footerAnd")} Instagram @lumen_forgeeu
         <div className="foot-info">
+          <p>
+            <b>{t("footExploreLabel")}</b> —{" "}
+            <a href="/guides/tag-size/">{t("linkGuideSize")}</a> ·{" "}
+            <a href="/guides/metals/">{t("linkGuideMetals")}</a> ·{" "}
+            <a href="/shipping/">{t("linkShipping")}</a> ·{" "}
+            <a href="/returns/">{t("linkReturns")}</a>
+          </p>
           <p>
             <b>{t("footContactLabel")}</b> — {t("footContactText")}{" "}
             <a href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a>.

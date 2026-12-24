@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 // Français — vouvoiement.
 export const fr: Dict = {
   langSwitcherLabel: "Langue",
+  pageTitle: "LumenForge — Médailles pour animaux personnalisées, gravées en profondeur",
 
   protoBar: "De vrais motifs, le nom de votre animal dessiné dans l'œuvre — fabriqué sur commande en Lettonie.",
   heroTitle: "Un nom, gravé profondément dans le métal.",
@@ -338,6 +339,16 @@ export const fr: Dict = {
   reviewsMetaTao: "Tao · avis Etsy, septembre 2026",
   reviewsMetaTiia: "Tiia · avis Etsy, novembre 2026",
   reviewsMetaNina: "Nina · avis Etsy, décembre 2026",
+  // Design landing cards, footer page links, copy-link button
+  designCardsTitle: "Les designs en détail",
+  designCardCta: "Voir la page du design",
+  footExploreLabel: "Explorer",
+  linkGuideSize: "Guide des tailles",
+  linkGuideMetals: "Les métaux comparés",
+  linkShipping: "Expédition et livraison",
+  linkReturns: "Retours et remboursements",
+  copyLink: "Copier le lien du design",
+  copyLinkDone: "Lien copié",
   footerTagline: "Médailles pour animaux gravées en profondeur · Fait main en Lettonie · Aussi sur",
   footerAnd: "et",
   footContactLabel: "Contact",
