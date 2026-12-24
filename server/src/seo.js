@@ -1655,7 +1655,6 @@ function shippingBodyDe() {
         <tr><th>Ziel</th><th>Lieferpreis</th><th>Laufzeit (Latvijas Pasts)</th></tr>
 ${rows}
       </table>
-      <p>Innerhalb Lettlands ist die Lieferung ab einem Bestellwert von 75 € kostenlos.</p>
       <p>Etwaige Zollgebühren außerhalb der EU trägt der Käufer. Ist deine Marke innerhalb des oben genannten Zeitfensters nicht angekommen, schreib uns, und wir forschen bei der Post nach.</p>
       <p>Für Shopping-Plattformen: Der Katalog dieses Shops wird auch als <a href="/product-feed.xml">Google Merchant Center Produktfeed</a> veröffentlicht, erstellt aus denselben Preisen und derselben Liefertabelle wie diese Seite.</p>
       <h2>Weitere Designs &amp; Ratgeber</h2>
