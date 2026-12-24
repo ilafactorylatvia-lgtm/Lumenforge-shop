@@ -594,9 +594,14 @@ const MORE_LINKS = [
 
 // On the German home page, every link that has a German page points
 // at it: the two guides, shipping and returns all exist in German
-// (GUIDE_PAGES_DE and INFO_PAGES_DE below). The design pages and the
-// catalogue stay English, as everywhere else for now.
+// (GUIDE_PAGES_DE and INFO_PAGES_DE below), and so do the catalogue
+// and the design pages (DESIGN_PAGES_DE below, SEO diagnostics v5),
+// so the whole path from the German home page stays in German.
 const MORE_LINKS_DE = {
+  "/designs/tree-of-life/": ["/de/designs/tree-of-life/", "Lebensbaum Tiermarke"],
+  "/designs/raven/": ["/de/designs/raven/", "Raben Tiermarke"],
+  "/designs/knotwork/": ["/de/designs/knotwork/", "Keltische Knoten-Namensmarke"],
+  "/designs/": ["/de/designs/", "Alle 12 Designs ansehen"],
   "/guides/tag-size/": ["/de/guides/tag-size/", "Größenratgeber für Tiermarken"],
   "/guides/metals/": ["/de/guides/metals/", "Tiermarken-Metalle im Vergleich"],
   "/shipping/": ["/de/shipping/", "Versand & Lieferzeiten"],
@@ -677,13 +682,17 @@ ${faq}
 // design ids live in client/src/App.tsx (DESIGNS) and the mapping is
 // DESIGN_SLUG_TO_ID, mirrored in the client.
 //
-// The pages are English only in this phase, as the plan schedules the
-// other languages for days 31–60 — with one exception: the size guide
-// also exists in German at /de/guides/tag-size/ (GUIDE_PAGES_DE below),
-// because the German home page already linked to it. Unlike the home
-// pages these are pure content pages: the client bundle deliberately
-// does not mount on them (see main.tsx), so what the server sends is
-// what the visitor reads.
+// The pages started out English only in this phase, as the plan
+// schedules the other languages for days 31–60. German followed in
+// stages, each time because a German page already linked onwards:
+// first the size guide at /de/guides/tag-size/ (GUIDE_PAGES_DE below),
+// then the metals guide, shipping and returns, and finally the
+// catalogue and all twelve design pages at /de/designs/ and
+// /de/designs/<slug>/ (DESIGN_PAGES_DE below), so the whole German
+// path — home page, catalogue, design page, generator — stays in
+// German. Unlike the home pages these are pure content pages: the
+// client bundle deliberately does not mount on them (see main.tsx),
+// so what the server sends is what the visitor reads.
 // ---------------------------------------------------------------------------
 
 export const DESIGN_SLUG_TO_ID = {
@@ -705,6 +714,12 @@ const METAL_NAMES = {
   steel: "Stainless steel",
   brass: "Brass",
   copper: "Copper",
+};
+
+const METAL_NAMES_DE = {
+  steel: "Edelstahl",
+  brass: "Messing",
+  copper: "Kupfer",
 };
 
 // Shipping details for the structured data, built from the single
@@ -987,6 +1002,234 @@ const DESIGN_PAGES = [
   },
 ];
 
+// The twelve design pages in German (SEO diagnostics v5): full
+// translations of DESIGN_PAGES above — same facts, same prices, same
+// photos — in the shop's German voice (the informal "du" of the
+// German home page and guides). The design names are translated too
+// (Lebensbaum, Der Rabe, …), because the German pages are written for
+// German buyers throughout: title, breadcrumb, FAQ and the "more
+// designs" lists all use them. faqName is the name as it reads inside
+// a sentence, without its article. The generator deep links on these
+// pages point at /de/, so the path stays in German to the end.
+const DESIGN_PAGES_DE = [
+  {
+    slug: "tree-of-life",
+    designName: "Lebensbaum",
+    faqName: "Lebensbaum",
+    title: "Lebensbaum Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Lebensbaum-Design in der Vorschau an. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext ist inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Lebensbaum-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Lebensbaum-Motiv passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-tree-of-life.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Saga, graviert in einem Lebensbaum-Design",
+    cta: "Meine Lebensbaum-Marke in der Vorschau ansehen",
+    about: [
+      "Der Lebensbaum ist das Design, zu dem unsere eigene Werkstatt zuerst greift: Wurzeln und Äste in einem ununterbrochenen Kreis, und der Name deines Hundes ist in das Motiv selbst gesetzt — nicht darunter gestempelt. Die Beispielmarke oben trägt den Namen Saga, tief graviert, sodass die Schrift ins Metall geschnitten ist und am Halsband jahrelang lesbar bleibt.",
+      "Jede Lebensbaum-Marke beginnt als runde Scheibe aus 2 mm Metall. Der Faserlaser graviert das Design in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche; danach wird jede Marke von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer wird ohne Aufpreis auf die Rückseite graviert.",
+    ],
+  },
+  {
+    slug: "raven",
+    designName: "Der Rabe",
+    faqName: "Rabe",
+    title: "Raben Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Der Rabe“ in der Vorschau an — ein einzelner, markanter Rabe, tief graviert. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext ist inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Raben-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Raben-Motiv passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-raven.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Frode, graviert im Design „Der Rabe“",
+    cta: "Meine Raben-Marke in der Vorschau ansehen",
+    about: [
+      "Der Rabe ist ein einzelner, markanter Rabe — das Design auf der Beispielmarke oben, die den Namen Frode trägt. Es ist nicht dasselbe Design wie Odins Raben: Dort zeigen sich Odins zwei Botenraben gemeinsam, während Der Rabe einem Vogel die ganze Marke gibt, mit dem Namen deines Hundes in das Motiv um ihn herum gesetzt.",
+      "Jede Raben-Marke beginnt als runde Scheibe aus 2 mm Metall. Der Faserlaser graviert das Design in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche; danach wird jede Marke von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer wird ohne Aufpreis auf die Rückseite graviert.",
+    ],
+  },
+  {
+    slug: "knotwork",
+    designName: "Knotenwerk-Name",
+    faqName: "Knotenwerk",
+    title: "Keltische Knoten-Namensmarke mit individueller Gravur | LumenForge",
+    description:
+      "Der Name deines Hundes, eingewoben in keltisches Knotenwerk. Kurze und lange Namen im Design „Knotenwerk-Name“ in der Vorschau prüfen. Fünf Größen, drei Metalle, Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene keltische Knotenwerk-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Knotenwerk-Motiv passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-knotwork.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Sigrid, graviert in einem keltischen Knotenwerk-Design",
+    cta: "Meine Knotenwerk-Marke in der Vorschau ansehen",
+    about: [
+      "Im Design „Knotenwerk-Name“ ist die Schrift das Motiv: Der Name deines Hundes wird in ein ununterbrochenes keltisches Knotenband eingezogen, wie auf der Beispielmarke oben, die den Namen Sigrid trägt. Ein kurzer Name — Max, Rex, Luna — sitzt groß und markant im Band. Ein längerer Name wird etwas kleiner gesetzt, damit das Knotenwerk ununterbrochen bleibt, und die Vorschau zeigt dir genau, wie dein Name aussehen wird, bevor du bestellst.",
+      "Jede Knotenwerk-Marke beginnt als runde Scheibe aus 2 mm Metall. Der Faserlaser graviert das Design in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche; danach wird jede Marke von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer wird ohne Aufpreis auf die Rückseite graviert.",
+    ],
+  },
+  {
+    slug: "sword-runestones",
+    designName: "Schwert & Runensteine",
+    faqName: "Schwert & Runensteine",
+    title: "Schwert & Runensteine Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Schwert & Runensteine“ in der Vorschau an — ein aufrechtes Schwert zwischen zwei runenverzierten Steinen. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Tiermarke mit Schwert & Runensteinen",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Motiv „Schwert & Runensteine“ passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-ragnar.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Ragnar, graviert im Design „Schwert & Runensteine“",
+    cta: "Meine Marke „Schwert & Runensteine“ in der Vorschau ansehen",
+    about: [
+      "Ein aufrechtes Schwert steht zwischen zwei stehenden Steinen, jeder mit einer einzelnen Rune versehen, und Knotenwerk läuft wie Brandung um den Sockel — das Design „Schwert & Runensteine“ auf der Beispielmarke oben, die den Namen Ragnar trägt. Es ist die Marke für einen Hund, der seinen Platz behauptet: Schwert und Steine nehmen den oberen Teil der Scheibe ein, und der Name deines Hundes wird groß in das Motiv darunter gesetzt.",
+      "Jede Marke beginnt als runde Scheibe aus 2 mm Edelstahl, Messing oder Kupfer. Der Faserlaser schneidet das Design in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche, dann wird die Marke von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer kommt ohne Aufpreis auf die Rückseite.",
+    ],
+  },
+  {
+    slug: "snowflake",
+    designName: "Schneeflocke",
+    faqName: "Schneeflocke",
+    title: "Schneeflocken Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Schneeflocken-Design in der Vorschau an — eine einzelne Schneeflocke über Berggipfeln und Kiefernwald. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Schneeflocken-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Schneeflocken-Motiv passt, bevor du bestellst. Wir gravieren das Design tief in 2 mm Metall und vollenden jede Marke von Hand in unserer lettischen Werkstatt.",
+    image: "/design-photo-skadi.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Skaði, graviert in einem Schneeflocken-Design",
+    cta: "Meine Schneeflocken-Marke in der Vorschau ansehen",
+    about: [
+      "Eine große Schneeflocke hängt über einem Kamm aus Berggipfeln und Kiefern, gerahmt von Knotenwerk — das Schneeflocken-Design auf der Beispielmarke oben, die den Namen Skaði trägt, nach der nordischen Wintergöttin. Die sechs Arme der Flocke sind fein und geometrisch gezeichnet, sodass die Gravur wie in Metall geschnittener Frost wirkt; sie passt zu Hunden, die bei kaltem Wetter aufleben, und steht weißen oder grauen Fellen besonders gut.",
+      "Die Marke wird aus einer 2 mm starken Scheibe aus massivem Metall geschnitten — Edelstahl, Messing oder Kupfer — und der Faserlaser graviert die Schneeflocke in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche. Danach wird sie von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt, mit deiner Telefonnummer ohne Aufpreis auf der Rückseite.",
+    ],
+  },
+  {
+    slug: "longship",
+    designName: "Das Langschiff",
+    faqName: "Langschiff",
+    title: "Langschiff Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Das Langschiff“ in der Vorschau an — ein nordisches Langschiff unter gestreiftem Segel, Schilde entlang des Rumpfes. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Langschiff-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Langschiff-Motiv passt, bevor du bestellst. Wir gravieren das Design tief in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-ivar.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Ivar, graviert im Design „Das Langschiff“",
+    cta: "Meine Langschiff-Marke in der Vorschau ansehen",
+    about: [
+      "Ein Langschiff reitet oben auf der Scheibe — gestreiftes Segel gesetzt, ein Drachenkopf am Bug und eine Reihe runder Schilde entlang des Rumpfes — mit stilisierten Wellen darunter und Knotenwerk unter dem Schiff. Die Beispielmarke oben trägt den Namen Ivar, in großen Buchstaben unter das Schiff gesetzt. Es ist das Design für Hunde, die immer bereit sind, irgendwohin aufzubrechen: Reisende, Schwimmer und Hunde, die jeden Spaziergang als Seereise behandeln.",
+      "Aus einer runden 2-mm-Scheibe schneidet der Faserlaser das Langschiff in feinen Kreuzschraffur-Durchgängen tief ins Metall. Die fertige Marke wird dann von Hand geschliffen und poliert, bis sie ihr massives Aussehen bekommt, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt — mit deiner Telefonnummer ohne Aufpreis auf der Rückseite.",
+    ],
+  },
+  {
+    slug: "waves-compass",
+    designName: "Wellen & Kompass",
+    faqName: "Wellen & Kompass",
+    title: "Wellen & Kompass Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Wellen & Kompass“ in der Vorschau an — geschwungene Wellen, die sich um einen Kompassstern erheben. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Tiermarke mit Wellen & Kompass",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Motiv „Wellen & Kompass“ passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-milo.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Milo, graviert im Design „Wellen & Kompass“",
+    cta: "Meine Marke „Wellen & Kompass“ in der Vorschau ansehen",
+    about: [
+      "Zwei geschwungene Wellen erheben sich um einen achtzackigen Kompassstern, und der Name deines Hundes sitzt in der Dünung darunter — das Design „Wellen & Kompass“ auf der Beispielmarke oben, die den Namen Milo trägt. Es ist das eine Design in der Bibliothek, das zum Meeresthema gehört statt zum nordischen: gemacht für Strandhunde, Bootshunde und jeden Hund, der zuerst ins Wasser geht und später Fragen stellt.",
+      "Die Marke beginnt als 2 mm starke Scheibe aus massivem Metall. In der Werkstatt graviert der Faserlaser die Wellen in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche; die Marke wird dann von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer wird ohne Aufpreis auf die Rückseite graviert.",
+    ],
+  },
+  {
+    slug: "mjolnir",
+    designName: "Mjölnir & Gipfel",
+    faqName: "Mjölnir & Gipfel",
+    title: "Mjölnir & Gipfel Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Mjölnir & Gipfel“ in der Vorschau an — Thors Hammer und Blitze über Berggipfeln. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Mjölnir-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Motiv „Mjölnir & Gipfel“ passt, bevor du bestellst. Wir gravieren das Design tief in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-thor.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Thor, graviert im Design „Mjölnir & Gipfel“",
+    cta: "Meine Mjölnir-Marke in der Vorschau ansehen",
+    about: [
+      "Thors Hammer hängt oben auf der Scheibe, mit einem Blitz, der auf jeder Seite herabfährt, einer Kette nackter Gipfel am unteren Rand und einem Knotenring um den Rand — das Design „Mjölnir & Gipfel“ auf der Beispielmarke oben, die den Namen Thor in schweren Knotenbuchstaben über die Mitte trägt. Ein großes Design für eine große Präsenz: Es passt zu starken Hunden, lauten Hunden und Hunden, die nach Donner benannt sind.",
+      "Jede Marke wird einzeln aus einer runden 2-mm-Metallscheibe gefertigt. Der Faserlaser schneidet Mjölnir und die Gipfel in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche, und nach der Gravur wird die Marke von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer kommt ohne Aufpreis auf die Rückseite.",
+    ],
+  },
+  {
+    slug: "odins-ravens",
+    designName: "Odins Raben",
+    faqName: "Odins Raben",
+    title: "Odins Raben Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Odins Raben“ in der Vorschau an — Odins zwei Raben über dichtem Knotenwerk. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Odins-Raben-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Motiv „Odins Raben“ passt, bevor du bestellst. Wir gravieren das Design tief in 2 mm Metall und vollenden jede Marke von Hand in unserer lettischen Werkstatt.",
+    image: "/design-photo-odin.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Odin, graviert im Design „Odins Raben“",
+    cta: "Meine Odins-Raben-Marke in der Vorschau ansehen",
+    about: [
+      "Zwei Raben breiten oben auf der Scheibe ihre Flügel aus — Huginn und Muninn, Odins Boten — über einem Feld aus dichtem Knotenwerk mit einer Speerspitze darunter und Runen, die in das Muster eingearbeitet sind. Die Beispielmarke oben trägt den Namen Odin, in das Knotenwerk selbst eingewoben. Beachte: Dies ist ein anderes Design als Der Rabe, der einen einzelnen Vogel zeigt; Odins Raben ist das vollere, kunstvollere der beiden und entfaltet sich am besten in den größeren Größen, wo das Knotenwerk Raum zum Atmen hat.",
+      "Jede Marke beginnt als runde Scheibe aus 2 mm Edelstahl, Messing oder Kupfer. Der Faserlaser graviert die Raben und das Knotenwerk in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche; die Marke wird dann von Hand vollendet — geschliffen und poliert —, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt, mit deiner Telefonnummer ohne Aufpreis auf der Rückseite.",
+    ],
+  },
+  {
+    slug: "bear",
+    designName: "Der Bär",
+    faqName: "Bär",
+    title: "Bären Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Der Bär“ in der Vorschau an — ein Bärentatzenabdruck und gekreuzte Äxte um markante Knotenbuchstaben. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Bären-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Bären-Motiv passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-bjorn.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Björn, graviert in einem Bären-Design",
+    cta: "Meine Bären-Marke in der Vorschau ansehen",
+    about: [
+      "Das Bären-Design lässt das Metall weitgehend frei und die Schrift die Arbeit machen: der Name deines Hundes in großen, mit Knotenwerk gefüllten Buchstaben, ein Bärentatzenabdruck darüber und zwei gekreuzte Äxte darunter, mit einzelnen Runen um den Rand verteilt. Die Beispielmarke oben trägt den Namen Björn — Schwedisch für Bär. Weil das Layout offen und markant ist, ist dies eines der am klarsten lesbaren Designs in den kleinen Größen und eine natürliche Wahl für kräftige, gutmütige Hunde.",
+      "Die Marke ist eine 2 mm starke Scheibe aus massivem Metall, mit einem Faserlaser in feinen Kreuzschraffur-Durchgängen tief graviert und in unserer lettischen Werkstatt von Hand vollendet — geschliffen und poliert. Sie kommt mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt an, und deine Telefonnummer wird ohne Aufpreis auf die Rückseite graviert.",
+    ],
+  },
+  {
+    slug: "falcon",
+    designName: "Der Falke",
+    faqName: "Falke",
+    title: "Falken Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Der Falke“ in der Vorschau an — ein Falke mit ausgebreiteten Flügeln in einem Ring aus Runen. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Falken-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Falken-Motiv passt, bevor du bestellst. Wir gravieren das Design tief in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-freya.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Freya, graviert in einem Falken-Design",
+    cta: "Meine Falken-Marke in der Vorschau ansehen",
+    about: [
+      "Ein Falke mit weit ausgebreiteten Flügeln krönt die Scheibe — Freyjas Federkleid, in den alten Geschichten — mit einem Halbmond und Stern unter dem Namen und einem vollen Ring aus Runen um den Rand. Die Beispielmarke oben trägt den Namen Freya in Knotenbuchstaben. Es ist das anmutigste Design der nordischen Kollektion: eine gute Wahl für elegante, schnelle Hunde und für Windhunde, die aussehen, als könnten sie fliegen.",
+      "Aus einer runden 2-mm-Scheibe schneidet der Faserlaser den Falken in feinen Kreuzschraffur-Durchgängen tief ins Metall. Nach der Gravur wird jede Marke von Hand geschliffen und poliert, bis sie ihr massives, fertiges Aussehen bekommt, dann mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt. Deine Telefonnummer wird ohne Aufpreis auf die Rückseite graviert.",
+    ],
+  },
+  {
+    slug: "moon",
+    designName: "Der Mond",
+    faqName: "Mond",
+    title: "Mond Tiermarke mit individueller Gravur | LumenForge",
+    description:
+      "Sieh dir den Namen deines Hundes im Design „Der Mond“ in der Vorschau an — ein Halbmond und Sterne, gerahmt von gefiederten Flügeln. Edelstahl, Messing oder Kupfer in fünf Größen. Rückseitentext inklusive. Gefertigt in Lettland.",
+    h1: "Gestalte deine eigene Mond-Tiermarke",
+    intro:
+      "Sieh dir an, wie der Name deines Hundes in das Mond-Motiv passt, bevor du bestellst. Wir gravieren dein gewähltes Design in 2 mm Metall und vollenden jede Marke von Hand in Lettland.",
+    image: "/design-photo-luna.jpg",
+    imageAlt: "Runde Tiermarke aus Stahl mit dem Namen Luna, graviert in einem Mond-Design",
+    cta: "Meine Mond-Marke in der Vorschau ansehen",
+    about: [
+      "Ein Halbmond und kleine Sterne hängen über dem Namen, und zwei große gefiederte Flügel rahmen die Scheibe auf beiden Seiten, mit einem Knotenband und einer Reihe Runen darunter — das Mond-Design auf der Beispielmarke oben, die den Namen Luna trägt. Es ist das ruhigste Design der Bibliothek: gemacht für Nachteulen, sanfte Hunde und die vielen Hunde, die tatsächlich Luna heißen und deren Name mehr verdient als schlichte Schrift.",
+      "Die Marke beginnt als runde Scheibe aus 2 mm Edelstahl, Messing oder Kupfer, und der Faserlaser graviert Mond und Flügel in feinen Kreuzschraffur-Durchgängen tief in die Oberfläche. Nach der Gravur wird sie von Hand geschliffen und poliert, mit einem Spaltring versehen und in einer Metall-Geschenkdose verpackt, mit deiner Telefonnummer ohne Aufpreis auf der Rückseite.",
+    ],
+  },
+];
+
 const GUIDE_PAGES = [
   {
     slug: "tag-size",
@@ -1131,6 +1374,12 @@ function variantUrl(slug, sizeMm, metal) {
   return `${BASE_URL}/?design=${slug}&size=${sizeMm}&metal=${metal}`;
 }
 
+// The same deep link for a German design page: the generator opens
+// at /de/, so the buyer stays in German to the end of the path.
+function variantUrlDe(slug, sizeMm, metal) {
+  return `${BASE_URL}/de/?design=${slug}&size=${sizeMm}&metal=${metal}`;
+}
+
 // The design pages' FAQ, written from the same shop facts as the home
 // pages. One array feeds both the visible FAQ section in designBody and
 // the FAQPage JSON-LD, so the structured data always matches what the
@@ -1153,6 +1402,30 @@ function designFaq(page) {
     [
       "Can I preview my dog's name in this design before ordering?",
       `Yes — the generator preview shows your dog's actual name set into the ${name} artwork at the size and metal you pick, before you order. Check every letter there, accents included.`,
+    ],
+  ];
+}
+
+// The design pages' FAQ in German: the same four facts as designFaq,
+// translated. One array feeds both the visible FAQ section in
+// designBodyDe and the FAQPage JSON-LD in designJsonLdDe.
+function designFaqDe(page) {
+  return [
+    [
+      `Was kostet eine Tiermarke im Design ${page.faqName}?`,
+      "Der Preis hängt von der Größe ab: 20 mm €27, 25 mm €30, 30 mm €33, 35 mm €41, 40 mm €43 — gleich für Edelstahl, Messing und Kupfer.",
+    ],
+    [
+      "Ist die Telefonnummer auf der Rückseite inklusive?",
+      "Ja. Die Gravur von Text und Telefonnummer auf der Rückseite ist ohne Aufpreis inklusive. Ein zweites Design auf der Rückseite kostet stattdessen +50 % des Markenpreises.",
+    ],
+    [
+      "Wie lange dauert es, und was kostet der Versand?",
+      "Jede Marke wird in 2–3 Werktagen auf Bestellung gefertigt und dann mit Sendungsverfolgung verschickt. Versand: Lettland €5.90, EU €9.70, Vereinigtes Königreich & Norwegen €9.90, USA und Rest der Welt €20.00.",
+    ],
+    [
+      "Kann ich den Namen meines Hundes vor der Bestellung in diesem Design sehen?",
+      `Ja — die Generator-Vorschau zeigt den echten Namen deines Hundes im Design ${page.faqName} in der Größe und dem Metall deiner Wahl, bevor du bestellst. Prüfe dort jeden Buchstaben, Akzente inklusive.`,
     ],
   ];
 }
@@ -1202,7 +1475,101 @@ function designJsonLd(page) {
       acceptedAnswer: { "@type": "Answer", text: a },
     })),
   };
-  return [group, faqPage]
+  // Same trail as the visible breadcrumb above the H1
+  // (designBreadcrumb), in Google's BreadcrumbList form.
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${BASE_URL}/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "All Designs",
+        item: `${BASE_URL}/designs/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: page.designName,
+        item: `${BASE_URL}/designs/${page.slug}/`,
+      },
+    ],
+  };
+  return [group, faqPage, breadcrumb]
+    .map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`)
+    .join("\n    ");
+}
+
+// The structured data for a German design page: the same
+// ProductGroup (same variants, same prices from pricing.js), the
+// German FAQ and the German breadcrumb — every URL the /de/ one, and
+// the offers deep-link into the German generator.
+function designJsonLdDe(page) {
+  const designId = DESIGN_SLUG_TO_ID[page.slug];
+  const group = {
+    "@context": "https://schema.org",
+    "@type": "ProductGroup",
+    name: `${page.designName} personalisierte Tiermarke`,
+    description: page.description,
+    url: `${BASE_URL}/de/designs/${page.slug}/`,
+    inLanguage: "de",
+    productGroupID: designId,
+    brand: { "@type": "Brand", name: "LumenForge" },
+    variesBy: ["size", "material"],
+    hasVariant: SIZES.flatMap(([mm, eur]) =>
+      Object.entries(METAL_NAMES_DE).map(([metal, metalName]) => ({
+        "@type": "Product",
+        name: `${page.designName} Tiermarke — ${mm} mm, ${metalName}`,
+        description: page.description,
+        image: `${BASE_URL}${page.image}`,
+        material: METAL_NAMES[metal],
+        size: `${mm} mm`,
+        offers: {
+          "@type": "Offer",
+          url: variantUrlDe(page.slug, mm, metal),
+          priceCurrency: "EUR",
+          price: eur.toFixed(2),
+          availability: "https://schema.org/InStock",
+          shippingDetails: SHIPPING_DETAILS,
+          hasMerchantReturnPolicy: RETURN_POLICY,
+        },
+      })),
+    ),
+  };
+  const faqPage = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: "de",
+    mainEntity: designFaqDe(page).map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+  // Same trail as the visible breadcrumb above the H1
+  // (designBreadcrumbDe), in Google's BreadcrumbList form, with the
+  // German addresses.
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Start", item: `${BASE_URL}/de/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Alle Designs",
+        item: `${BASE_URL}/de/designs/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: page.designName,
+        item: `${BASE_URL}/de/designs/${page.slug}/`,
+      },
+    ],
+  };
+  return [group, faqPage, breadcrumb]
     .map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`)
     .join("\n    ");
 }
@@ -1275,7 +1642,26 @@ function germanOthers(currentDePath) {
   return otherLinks(enPath, {
     href: "/de/",
     text: "Gestalte deine eigene Tiermarke",
-  }).map(([href, text]) => MORE_LINKS_DE[href] ?? [href, text]);
+  }).map(([href, text]) => {
+    if (MORE_LINKS_DE[href]) return MORE_LINKS_DE[href];
+    // A design page link: point it at the German design page, with
+    // the design's German name as the anchor text.
+    const designMatch = href.match(/^\/designs\/([a-z0-9-]+)\/$/);
+    if (designMatch) {
+      const de = DESIGN_PAGES_DE.find((d) => d.slug === designMatch[1]);
+      if (de) return [href.replace("/designs/", "/de/designs/"), `${de.designName} Tiermarke`];
+    }
+    return [href, text];
+  });
+}
+
+// Breadcrumb trail for a design page (SEO diagnostics v5): the
+// design pages linked to each other and to the guides, but none of
+// them linked back to the catalogue, so /designs/ was reachable
+// only from the home page. The visible trail above the H1 and the
+// BreadcrumbList JSON-LD below carry the same three steps.
+function designBreadcrumb(page) {
+  return `      <nav aria-label="Breadcrumb"><p><a href="/">Home</a> → <a href="/designs/">All Designs</a> → <span aria-current="page">${esc(page.designName)}</span></p></nav>`;
 }
 
 function designBody(page) {
@@ -1298,7 +1684,7 @@ function designBody(page) {
     .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
     .join("\n");
   return `<div id="seo-content" ${CONTENT_STYLE}>
-      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+${designBreadcrumb(page)}
       <h1>${esc(page.h1)}</h1>
       <p>${esc(page.intro)}</p>
       <img src="${page.image}" alt="${esc(page.imageAlt)}" style="max-width:100%;height:auto" />
@@ -1317,6 +1703,58 @@ ${rows}
 ${faq}
       </dl>
       <h2>More designs &amp; guides</h2>
+      <ul>
+${others}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+// The breadcrumb trail for a German design page: the same three
+// steps as designBreadcrumb, in German, with the German addresses.
+function designBreadcrumbDe(page) {
+  return `      <nav aria-label="Brotkrumen"><p><a href="/de/">Start</a> → <a href="/de/designs/">Alle Designs</a> → <span aria-current="page">${esc(page.designName)}</span></p></nav>`;
+}
+
+function designBodyDe(page) {
+  const rows = SIZES.map(([mm, eur]) => {
+    const links = Object.entries(METAL_NAMES_DE)
+      .map(
+        ([metal, metalName]) =>
+          `<a href="/de/?design=${page.slug}&amp;size=${mm}&amp;metal=${metal}#create">${esc(metalName)}</a>`,
+      )
+      .join(" · ");
+    return `        <tr><td>${mm} mm</td><td>€${eur}</td><td>${links}</td></tr>`;
+  }).join("\n");
+  const about = page.about.map((p) => `      <p>${esc(p)}</p>`).join("\n");
+  const faq = designFaqDe(page)
+    .map(
+      ([q, a]) => `        <dt>${esc(q)}</dt>\n        <dd>${esc(a)}</dd>`,
+    )
+    .join("\n");
+  const others = germanOthers(`/de/designs/${page.slug}/`)
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+${designBreadcrumbDe(page)}
+      <h1>${esc(page.h1)}</h1>
+      <p>${esc(page.intro)}</p>
+      <img src="${page.image}" alt="${esc(page.imageAlt)}" style="max-width:100%;height:auto" />
+      <p><a href="/de/?design=${page.slug}#create">${esc(page.cta)}</a></p>
+      <h2>Über dieses Design</h2>
+${about}
+      <h2>Größen &amp; Preise</h2>
+      <p>Der Preis hängt nur von der Größe ab — Edelstahl, Messing und Kupfer kosten gleich viel. Wähle ein Metall, um den Generator mit genau dieser Variante zu öffnen:</p>
+      <table>
+        <tr><th>Größe</th><th>Preis</th><th>Vorschau in</th></tr>
+${rows}
+      </table>
+      <p>Die Gravur von Rückseitentext und Telefonnummer ist ohne Aufpreis inklusive. Jede Marke wird in 2–3 Werktagen in Lettland auf Bestellung gefertigt und mit Sendungsverfolgung verschickt.</p>
+      <h2>Häufige Fragen</h2>
+      <dl>
+${faq}
+      </dl>
+      <h2>Weitere Designs &amp; Ratgeber</h2>
       <ul>
 ${others}
       </ul>
@@ -1348,13 +1786,37 @@ ${others}
     </div>`;
 }
 
-export function renderDesignPage(templateHtml, slug) {
+// The hreflang pair for a design page: the English page is the
+// x-default, the German page its translation.
+function designAlternates(slug) {
+  return [
+    ["en", `${BASE_URL}/designs/${slug}/`],
+    ["de", `${BASE_URL}/de/designs/${slug}/`],
+    ["x-default", `${BASE_URL}/designs/${slug}/`],
+  ];
+}
+
+export function renderDesignPage(templateHtml, slug, locale = "en") {
+  if (locale === "de") {
+    const page = DESIGN_PAGES_DE.find((d) => d.slug === slug);
+    if (!page) return null;
+    return contentShell(templateHtml, {
+      title: page.title,
+      description: page.description,
+      canonical: `${BASE_URL}/de/designs/${page.slug}/`,
+      lang: "de",
+      alternates: designAlternates(page.slug),
+      ldJson: designJsonLdDe(page),
+      body: designBodyDe(page),
+    });
+  }
   const page = DESIGN_PAGES.find((d) => d.slug === slug);
   if (!page) return null;
   return contentShell(templateHtml, {
     title: page.title,
     description: page.description,
     canonical: `${BASE_URL}/designs/${page.slug}/`,
+    alternates: designAlternates(page.slug),
     ldJson: designJsonLd(page),
     body: designBody(page),
   });
@@ -1364,9 +1826,10 @@ export function renderDesignPage(templateHtml, slug) {
 // The design catalogue at /designs/ (SEO diagnostics v4): the home
 // page cards link to only three design pages, so the catalogue is
 // the one page that lists all twelve — photo, name and a link to
-// each design's own page. English only, like the design pages
-// themselves. Note the customer's saved-designs page lives at
-// /designs without the trailing slash (a client route); the
+// each design's own page. The German catalogue at /de/designs/
+// (CATALOGUE_PAGE_DE below) followed with the German design pages
+// (SEO diagnostics v5). Note the customer's saved-designs page lives
+// at /designs without the trailing slash (a client route); the
 // catalogue is /designs/ and the two never collide.
 // ---------------------------------------------------------------------------
 
@@ -1423,11 +1886,89 @@ ${more}
     </div>`;
 }
 
-export function renderDesignCataloguePage(templateHtml) {
+// The catalogue in German: the same twelve cards, with the German
+// design names and descriptions, linking to the German design pages.
+const CATALOGUE_PAGE_DE = {
+  title: "Tiermarken-Designs | LumenForge",
+  description:
+    "Alle zwölf LumenForge Tiermarken-Designs — tief graviert in Edelstahl, Messing oder Kupfer in fünf Größen von 20 bis 40 mm. Sieh dir den Namen deines Tieres in jedem Design in der Vorschau an, bevor du bestellst.",
+  h1: "Tiermarken-Designs",
+  intro:
+    "Zwölf Designs, eine Werkstatt. Jedes Design wird tief in 2 mm Edelstahl, Messing oder Kupfer graviert, mit dem Namen deines Tieres in das Motiv auf der Vorderseite gesetzt und deiner Telefonnummer auf der Rückseite. Öffne ein Design, um es aus der Nähe zu sehen, seine Größen und Preise zu prüfen und den Namen deines Tieres darin in der Vorschau zu sehen.",
+};
+
+function catalogueJsonLdDe() {
+  const list = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: CATALOGUE_PAGE_DE.h1,
+    description: CATALOGUE_PAGE_DE.description,
+    inLanguage: "de",
+    itemListElement: DESIGN_PAGES_DE.map((d, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${BASE_URL}/de/designs/${d.slug}/`,
+      name: `${d.designName} Tiermarke`,
+    })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify(list)}</script>`;
+}
+
+function catalogueBodyDe() {
+  const cards = DESIGN_PAGES_DE.map((d) => {
+    const id = DESIGN_SLUG_TO_ID[d.slug];
+    return `      <li>
+        <a href="/de/designs/${d.slug}/"><img src="/design-photo-${id}.jpg" alt="${esc(d.imageAlt)}" style="max-width:100%;height:auto" /></a>
+        <h2><a href="/de/designs/${d.slug}/">${esc(d.designName)}</a></h2>
+        <p>${esc(d.description)}</p>
+      </li>`;
+  }).join("\n");
+  const more = germanOthers("/de/designs/")
+    .filter(([href]) => !href.startsWith("/designs/") && !href.startsWith("/de/designs/"))
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/de/">Gestalte deine eigene Tiermarke</a></p>
+      <h1>${esc(CATALOGUE_PAGE_DE.h1)}</h1>
+      <p>${esc(CATALOGUE_PAGE_DE.intro)}</p>
+      <ul style="list-style:none;padding:0">
+${cards}
+      </ul>
+      <h2>Ratgeber &amp; Shop-Informationen</h2>
+      <ul>
+${more}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+// The hreflang pair for the catalogue: the English page is the
+// x-default, the German page its translation.
+function catalogueAlternates() {
+  return [
+    ["en", `${BASE_URL}/designs/`],
+    ["de", `${BASE_URL}/de/designs/`],
+    ["x-default", `${BASE_URL}/designs/`],
+  ];
+}
+
+export function renderDesignCataloguePage(templateHtml, locale = "en") {
+  if (locale === "de") {
+    return contentShell(templateHtml, {
+      title: CATALOGUE_PAGE_DE.title,
+      description: CATALOGUE_PAGE_DE.description,
+      canonical: `${BASE_URL}/de/designs/`,
+      lang: "de",
+      alternates: catalogueAlternates(),
+      ldJson: catalogueJsonLdDe(),
+      body: catalogueBodyDe(),
+    });
+  }
   return contentShell(templateHtml, {
     title: CATALOGUE_PAGE.title,
     description: CATALOGUE_PAGE.description,
     canonical: `${BASE_URL}/designs/`,
+    alternates: catalogueAlternates(),
     ldJson: catalogueJsonLd(),
     body: catalogueBody(),
   });

@@ -90,6 +90,14 @@ if (fs.existsSync(config.clientDist)) {
   // twelve design pages in one list. The customer's saved-designs
   // page is /designs without the slash and stays a client route.
   app.get("/designs/", seoContent((t) => renderDesignCataloguePage(t)));
+  // The catalogue and the design pages in German (SEO diagnostics
+  // v5): /de/designs/ and /de/designs/<slug>/, following the
+  // /de/guides/ pattern. Unknown slugs are a plain 404.
+  app.get(
+    "/de/designs/:slug/",
+    seoContent((t, slug) => renderDesignPage(t, slug, "de")),
+  );
+  app.get("/de/designs/", seoContent((t) => renderDesignCataloguePage(t, "de")));
   app.get("/guides/:slug/", seoContent(renderGuidePage));
   // The size guide in German (SEO diagnostics v3): /de/guides/<slug>/.
   // Only the slugs translated in seo.js resolve; the rest are a 404.
@@ -97,8 +105,9 @@ if (fs.existsSync(config.clientDist)) {
     "/de/guides/:slug/",
     seoContent((t, slug) => renderGuidePage(t, slug, "de")),
   );
-  app.get(["/designs/:slug", "/guides/:slug", "/de/guides/:slug"], (req, res) =>
-    res.redirect(301, `${req.path}/`),
+  app.get(
+    ["/designs/:slug", "/de/designs/:slug", "/guides/:slug", "/de/guides/:slug", "/de/designs"],
+    (req, res) => res.redirect(301, `${req.path}/`),
   );
   // Shop information pages: /shipping/ and /returns/, prerendered the
   // same way (numbers from pricing.js, via seo.js).
