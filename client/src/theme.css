@@ -1,6 +1,49 @@
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
 
+/* Self-hosted webfonts (performance round 2). The families used to come
+   from Google Fonts: its stylesheet was render-blocking (~780 ms in
+   Lighthouse's render-blocking audit) and the font files only started
+   downloading once the app first painted text in them, so on a slow
+   connection the hero text swapped fonts after first paint. The files
+   are the same variable fonts Google serves (Cinzel wght 400–900,
+   Public Sans wght 100–900, latin + latin-ext subsets), served from
+   /fonts/ and preloaded from the document head, so they are in cache
+   before the app renders. The vietnamese subset is not carried: no
+   shop language needs it. */
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/cinzel-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/cinzel-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/public-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/public-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
   --text-xs: 12px; --text-xs--line-height: 16px;
   --text-sm: 14px; --text-sm--line-height: 20px;
@@ -62,7 +105,7 @@ h1,h2,h3,.serif{font-family:Cinzel,serif;font-weight:600;letter-spacing:.02em;ma
 .cta:hover{background:var(--gold2)}
 .cta:disabled{opacity:.45;cursor:not-allowed}
 .trust{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line);min-height:68px}
-@media(max-width:400px){ .trust{min-height:125px} }
+@media(max-width:411px){ .trust{min-height:125px} }
 .trust b{font-family:Cinzel,serif;font-size:20px;color:var(--ink);display:block;line-height:1.1}
 .trust span{font-size:12.5px;color:var(--faint);letter-spacing:.03em}
 .hero-img{display:block;width:100%;height:340px}

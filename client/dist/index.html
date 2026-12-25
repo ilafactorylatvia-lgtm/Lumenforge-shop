@@ -5,21 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <!-- Webfonts via <link>, not a CSS @import: the browser discovers
-         them with the document and fetches the font CSS in parallel
-         with the app bundle's stylesheet, instead of only after that
-         stylesheet has downloaded and been parsed (the @import chain
-         was the bulk of the homepage's render-blocking time, and the
-         late font swap moved the hero's trust figures). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
-    />
+    <!-- Webfonts are self-hosted (performance round 2): the @font-face
+         rules live in the app stylesheet (theme.css) and the font files
+         in /fonts/. Google Fonts' stylesheet was render-blocking and
+         its files only started downloading at first text paint, so the
+         hero swapped fonts late on slow connections. Preloading the
+         four files (two families × latin/latin-ext variable fonts)
+         puts them in cache before the app bundle renders. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cinzel-latin.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cinzel-latin-ext.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/public-sans-latin.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/public-sans-latin-ext.woff2" />
     <title>LumenForge — Personalised deep-engraved pet ID tags</title>
-    <script type="module" crossorigin src="/assets/index-DGCb1asR.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BqEhaBsZ.css">
+    <script type="module" crossorigin src="/assets/index-BXNA68il.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DyQbTgbf.css">
   </head>
   <body>
     <div id="root"></div>

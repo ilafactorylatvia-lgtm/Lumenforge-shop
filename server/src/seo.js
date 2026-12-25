@@ -631,6 +631,15 @@ function staticBody(page) {
   const moreLinks = MORE_LINKS.map(([href, text]) =>
     page.lang === "de" && MORE_LINKS_DE[href] ? MORE_LINKS_DE[href] : [href, text],
   );
+  // The picture below is the shop's hero photo, not the og-tag photo
+  // (performance round 2): this prerendered block is what paints first,
+  // and its image is the page's LCP candidate. The og-tag <img> was
+  // loading="lazy", so Lighthouse flagged the LCP resource as lazily
+  // loaded and its paint waited behind the app bundle; the hero image
+  // is already preloaded in the head (see the preload in
+  // renderSeoPage), so using it here — eager, fetchpriority="high" —
+  // makes the LCP paint as soon as the stylesheets arrive, and the
+  // app hero that replaces this block shows the same photo.
   return `<div id="seo-content" style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917">
       <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
       <h1>${esc(page.h1)}</h1>
@@ -638,7 +647,7 @@ function staticBody(page) {
       <p>${esc(page.lead)}</p>
       <p>${esc(page.heroLine)}</p>
       <p><a href="#create">${esc(page.cta)}</a></p>
-      <picture><source type="image/avif" srcset="/img/og-tag-480.avif 480w, /img/og-tag-768.avif 768w" sizes="(max-width: 46rem) 92vw, 44rem" /><source type="image/webp" srcset="/img/og-tag-480.webp 480w, /img/og-tag-768.webp 768w" sizes="(max-width: 46rem) 92vw, 44rem" /><img src="/og-tag.jpg" alt="${esc(page.h1)}" width="1200" height="1200" loading="lazy" decoding="async" style="max-width:100%;height:auto;aspect-ratio:1/1" /></picture>
+      <picture><source type="image/avif" srcset="/img/hero-480.avif 480w, /img/hero-768.avif 768w, /img/hero-1200.avif 1200w, /img/hero-1600.avif 1600w" sizes="(max-width: 46rem) 92vw, 44rem" /><source type="image/webp" srcset="/img/hero-480.webp 480w, /img/hero-768.webp 768w, /img/hero-1200.webp 1200w, /img/hero-1600.webp 1600w" sizes="(max-width: 46rem) 92vw, 44rem" /><img src="/img/hero-768.jpg" alt="${esc(page.h1)}" width="1200" height="1200" loading="eager" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;aspect-ratio:1/1" /></picture>
       <h2>${esc(page.factsTitle)}</h2>
       <ul>
 ${facts}
