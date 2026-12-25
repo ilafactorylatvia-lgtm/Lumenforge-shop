@@ -26,33 +26,54 @@ function SafeAreaTopScrim(_props: { backgroundColor?: string }) {
   return null;
 }
 
-import heroImg from "./assets/hero.jpg";
-import sizesImg from "./assets/sizes.jpg";
-import collarImg from "./assets/collar.jpg";
-import dFrode from "./assets/d-frode.jpg";
-import dRagnar from "./assets/d-ragnar.jpg";
-import dSaga from "./assets/d-saga.jpg";
-import dSkadi from "./assets/d-skadi.jpg";
-import dIvar from "./assets/d-ivar.jpg";
-import dMilo from "./assets/d-milo.jpg";
-import dThor from "./assets/d-thor.jpg";
-import dOdin from "./assets/d-odin.jpg";
-import dBjorn from "./assets/d-bjorn.jpg";
-import dFreya from "./assets/d-freya.jpg";
-import dLuna from "./assets/d-luna.jpg";
-import dSigrid from "./assets/d-sigrid.jpg";
-import hFrode from "./assets/h-frode.jpg";
-import hRagnar from "./assets/h-ragnar.jpg";
-import hSaga from "./assets/h-saga.jpg";
-import hSkadi from "./assets/h-skadi.jpg";
-import hIvar from "./assets/h-ivar.jpg";
-import hMilo from "./assets/h-milo.jpg";
-import hThor from "./assets/h-thor.jpg";
-import hOdin from "./assets/h-odin.jpg";
-import hBjorn from "./assets/h-bjorn.jpg";
-import hFreya from "./assets/h-freya.jpg";
-import hLuna from "./assets/h-luna.jpg";
-import hSigrid from "./assets/h-sigrid.jpg";
+// Responsive picture for the shop's own photographs. The variants live
+// in client/public/img as <base>-<width>.{avif,webp,jpg}, generated
+// from the masters in src/assets (see the phase-14 performance work:
+// the 642 KiB hero JPEG alone cost more than every variant a phone
+// now downloads). AVIF and WebP sources come first; the JPEG srcset
+// and src stay as the fallback for browsers without either.
+function Pic({
+  base,
+  widths,
+  sizes,
+  alt,
+  className,
+  loading,
+  fetchPriority,
+  width,
+  height,
+}: {
+  base: string;
+  widths: number[];
+  sizes: string;
+  alt: string;
+  className?: string;
+  loading?: "lazy" | "eager";
+  fetchPriority?: "high" | "low" | "auto";
+  width?: number;
+  height?: number;
+}) {
+  const srcSet = (ext: string) =>
+    widths.map((w) => `${base}-${w}.${ext} ${w}w`).join(", ");
+  return (
+    <picture className={className}>
+      <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
+      <source type="image/webp" srcSet={srcSet("webp")} sizes={sizes} />
+      <img
+        src={`${base}-${widths[widths.length - 1]}.jpg`}
+        srcSet={srcSet("jpg")}
+        sizes={sizes}
+        alt={alt}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        width={width}
+        height={height}
+        decoding="async"
+      />
+    </picture>
+  );
+}
+
 import sampleGraffiti from "./assets/style-samples/graffiti.png";
 import sampleLuxuryCalligraphy from "./assets/style-samples/luxury-calligraphy.png";
 import sampleGothicBlackletter from "./assets/style-samples/gothic-blackletter.png";
@@ -121,18 +142,18 @@ type DesignThemeId = (typeof DESIGN_THEMES)[number]["id"];
 const DESIGNS_PER_VIEW = 12;
 
 const DESIGNS = [
-  { id: "frode", theme: "animals", name: "The Raven", sub: "Frode", svg: "frode-raven-traced.svg", art: dFrode, photo: hFrode },
-  { id: "ragnar", theme: "norse", name: "Sword & Runestones", sub: "Ragnar", svg: "ragnar-design.svg", art: dRagnar, photo: hRagnar },
-  { id: "saga", theme: "norse", name: "Tree of Life", sub: "Saga", svg: "saga-design.svg", art: dSaga, photo: hSaga },
-  { id: "skadi", theme: "norse", name: "Snowflake", sub: "Skaði", svg: "skadi-design.svg", art: dSkadi, photo: hSkadi },
-  { id: "ivar", theme: "norse", name: "The Longship", sub: "Ivar", svg: "ivar-design.svg", art: dIvar, photo: hIvar },
-  { id: "milo", theme: "sea", name: "Waves & Compass", sub: "Milo", svg: "milo-design.svg", art: dMilo, photo: hMilo },
-  { id: "thor", theme: "norse", name: "Mjölnir & Peaks", sub: "Thor", svg: "thor-traced.svg", art: dThor, photo: hThor },
-  { id: "odin", theme: "norse", name: "Odin's Ravens", sub: "Odin", svg: "odin-traced.svg", art: dOdin, photo: hOdin },
-  { id: "bjorn", theme: "norse", name: "The Bear", sub: "Björn", svg: "bjorn-traced.svg", art: dBjorn, photo: hBjorn },
-  { id: "freya", theme: "norse", name: "The Falcon", sub: "Freya", svg: "freya-traced.svg", art: dFreya, photo: hFreya },
-  { id: "luna", theme: "norse", name: "The Moon", sub: "Luna", svg: "luna-traced.svg", art: dLuna, photo: hLuna },
-  { id: "sigrid", theme: "norse", name: "Knotwork Name", sub: "Sigrid", svg: "sigrid-traced.svg", art: dSigrid, photo: hSigrid },
+  { id: "frode", theme: "animals", name: "The Raven", sub: "Frode", svg: "frode-raven-traced.svg", art: "/img/d-frode", photo: "/img/h-frode" },
+  { id: "ragnar", theme: "norse", name: "Sword & Runestones", sub: "Ragnar", svg: "ragnar-design.svg", art: "/img/d-ragnar", photo: "/img/h-ragnar" },
+  { id: "saga", theme: "norse", name: "Tree of Life", sub: "Saga", svg: "saga-design.svg", art: "/img/d-saga", photo: "/img/h-saga" },
+  { id: "skadi", theme: "norse", name: "Snowflake", sub: "Skaði", svg: "skadi-design.svg", art: "/img/d-skadi", photo: "/img/h-skadi" },
+  { id: "ivar", theme: "norse", name: "The Longship", sub: "Ivar", svg: "ivar-design.svg", art: "/img/d-ivar", photo: "/img/h-ivar" },
+  { id: "milo", theme: "sea", name: "Waves & Compass", sub: "Milo", svg: "milo-design.svg", art: "/img/d-milo", photo: "/img/h-milo" },
+  { id: "thor", theme: "norse", name: "Mjölnir & Peaks", sub: "Thor", svg: "thor-traced.svg", art: "/img/d-thor", photo: "/img/h-thor" },
+  { id: "odin", theme: "norse", name: "Odin's Ravens", sub: "Odin", svg: "odin-traced.svg", art: "/img/d-odin", photo: "/img/h-odin" },
+  { id: "bjorn", theme: "norse", name: "The Bear", sub: "Björn", svg: "bjorn-traced.svg", art: "/img/d-bjorn", photo: "/img/h-bjorn" },
+  { id: "freya", theme: "norse", name: "The Falcon", sub: "Freya", svg: "freya-traced.svg", art: "/img/d-freya", photo: "/img/h-freya" },
+  { id: "luna", theme: "norse", name: "The Moon", sub: "Luna", svg: "luna-traced.svg", art: "/img/d-luna", photo: "/img/h-luna" },
+  { id: "sigrid", theme: "norse", name: "Knotwork Name", sub: "Sigrid", svg: "sigrid-traced.svg", art: "/img/d-sigrid", photo: "/img/h-sigrid" },
 ] as const;
 type DesignId = (typeof DESIGNS)[number]["id"];
 
@@ -574,10 +595,14 @@ function DesignLibrary({
       <div className="library" role="group" aria-label={label}>
         {visibleDesigns.map((d) => (
           <button key={d.id} type="button" aria-pressed={d.id === current} onClick={() => pick(d.id)}>
-            <img
-              src={d.photo}
+            <Pic
+              base={d.photo}
+              widths={[260, 520]}
+              sizes="(min-width: 980px) 260px, (min-width: 640px) 33vw, 50vw"
               alt={t("altDesignPhoto", { name: d.name, example: d.sub })}
               loading="lazy"
+              width={520}
+              height={520}
             />
             <span>
               {d.name}
@@ -1618,6 +1643,19 @@ export function App() {
       >
         {engraved ? (
           <EngravedArt src={src} alt={alt} />
+        ) : src.startsWith("/img/") ? (
+          // Library artwork: a responsive variant set (Pic), not the
+          // master JPEG. Generated artwork (a blob/API URL) keeps the
+          // plain <img> below.
+          <Pic
+            base={src}
+            widths={[380, 760]}
+            sizes="(min-width: 900px) 480px, 92vw"
+            alt={alt}
+            className="art"
+            width={760}
+            height={760}
+          />
         ) : (
           <img className="art" src={src} alt={alt} />
         )}
@@ -1904,7 +1942,16 @@ export function App() {
             <div><b>{t("trustDaysValue")}</b><span>{t("trustMadeLabel")}</span></div>
           </div>
         </div>
-        <img className="hero-img" src={heroImg} alt={t("altHero")} />
+        <Pic
+          base="/img/hero"
+          widths={[480, 768, 1200, 1600]}
+          sizes="(min-width: 900px) 47vw, 100vw"
+          alt={t("altHero")}
+          className="hero-img"
+          fetchPriority="high"
+          width={1686}
+          height={1686}
+        />
       </header>
 
       <section className="facts" aria-label={t("factsLabel")}>
@@ -1981,7 +2028,15 @@ export function App() {
                 )}
                 <details className="sizehelp">
                   <summary>{t("sizeHelpSummary")}</summary>
-                  <img src={sizesImg} alt={t("altSizes")} />
+                  <Pic
+                    base="/img/sizes"
+                    widths={[480, 768, 1200]}
+                    sizes="(min-width: 700px) 560px, 92vw"
+                    alt={t("altSizes")}
+                    loading="lazy"
+                    width={1400}
+                    height={784}
+                  />
                   <p>{t("sizeHelpText")}</p>
                 </details>
                 <p className="group-label">{t("groupMetal")}</p>
@@ -2728,10 +2783,14 @@ export function App() {
                   className="design-card"
                   href={locale === "de" ? card.href.replace("/designs/", "/de/designs/") : card.href}
                 >
-                  <img
-                    src={d.photo}
+                  <Pic
+                    base={d.photo}
+                    widths={[260, 520]}
+                    sizes="(min-width: 900px) 380px, 92vw"
                     alt={t("altDesignPhoto", { name: d.name, example: d.sub })}
                     loading="lazy"
+                    width={520}
+                    height={520}
                   />
                   <span className="design-card-name">{d.name}</span>
                   <span className="design-card-cta">{t("designCardCta")}</span>
@@ -2746,7 +2805,16 @@ export function App() {
       </section>
 
       <section className="story">
-        <img src={collarImg} alt={t("altCollar")} />
+        <Pic
+          base="/img/collar"
+          widths={[480, 768, 1200, 1600]}
+          sizes="(min-width: 900px) 50vw, 100vw"
+          alt={t("altCollar")}
+          className="story-img"
+          loading="lazy"
+          width={2048}
+          height={2048}
+        />
         <div className="txt">
           <h2>{t("storyTitle")}</h2>
           <p>{t("storyP1")}</p>

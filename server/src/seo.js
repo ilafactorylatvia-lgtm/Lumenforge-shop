@@ -638,7 +638,7 @@ function staticBody(page) {
       <p>${esc(page.lead)}</p>
       <p>${esc(page.heroLine)}</p>
       <p><a href="#create">${esc(page.cta)}</a></p>
-      <img src="/og-tag.jpg" alt="${esc(page.h1)}" width="1200" height="1200" style="max-width:100%;height:auto" />
+      <picture><source type="image/avif" srcset="/img/og-tag-480.avif 480w, /img/og-tag-768.avif 768w" sizes="(max-width: 46rem) 92vw, 44rem" /><source type="image/webp" srcset="/img/og-tag-480.webp 480w, /img/og-tag-768.webp 768w" sizes="(max-width: 46rem) 92vw, 44rem" /><img src="/og-tag.jpg" alt="${esc(page.h1)}" width="1200" height="1200" loading="lazy" decoding="async" style="max-width:100%;height:auto;aspect-ratio:1/1" /></picture>
       <h2>${esc(page.factsTitle)}</h2>
       <ul>
 ${facts}
@@ -2259,6 +2259,14 @@ export function renderSeoPage(templateHtml, locale) {
   if (!page) return null;
   const canonical = `${BASE_URL}${page.path}`;
   const head = [
+    // The hero photograph is the homepage's LCP element, but it only
+    // enters the DOM when the app bundle mounts — preload it so the
+    // browser fetches it while the bundle is still loading (phase-14
+    // performance work). The preload must name the AVIF variants:
+    // <picture> prefers AVIF, and a WebP preload made supporting
+    // browsers download both copies. Browsers without AVIF skip a
+    // typed preload they cannot use and take the WebP source instead.
+    `<link rel="preload" as="image" type="image/avif" imagesrcset="/img/hero-480.avif 480w, /img/hero-768.avif 768w, /img/hero-1200.avif 1200w, /img/hero-1600.avif 1600w" imagesizes="(min-width: 900px) 47vw, 100vw" />`,
     `<meta name="description" content="${esc(page.description)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
     ...Object.values(PAGES).map(
