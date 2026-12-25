@@ -2828,7 +2828,7 @@ export function App() {
           <h2>{t("reviewsTitle")}</h2>
           <p className="reviews-sub">
             {t("reviewsSubPrefix")}{" "}
-            <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">
+            <a className="text-link" href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">
               {t("reviewsEtsyShop")}
             </a>
             {t("reviewsSubSuffix")}
@@ -2862,7 +2862,7 @@ export function App() {
       <footer>
         <span className="brand">LumenForge</span>
         {t("footerTagline")}{" "}
-        <a href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">Etsy</a>{" "}
+        <a className="text-link" href="https://www.etsy.com/uk/shop/LumenForgeEU" target="_blank" rel="noopener">Etsy</a>{" "}
         {t("footerAnd")} Instagram @lumen_forgeeu
         <div className="foot-info">
           <p>
@@ -2886,7 +2886,7 @@ export function App() {
           </p>
           <p>
             <b>{t("footContactLabel")}</b> — {t("footContactText")}{" "}
-            <a href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a>.
+            <a className="text-link" href="mailto:ilafactorylatvia@gmail.com">ilafactorylatvia@gmail.com</a>.
           </p>
           <p>
             <b>{t("footMadeLabel")}</b> — {t("footMadeText")}

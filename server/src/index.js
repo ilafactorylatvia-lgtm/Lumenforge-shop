@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
+import compression from "compression";
 import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
@@ -13,6 +14,12 @@ import { renderProductFeed } from "./feed.js";
 
 const app = express();
 app.disable("x-powered-by");
+// Gzip the responses (performance round 3): the app bundle is ~480 KB
+// raw and the hero text cannot paint until it has downloaded and run,
+// so on a slow connection the transfer size is a direct LCP cost.
+// compression negotiates gzip/deflate per request and skips responses
+// that are already compressed (images, feed files pass through).
+app.use(compression());
 app.use(express.json({ limit: "20mb" }));
 
 // The action API: POST /api/<actionName> with the arguments as the JSON

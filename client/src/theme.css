@@ -377,6 +377,14 @@ footer .foot-info{max-width:640px;margin:18px auto 0;text-align:left}
 footer .foot-info p{margin:0 0 10px;line-height:1.55}
 footer .foot-info b{color:var(--ink)}
 
+/* Inline text links (accessibility, SEO audit v9): the links that sit
+   inside body copy — the two Etsy links and the contact email on the
+   home page — are underlined so they read as links without relying on
+   colour alone, and a keyboard user tabbing to one gets a visible
+   outline (there is no global :focus-visible rule for anchors). */
+a.text-link{text-decoration:underline;text-underline-offset:3px}
+a.text-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
 /* Owner view (/owner): the workshop's private generation list. Same
    palette as the shop; the artwork sits on white because the stored
    traces are read as black-on-white line work. */

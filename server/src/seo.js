@@ -640,11 +640,21 @@ function staticBody(page) {
   // renderSeoPage), so using it here — eager, fetchpriority="high" —
   // makes the LCP paint as soon as the stylesheets arrive, and the
   // app hero that replaces this block shows the same photo.
+  //
+  // The lead paragraph below carries the app hero's own typography
+  // (Public Sans, 17px, max-width 46ch — see .hero p.lead in
+  // theme.css). Performance round 3 (audit v9): on mobile the LCP
+  // candidate swung between this block and the app's p.lead — the
+  // app's paragraph is a shade larger, so when the bundle won the
+  // race and replaced this block before its image painted, LCP waited
+  // for the whole bundle and landed on the app's lead at 3.6 s. With
+  // matching type the static lead paints at first paint with at least
+  // the same area, so it (or the hero image) holds LCP instead.
   return `<div id="seo-content" style="font-family:system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem;line-height:1.55;color:#1c1917">
-      <p><strong>LumenForge</strong> · <a href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
+      <p><strong>LumenForge</strong> · <a class="text-link" href="https://www.etsy.com/uk/shop/LumenForgeEU">${esc(page.etsyLink)}</a> · ${langLinks}</p>
       <h1>${esc(page.h1)}</h1>
       <p>${esc(page.slogan)}</p>
-      <p>${esc(page.lead)}</p>
+      <p style="font-family:'Public Sans',system-ui,sans-serif;font-size:17px;line-height:1.55;max-width:46ch">${esc(page.lead)}</p>
       <p>${esc(page.heroLine)}</p>
       <p><a href="#create">${esc(page.cta)}</a></p>
       <picture><source type="image/avif" srcset="/img/hero-480.avif 480w, /img/hero-768.avif 768w, /img/hero-1200.avif 1200w, /img/hero-1600.avif 1600w" sizes="(max-width: 46rem) 92vw, 44rem" /><source type="image/webp" srcset="/img/hero-480.webp 480w, /img/hero-768.webp 768w, /img/hero-1200.webp 1200w, /img/hero-1600.webp 1600w" sizes="(max-width: 46rem) 92vw, 44rem" /><img src="/img/hero-768.jpg" alt="${esc(page.h1)}" width="1200" height="1200" loading="eager" fetchpriority="high" decoding="async" style="max-width:100%;height:auto;aspect-ratio:1/1" /></picture>
