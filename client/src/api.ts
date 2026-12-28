@@ -87,6 +87,10 @@ export interface OrderLookup {
 export interface CreateOrderArgs {
   sessionId: string;
   returnUrlBase?: string;
+  // The language the buyer is shopping in (one of the shop's eight
+  // locale codes). Stored on the order so follow-up email — the
+  // payment reminder — can be written in the same language.
+  lang?: string;
   generationId: number;
   sizeMm: number;
   metal: "steel" | "brass" | "copper";

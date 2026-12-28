@@ -9,6 +9,7 @@ import compression from "compression";
 import { config } from "./config.js";
 import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
+import { startPaymentReminderSweep } from "./mailer.js";
 import { renderSeoPage, renderDesignPage, renderDesignCataloguePage, renderGuidePage, renderInfoPage } from "./seo.js";
 import { renderProductFeed } from "./feed.js";
 
@@ -155,3 +156,7 @@ if (fs.existsSync(config.clientDist)) {
 app.listen(config.port, () => {
   console.log(`LumenForge shop listening on port ${config.port} (data: ${config.dataDir})`);
 });
+
+// The abandoned-checkout reminder sweep (see mailer.js): one reminder
+// email for orders left unpaid 3–72 hours after checkout was started.
+startPaymentReminderSweep();

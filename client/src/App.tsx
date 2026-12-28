@@ -1793,6 +1793,7 @@ export function App() {
     setCheckoutErr("");
     createOrder.mutate({
       sessionId: sid,
+      lang: locale,
       generationId: frontGen.id,
       sizeMm: effectiveSize,
       metal: metal as "steel" | "brass" | "copper",

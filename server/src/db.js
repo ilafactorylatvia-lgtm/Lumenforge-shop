@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS orders (
   checkout_error TEXT,
   email_status TEXT NOT NULL DEFAULT 'not_queued',
   email_error TEXT,
+  reminder_sent_at INTEGER,
+  lang TEXT NOT NULL DEFAULT 'en',
   owner_email_to TEXT NOT NULL,
   owner_email_subject TEXT NOT NULL,
   owner_email_body TEXT NOT NULL,
@@ -122,6 +124,8 @@ CREATE TABLE IF NOT EXISTS design_saves (
   for (const [name, type] of [
     ["design_scale", "INTEGER"],
     ["snapshot_blob_key", "TEXT"],
+    ["reminder_sent_at", "INTEGER"],
+    ["lang", "TEXT NOT NULL DEFAULT 'en'"],
   ]) {
     if (!orderColumns.has(name)) {
       db.exec(`ALTER TABLE orders ADD COLUMN ${name} ${type}`);

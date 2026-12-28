@@ -7,8 +7,9 @@
 import fs from "node:fs";
 import nodemailer from "nodemailer";
 import { config } from "./config.js";
-import { blobFilePath, getGeneration, getOrder, updateRow } from "./db.js";
-import { composeCustomerEmail, composeDesignSaveEmail } from "./emails.js";
+import { blobFilePath, db, getGeneration, getOrder, updateRow } from "./db.js";
+import { composeCustomerEmail, composeDesignSaveEmail, composePaymentReminderEmail } from "./emails.js";
+import { verifyPaymentLink } from "./stripe.js";
 import { assembleProductionSvg } from "./production.js";
 import { ensureOrderSnapshot } from "./snapshot.js";
 
@@ -111,6 +112,109 @@ export async function sendFulfilmentEmails(orderId) {
   } finally {
     sending.delete(orderId);
   }
+}
+
+// --- abandoned-checkout reminder -------------------------------------------
+// One reminder email per order, ever. An order qualifies when its
+// payment link exists but no payment landed (status awaiting_payment),
+// it was created 3–72 hours ago, it carries a customer email and a
+// stored checkout link, and no reminder has been claimed yet. Two
+// hard guards on top of the window:
+//  - Orders created before 2026-12-28 (Europe/Riga) are NEVER
+//    reminded — the shop's first days hold test orders (e.g. the REX
+//    order of 2026-12-19) that must not wake up in a customer's inbox.
+//  - Before emailing, the payment is re-checked with Stripe: an order
+//    whose link was in fact paid (the customer paid but never returned
+//    to the shop to confirm) is skipped, never reminded. A Stripe error
+//    verifies nothing, so it also skips — the next sweep retries.
+// The reminder is claimed by stamping reminder_sent_at BEFORE the
+// send (an atomic UPDATE … WHERE reminder_sent_at IS NULL), so a
+// crash or a parallel sweep can never produce a second one; a failed
+// send is logged and the stamp stands, exactly-once like the
+// fulfilment emails above. The email is composed in the language
+// stored on the order (orders.lang — the language the customer
+// shopped in); composePaymentReminderEmail picks the text by it.
+const REMINDER_MIN_AGE_MS = 3 * 60 * 60 * 1000;
+const REMINDER_MAX_AGE_MS = 72 * 60 * 60 * 1000;
+const REMINDER_EPOCH_MS = Date.UTC(2026, 11, 27, 22, 0, 0); // 2026-12-28 00:00 Europe/Riga
+const REMINDER_SWEEP_MS = 30 * 60 * 1000;
+
+async function sendPaymentReminder(order) {
+  if (order.stripe_checkout_session_id) {
+    let verdict;
+    try {
+      verdict = await verifyPaymentLink(order.stripe_checkout_session_id);
+    } catch {
+      return; // Stripe unreachable: nothing verified — skip this round.
+    }
+    if (verdict.paid) {
+      console.log(
+        `payment reminder: order ${order.id} is in fact paid at Stripe — no reminder sent`,
+      );
+      return;
+    }
+  }
+  const claim = db
+    .prepare(
+      "UPDATE orders SET reminder_sent_at = ? WHERE id = ? AND reminder_sent_at IS NULL",
+    )
+    .run(Date.now(), order.id);
+  if (claim.changes === 0) return; // another sweep got there first
+  const mail = composePaymentReminderEmail(order);
+  const tx = mailer();
+  await tx.sendMail({
+    from: mailFrom(),
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.body,
+  });
+  console.log(`payment reminder sent: order ${order.id} to ${mail.to}`);
+}
+
+let reminderSweepRunning = false;
+
+export async function sweepPaymentReminders() {
+  if (reminderSweepRunning) return;
+  if (!smtpConfigured()) return; // nowhere to send from — stay silent
+  reminderSweepRunning = true;
+  try {
+    const now = Date.now();
+    const candidates = db
+      .prepare(
+        `SELECT * FROM orders
+         WHERE status = 'awaiting_payment'
+           AND customer_email <> ''
+           AND checkout_url IS NOT NULL AND checkout_url <> ''
+           AND reminder_sent_at IS NULL
+           AND created_at >= ?
+           AND created_at <= ?
+           AND created_at >= ?
+         ORDER BY created_at ASC`,
+      )
+      .all(
+        REMINDER_EPOCH_MS,
+        now - REMINDER_MIN_AGE_MS,
+        now - REMINDER_MAX_AGE_MS,
+      );
+    for (const order of candidates) {
+      try {
+        await sendPaymentReminder(order);
+      } catch (err) {
+        console.error(
+          `payment reminder failed for order ${order.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+  } finally {
+    reminderSweepRunning = false;
+  }
+}
+
+export function startPaymentReminderSweep() {
+  void sweepPaymentReminders();
+  const timer = setInterval(() => void sweepPaymentReminders(), REMINDER_SWEEP_MS);
+  timer.unref?.();
 }
 
 // The save-my-design email, with the generation's composite preview

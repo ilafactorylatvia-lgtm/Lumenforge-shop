@@ -68,6 +68,12 @@ const DESIGN_IDS = [
   "erik", "leif", "sven", "knut", "baldr",
 ];
 
+// The shop's eight UI languages (client/src/i18n.ts LOCALES). The
+// language an order was placed in is stored on the order row so the
+// payment reminder can be written in it; anything else falls back to
+// English.
+const ORDER_LANGS = new Set(["en", "lv", "ru", "de", "fr", "it", "es", "pl"]);
+
 const LETTERING_STYLE_IDS = [
   "graffiti", "luxury-calligraphy", "gothic-blackletter", "wild-west-western",
   "norse-viking", "vintage-cartoon", "japanese-ink", "art-nouveau",
@@ -504,6 +510,11 @@ export const Actions = {
         .max(300)
         .refine((v) => v.startsWith("https://"), "returnUrlBase must start with https://")
         .optional(),
+      // The language the buyer is shopping in (the shop UI's active
+      // locale). Optional and loosely typed on purpose: the handler
+      // whitelists it against ORDER_LANGS and stores "en" for anything
+      // absent or unknown, so a stray value can never fail an order.
+      lang: z.string().trim().max(10).optional(),
       generationId: z.number().int().positive(),
       sizeMm: z.number().int(),
       metal: z.enum(["steel", "brass", "copper"]),
@@ -583,6 +594,7 @@ export const Actions = {
       }
 
       const now = Date.now();
+      const lang = ORDER_LANGS.has(args.lang) ? args.lang : "en";
       const orderId = `ord-${now.toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
       const fulfilmentToken = newFulfilmentToken();
       const backLine1 = args.backLine1?.trim() ? args.backLine1.trim() : null;
@@ -612,6 +624,7 @@ export const Actions = {
         delivery_price_cents: priced.deliveryPriceCents,
         total_cents: priced.totalCents,
         currency: "EUR",
+        lang,
         status: "payment_setup_pending",
         email_status: "not_queued",
         fulfilment_token: fulfilmentToken,
