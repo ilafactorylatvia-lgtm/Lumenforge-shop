@@ -133,7 +133,7 @@ type Generation = GenState["generations"][number];
 // The workshop's own sorting: the northern collection is one Norse theme —
 // gods, beasts, tree and moon alike — with Animals and Sea beside it as
 // they grow.
-const DESIGN_THEMES = [
+export const DESIGN_THEMES = [
   { id: "norse", name: "Norse", sub: "Gods, runes, knotwork and northern skies" },
   { id: "animals", name: "Animals", sub: "Creatures of forest and sky" },
   { id: "sea", name: "Sea", sub: "Waves, compasses and voyages" },
@@ -141,7 +141,7 @@ const DESIGN_THEMES = [
 type DesignThemeId = (typeof DESIGN_THEMES)[number]["id"];
 const DESIGNS_PER_VIEW = 12;
 
-const DESIGNS = [
+export const DESIGNS = [
   { id: "frode", theme: "animals", name: "The Raven", sub: "Frode", svg: "frode-raven-traced.svg", art: "/img/d-frode", photo: "/img/h-frode" },
   { id: "ragnar", theme: "norse", name: "Sword & Runestones", sub: "Ragnar", svg: "ragnar-design.svg", art: "/img/d-ragnar", photo: "/img/h-ragnar" },
   { id: "saga", theme: "norse", name: "Tree of Life", sub: "Saga", svg: "saga-design.svg", art: "/img/d-saga", photo: "/img/h-saga" },

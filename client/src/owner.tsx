@@ -8,6 +8,24 @@
 // page.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, getOwnerToken, setOwnerToken, type OwnerEmail, type OwnerGeneration } from "./api";
+import { DESIGNS, DESIGN_THEMES } from "./App";
+
+// Order status buckets for the filter chips. The server's real order
+// statuses (server/src/actions.js) are "payment_setup_pending",
+// "awaiting_payment" and "paid"; the owner list only ever carries an
+// order once it exists, so anything that is not "awaiting_payment"
+// counts as Ordered here.
+type GenStatus = "ordered" | "awaiting" | "none";
+function genStatus(g: OwnerGeneration): GenStatus {
+  if (!g.order) return "none";
+  return g.order.status === "awaiting_payment" ? "awaiting" : "ordered";
+}
+const STATUS_FILTERS: { id: GenStatus | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "ordered", label: "Ordered" },
+  { id: "awaiting", label: "Awaiting payment" },
+  { id: "none", label: "Not ordered" },
+];
 
 const PAGE = 50;
 const MAX_LIMIT = 200;
@@ -347,7 +365,9 @@ export function OwnerPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
-  const [orderedOnly, setOrderedOnly] = useState(false);
+  const [tab, setTab] = useState<"generations" | "library">("generations");
+  const [statusFilter, setStatusFilter] = useState<GenStatus | "all">("all");
+  const [designFilter, setDesignFilter] = useState<string | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [emails, setEmails] = useState<OwnerEmail[] | null>(null);
 
@@ -391,11 +411,38 @@ export function OwnerPage() {
     });
   }, [load]);
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<GenStatus | "all", number> = {
+      all: generations?.length ?? 0,
+      ordered: 0,
+      awaiting: 0,
+      none: 0,
+    };
+    for (const g of generations ?? []) counts[genStatus(g)] += 1;
+    return counts;
+  }, [generations]);
+
+  // Loaded generations per library design, counted by designId.
+  // Lettering generations carry no library designId that matches, so
+  // they simply never add to a card's count.
+  const designCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const g of generations ?? []) {
+      counts.set(g.designId, (counts.get(g.designId) ?? 0) + 1);
+    }
+    return counts;
+  }, [generations]);
+
+  const designFilterName = designFilter
+    ? (DESIGNS.find((d) => d.id === designFilter)?.name ?? designFilter)
+    : null;
+
   const visible = useMemo(() => {
     if (!generations) return null;
     const q = query.trim().toLowerCase();
     return generations.filter((g) => {
-      if (orderedOnly && !g.order) return false;
+      if (statusFilter !== "all" && genStatus(g) !== statusFilter) return false;
+      if (designFilter && g.designId !== designFilter) return false;
       if (!q) return true;
       return (
         g.petName.toLowerCase().includes(q) ||
@@ -404,7 +451,7 @@ export function OwnerPage() {
         (g.order ? g.order.id.toLowerCase().includes(q) : false)
       );
     });
-  }, [generations, query, orderedOnly]);
+  }, [generations, query, statusFilter, designFilter]);
 
   const openGeneration = useMemo(
     () => generations?.find((g) => g.id === openId) ?? null,
@@ -430,6 +477,10 @@ export function OwnerPage() {
     setGenerations(null);
     setDraft("");
     setLimit(PAGE);
+    setTab("generations");
+    setStatusFilter("all");
+    setDesignFilter(null);
+    setQuery("");
   };
 
   const onMore = () => {
@@ -471,17 +522,80 @@ export function OwnerPage() {
       <div className="owner-head">
         <div>
           <p className="brand">LumenForge</p>
-          <h1>Generations</h1>
+          <h1>Owner view</h1>
           <p className="owner-note">
-            Owner mode is on in this browser. Newest first. Click a preview for the large view.
-            Production SVG is cut at the ordered size, or 30 mm when the generation was never
-            ordered.
+            Owner mode is on in this browser. Generations are newest first; click a preview for the
+            large view. Production SVG is cut at the ordered size, or 30 mm when the generation was
+            never ordered.
           </p>
         </div>
         <button type="button" className="owner-btn owner-btn-quiet" onClick={onForget}>
           Forget token
         </button>
       </div>
+      <div className="owner-tabs" role="tablist" aria-label="Owner sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "generations"}
+          className={tab === "generations" ? "owner-tab owner-tab-on" : "owner-tab"}
+          onClick={() => setTab("generations")}
+        >
+          Generations
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "library"}
+          className={tab === "library" ? "owner-tab owner-tab-on" : "owner-tab"}
+          onClick={() => setTab("library")}
+        >
+          Design library
+        </button>
+      </div>
+      {tab === "library" ? (
+        <>
+          <p className="owner-note">
+            Every design a customer can pick in the generator. The count is the generations loaded
+            below that were made from it — load more generations to widen the count. Click a design
+            to see its generations.
+          </p>
+          <ul className="owner-grid">
+            {DESIGNS.map((d) => {
+              const theme = DESIGN_THEMES.find((t) => t.id === d.theme);
+              const count = designCounts.get(d.id) ?? 0;
+              return (
+                <li key={d.id}>
+                  <button
+                    type="button"
+                    className="owner-card owner-lib-card"
+                    onClick={() => {
+                      setDesignFilter(d.id);
+                      setTab("generations");
+                    }}
+                  >
+                    <span className="owner-art owner-art-static">
+                      <img src={`${d.photo}-520.jpg`} alt="" loading="lazy" />
+                    </span>
+                    <span className="owner-meta">
+                      <span className="owner-title">
+                        <strong>{d.name}</strong>
+                      </span>
+                      <span className="owner-sub">
+                        Sample name: {d.sub} · Theme: {theme ? theme.name : d.theme}
+                      </span>
+                      <span className="owner-sub">
+                        {count} generation{count === 1 ? "" : "s"}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <>
       <div className="owner-tools">
         <input
           type="search"
@@ -490,27 +604,41 @@ export function OwnerPage() {
           placeholder="Search by name, #id, design or order…"
           aria-label="Search generations"
         />
-        <label className="owner-check">
-          <input
-            type="checkbox"
-            checked={orderedOnly}
-            onChange={(e) => setOrderedOnly(e.target.checked)}
-          />
-          Ordered only
-        </label>
+        <div className="owner-bg-switch" role="group" aria-label="Filter by order status">
+          {STATUS_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={statusFilter === f.id ? "owner-chip owner-chip-on" : "owner-chip"}
+              onClick={() => setStatusFilter(f.id)}
+            >
+              {f.label} ({statusCounts[f.id]})
+            </button>
+          ))}
+        </div>
         {visible && generations ? (
           <span className="owner-sub">
             Showing {visible.length} of {generations.length}
           </span>
         ) : null}
       </div>
+      {designFilter ? (
+        <div className="owner-tools">
+          <span className="owner-filter-pill">
+            Design: {designFilterName}
+            <button type="button" onClick={() => setDesignFilter(null)} aria-label="Clear design filter">
+              ✕
+            </button>
+          </span>
+        </div>
+      ) : null}
       {error ? <p className="owner-error">{error}</p> : null}
       {generations === null ? (
         <p className="owner-note">{loading ? "Loading…" : "Nothing loaded yet."}</p>
       ) : generations.length === 0 ? (
         <p className="owner-note">No generations stored yet.</p>
       ) : visible && visible.length === 0 ? (
-        <p className="owner-note">Nothing matches the search.</p>
+        <p className="owner-note">Nothing matches the filters.</p>
       ) : (
         <>
           <ul className="owner-grid">
@@ -572,6 +700,8 @@ export function OwnerPage() {
           </ul>
         </section>
       ) : null}
+        </>
+      )}
       {openGeneration ? (
         <LargeView token={token} generation={openGeneration} onClose={() => setOpenId(null)} />
       ) : null}

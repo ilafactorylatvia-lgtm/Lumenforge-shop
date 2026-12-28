@@ -436,3 +436,13 @@ a.text-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .owner-bg-switch{display:flex;gap:6px}
 .owner-chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px}
 .owner-chip-on{background:var(--gold);border-color:var(--gold);color:#1c1507;font-weight:700}
+.owner-tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.owner-tab{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-size:16.5px;font-weight:600;padding:10px 16px;cursor:pointer;margin-bottom:-1px}
+.owner-tab:hover{color:var(--ink)}
+.owner-tab-on{color:var(--gold2);border-bottom-color:var(--gold)}
+.owner-filter-pill{display:inline-flex;gap:10px;align-items:center;background:#2a2113;color:var(--gold2);border-radius:999px;padding:5px 8px 5px 14px;font-size:14px}
+.owner-filter-pill button{background:transparent;border:0;color:var(--gold2);cursor:pointer;font:inherit;font-size:13px;line-height:1;padding:4px 6px}
+.owner-lib-card{width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.owner-lib-card:hover{border-color:var(--gold)}
+.owner-art-static{cursor:pointer}
+.owner-lib-card .owner-sub{display:block}
