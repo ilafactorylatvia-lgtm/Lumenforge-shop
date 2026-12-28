@@ -1075,7 +1075,7 @@ export function App() {
   ]);
   // The one and only engraving-phone value. It is edited in exactly one
   // place — the checkout form's phone field — and every other place
-  // (step 04, the back preview, the summary) only displays it.
+  // (step 03, the back preview, the summary) only displays it.
   const [checkoutPhone, setCheckoutPhone] = useState("");
   const [checkoutErr, setCheckoutErr] = useState("");
   const [placed, setPlaced] = useState<{
@@ -1621,7 +1621,7 @@ export function App() {
     setConfirming(true);
   }
 
-  // "Edit" links beside the displayed phone number (step 04, summary)
+  // "Edit" links beside the displayed phone number (step 03, summary)
   // lead to the one editable field: the checkout form's phone input.
   function editPhone() {
     const el = phoneRef.current;
@@ -2047,184 +2047,8 @@ export function App() {
 
             <div>
               <section className="step">
-                <h3><span className="n">01</span> {t("step1Title")}</h3>
-                <p className="hint">{t("step1Hint")}</p>
-                <p className="group-label">{t("groupSize")}</p>
-                {opts(
-                  [20, 25, 30, 35, 40].map((s) => ({
-                    id: String(s),
-                    name: `${s} mm`,
-                    sub: eur(PRICES[s] ?? 0),
-                  })),
-                  String(effectiveSize),
-                  (id) => setSize(Number(id)),
-                )}
-                <details className="sizehelp">
-                  <summary>{t("sizeHelpSummary")}</summary>
-                  <Pic
-                    base="/img/sizes"
-                    widths={[480, 768, 1200]}
-                    sizes="(min-width: 700px) 560px, 92vw"
-                    alt={t("altSizes")}
-                    loading="lazy"
-                    width={1400}
-                    height={784}
-                  />
-                  <p>{t("sizeHelpText")}</p>
-                </details>
-                <p className="group-label">{t("groupMetal")}</p>
-                {opts(metalItems, metal, setMetal)}
-                <label className="field" style={{ maxWidth: 420 }}>
-                  {t("fieldDeliveryCountry")}
-                  <select
-                    value={custCountry}
-                    onChange={(e) => setCustCountry(e.target.value)}
-                    aria-label={t("fieldDeliveryCountry")}
-                  >
-                    {COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code}>{countryLabel(c.code)}</option>
-                    ))}
-                  </select>
-                </label>
-                <p className="hint">
-                  {t("shippingTo", { country: countryLabel(custCountry), price: eurExact(delivery) })}
-                </p>
-                <p className="hint">
-                  {t("estDelivery", { window: estWindow })}
-                </p>
-              </section>
-
-              <section className="step">
-                <h3><span className="n">02</span> {t("step2Title")}</h3>
-                <div className="opts" role="group" aria-label={t("ariaFrontMode")}>
-                  <button
-                    type="button"
-                    className="opt"
-                    aria-pressed={mode === "library"}
-                    onClick={() => pickMode("library")}
-                  >
-                    {t("modeLibraryName")}
-                    <small>{t("modeLibrarySub")}</small>
-                  </button>
-                  <button
-                    type="button"
-                    className="opt"
-                    aria-pressed={mode === "lettering"}
-                    onClick={() => pickMode("lettering")}
-                  >
-                    {t("modeLetteringName")}
-                    <small>{t("modeLetteringSub")}</small>
-                  </button>
-                  <button
-                    type="button"
-                    className="opt"
-                    aria-pressed={mode === "upload"}
-                    onClick={() => pickMode("upload")}
-                  >
-                    {t("modeUploadName")}
-                    <small>{t("modeUploadSub")}</small>
-                  </button>
-                </div>
-                {mode === "library" ? (
-                  <>
-                    <p className="hint">{t("libraryHint")}</p>
-                    {designScaleControl}
-                    <DesignLibrary current={design} onPick={pickDesign} label={t("libraryLabelFront")} t={t} />
-                  </>
-                ) : mode === "lettering" ? (
-                  <>
-                    <p className="hint">{t("letteringHint")}</p>
-                    <p className="group-label">{t("techniqueLabel")}</p>
-                    {opts(
-                      [
-                        { id: "line", name: t("technique_line"), sub: t("technique_line_sub") },
-                        { id: "relief", name: t("technique_relief"), sub: t("technique_relief_sub") },
-                      ],
-                      technique,
-                      (id) => pickTechnique(id as Technique),
-                    )}
-                    <p className="group-label">{t("groupShape")}</p>
-                    {opts(
-                      TAG_SHAPES.map((s) => ({
-                        id: s,
-                        name: tagShapeName(s),
-                        sub: t(`shapeSub_${s}` as DictKey),
-                      })),
-                      tagShape,
-                      (id) => pickShape(id as TagShape),
-                    )}
-                    {designScaleControl}
-                    <div className="style-cards" role="group" aria-label={t("ariaLetteringStyles")}>
-                      {LETTERING_STYLES.map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          className="style-card"
-                          aria-pressed={s.id === styleId}
-                          onClick={() => pickStyle(s.id)}
-                        >
-                          <img
-                            src={technique === "relief" ? s.sampleRelief : s.sample}
-                            alt={t("altStyleCard", { style: s.name, example: s.tagSampleName })}
-                            loading="lazy"
-                          />
-                          <span>
-                            {s.name}
-                            <small>{styleSub(s.id)}</small>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="hint">{t("uploadHint")}</p>
-                    <p className="group-label">{t("groupShape")}</p>
-                    {opts(
-                      TAG_SHAPES.map((s) => ({
-                        id: s,
-                        name: tagShapeName(s),
-                        sub: t(`shapeSub_${s}` as DictKey),
-                      })),
-                      tagShape,
-                      (id) => pickShape(id as TagShape),
-                    )}
-                    {designScaleControl}
-                    <div className="filepick">
-                      <label className="filepick-btn">
-                        {t("uploadChoose")}
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
-                          onChange={(e) => {
-                            setUploadFile(e.target.files?.[0] ?? null);
-                            setNotice("");
-                            setNoticeDone(false);
-                          }}
-                        />
-                      </label>
-                      <span className="filepick-name">
-                        {uploadFile ? uploadFile.name : t("uploadNoFile")}
-                      </span>
-                    </div>
-                    <div className="genrow">
-                      <button
-                        className="cta"
-                        type="button"
-                        disabled={generating || !uploadFile}
-                        onClick={() => uploadDesign.mutate()}
-                      >
-                        {generating ? t("generatingEllipsis") : t("uploadButton")}
-                      </button>
-                    </div>
-                    <p className="preview-counter">{t("uploadFree")}</p>
-                  </>
-                )}
-              </section>
-
-              <section className="step">
                 <h3>
-                  <span className="n">03</span>{" "}
+                  <span className="n">01</span>{" "}
                   {mode === "lettering" ? t("step3TitleLettering") : mode === "upload" ? t("step3TitleUpload") : t("step3TitleLibrary")}
                 </h3>
                 <p className="hint">{t("step3Hint")}</p>
@@ -2489,7 +2313,135 @@ export function App() {
               </section>
 
               <section className="step">
-                <h3><span className="n">04</span> {t("step4Title")}</h3>
+                <h3><span className="n">02</span> {t("step2Title")}</h3>
+                <div className="opts" role="group" aria-label={t("ariaFrontMode")}>
+                  <button
+                    type="button"
+                    className="opt"
+                    aria-pressed={mode === "library"}
+                    onClick={() => pickMode("library")}
+                  >
+                    {t("modeLibraryName")}
+                    <small>{t("modeLibrarySub")}</small>
+                  </button>
+                  <button
+                    type="button"
+                    className="opt"
+                    aria-pressed={mode === "lettering"}
+                    onClick={() => pickMode("lettering")}
+                  >
+                    {t("modeLetteringName")}
+                    <small>{t("modeLetteringSub")}</small>
+                  </button>
+                  <button
+                    type="button"
+                    className="opt"
+                    aria-pressed={mode === "upload"}
+                    onClick={() => pickMode("upload")}
+                  >
+                    {t("modeUploadName")}
+                    <small>{t("modeUploadSub")}</small>
+                  </button>
+                </div>
+                {mode === "library" ? (
+                  <>
+                    <p className="hint">{t("libraryHint")}</p>
+                    {designScaleControl}
+                    <DesignLibrary current={design} onPick={pickDesign} label={t("libraryLabelFront")} t={t} />
+                  </>
+                ) : mode === "lettering" ? (
+                  <>
+                    <p className="hint">{t("letteringHint")}</p>
+                    <p className="group-label">{t("techniqueLabel")}</p>
+                    {opts(
+                      [
+                        { id: "line", name: t("technique_line"), sub: t("technique_line_sub") },
+                        { id: "relief", name: t("technique_relief"), sub: t("technique_relief_sub") },
+                      ],
+                      technique,
+                      (id) => pickTechnique(id as Technique),
+                    )}
+                    <p className="group-label">{t("groupShape")}</p>
+                    {opts(
+                      TAG_SHAPES.map((s) => ({
+                        id: s,
+                        name: tagShapeName(s),
+                        sub: t(`shapeSub_${s}` as DictKey),
+                      })),
+                      tagShape,
+                      (id) => pickShape(id as TagShape),
+                    )}
+                    {designScaleControl}
+                    <div className="style-cards" role="group" aria-label={t("ariaLetteringStyles")}>
+                      {LETTERING_STYLES.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          className="style-card"
+                          aria-pressed={s.id === styleId}
+                          onClick={() => pickStyle(s.id)}
+                        >
+                          <img
+                            src={technique === "relief" ? s.sampleRelief : s.sample}
+                            alt={t("altStyleCard", { style: s.name, example: s.tagSampleName })}
+                            loading="lazy"
+                          />
+                          <span>
+                            {s.name}
+                            <small>{styleSub(s.id)}</small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="hint">{t("uploadHint")}</p>
+                    <p className="group-label">{t("groupShape")}</p>
+                    {opts(
+                      TAG_SHAPES.map((s) => ({
+                        id: s,
+                        name: tagShapeName(s),
+                        sub: t(`shapeSub_${s}` as DictKey),
+                      })),
+                      tagShape,
+                      (id) => pickShape(id as TagShape),
+                    )}
+                    {designScaleControl}
+                    <div className="filepick">
+                      <label className="filepick-btn">
+                        {t("uploadChoose")}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
+                          onChange={(e) => {
+                            setUploadFile(e.target.files?.[0] ?? null);
+                            setNotice("");
+                            setNoticeDone(false);
+                          }}
+                        />
+                      </label>
+                      <span className="filepick-name">
+                        {uploadFile ? uploadFile.name : t("uploadNoFile")}
+                      </span>
+                    </div>
+                    <div className="genrow">
+                      <button
+                        className="cta"
+                        type="button"
+                        disabled={generating || !uploadFile}
+                        onClick={() => uploadDesign.mutate()}
+                      >
+                        {generating ? t("generatingEllipsis") : t("uploadButton")}
+                      </button>
+                    </div>
+                    <p className="preview-counter">{t("uploadFree")}</p>
+                  </>
+                )}
+              </section>
+
+              <section className="step">
+                <h3><span className="n">03</span> {t("step4Title")}</h3>
                 {opts(
                   backItems.map((option) =>
                     option.id === "design"
@@ -2539,6 +2491,54 @@ export function App() {
                     />
                   </>
                 )}
+              </section>
+
+              <section className="step">
+                <h3><span className="n">04</span> {t("step1Title")}</h3>
+                <p className="hint">{t("step1Hint")}</p>
+                <p className="group-label">{t("groupSize")}</p>
+                {opts(
+                  [20, 25, 30, 35, 40].map((s) => ({
+                    id: String(s),
+                    name: `${s} mm`,
+                    sub: eur(PRICES[s] ?? 0),
+                  })),
+                  String(effectiveSize),
+                  (id) => setSize(Number(id)),
+                )}
+                <details className="sizehelp">
+                  <summary>{t("sizeHelpSummary")}</summary>
+                  <Pic
+                    base="/img/sizes"
+                    widths={[480, 768, 1200]}
+                    sizes="(min-width: 700px) 560px, 92vw"
+                    alt={t("altSizes")}
+                    loading="lazy"
+                    width={1400}
+                    height={784}
+                  />
+                  <p>{t("sizeHelpText")}</p>
+                </details>
+                <p className="group-label">{t("groupMetal")}</p>
+                {opts(metalItems, metal, setMetal)}
+                <label className="field" style={{ maxWidth: 420 }}>
+                  {t("fieldDeliveryCountry")}
+                  <select
+                    value={custCountry}
+                    onChange={(e) => setCustCountry(e.target.value)}
+                    aria-label={t("fieldDeliveryCountry")}
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>{countryLabel(c.code)}</option>
+                    ))}
+                  </select>
+                </label>
+                <p className="hint">
+                  {t("shippingTo", { country: countryLabel(custCountry), price: eurExact(delivery) })}
+                </p>
+                <p className="hint">
+                  {t("estDelivery", { window: estWindow })}
+                </p>
               </section>
             </div>
           </div>

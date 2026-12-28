@@ -52,7 +52,7 @@ export const en = {
   labelLetteringFallback: "Lettering",
   labelLetteringStyle: "Lettering — {style}",
 
-  // Step 01 — size & metal
+  // Size & metal — step1* keys, displayed as step 04
   step1Title: "Size & metal",
   step1Hint: "Pick the size that suits your dog. Lettering designs can also be cut on octagonal and square tags — the shape is chosen in step 02.",
   groupSize: "Size",
@@ -177,7 +177,7 @@ export const en = {
   styleSub_rockMetal: "Sharp angular lettering with bold heavy-metal energy",
   styleSub_artDeco: "Geometric 1920s lettering with elegant sunburst glamour",
 
-  // Step 03 — name & preview generation
+  // Name & preview generation — step3* keys, displayed as step 01
   step3TitleLettering: "Your pet's name, drawn as lettering",
   step3TitleLibrary: "Your pet's name, edited into the design",
   step3Hint:
@@ -252,7 +252,7 @@ export const en = {
     "Add the phone number for the back of the tag — it is the tag's whole job, so an order cannot be placed without it.",
   errOrderFailed: "The order could not be placed. Please try again.",
 
-  // Step 04 — the back
+  // The back — step4* keys, displayed as step 03
   step4Title: "The back",
   back_text_name: "Text & phone on the back",
   back_text_sub: "Included",
