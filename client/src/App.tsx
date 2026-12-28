@@ -154,6 +154,16 @@ const DESIGNS = [
   { id: "freya", theme: "norse", name: "The Falcon", sub: "Freya", svg: "freya-traced.svg", art: "/img/d-freya", photo: "/img/h-freya" },
   { id: "luna", theme: "norse", name: "The Moon", sub: "Luna", svg: "luna-traced.svg", art: "/img/d-luna", photo: "/img/h-luna" },
   { id: "sigrid", theme: "norse", name: "Knotwork Name", sub: "Sigrid", svg: "sigrid-traced.svg", art: "/img/d-sigrid", photo: "/img/h-sigrid" },
+  { id: "astrid", theme: "norse", name: "The North Star", sub: "Astrid", svg: "astrid-traced.svg", art: "/img/d-astrid", photo: "/img/h-astrid" },
+  { id: "max", theme: "norse", name: "Bear Paw & Swords", sub: "Max", svg: "max-traced.svg", art: "/img/d-max", photo: "/img/h-max" },
+  { id: "bella", theme: "animals", name: "Butterfly & Roses", sub: "Bella", svg: "bella-traced.svg", art: "/img/d-bella", photo: "/img/h-bella" },
+  { id: "rocky", theme: "norse", name: "Mountains & Compass", sub: "Rocky", svg: "rocky-design.svg", art: "/img/d-rocky", photo: "/img/h-rocky" },
+  { id: "helga", theme: "norse", name: "Shield & Spears", sub: "Helga", svg: "helga-design.svg", art: "/img/d-helga", photo: "/img/h-helga" },
+  { id: "erik", theme: "norse", name: "The Helmet", sub: "Erik", svg: "erik-design.svg", art: "/img/d-erik", photo: "/img/h-erik" },
+  { id: "leif", theme: "norse", name: "The Anchor", sub: "Leif", svg: "leif-design.svg", art: "/img/d-leif", photo: "/img/h-leif" },
+  { id: "sven", theme: "norse", name: "The Wayfinder", sub: "Sven", svg: "sven-design.svg", art: "/img/d-sven", photo: "/img/h-sven" },
+  { id: "knut", theme: "norse", name: "The Endless Knot", sub: "Knut", svg: "knut-design.svg", art: "/img/d-knut", photo: "/img/h-knut" },
+  { id: "baldr", theme: "norse", name: "Sun Wheel", sub: "Baldr", svg: "baldr-design.svg", art: "/img/d-baldr", photo: "/img/h-baldr" },
 ] as const;
 type DesignId = (typeof DESIGNS)[number]["id"];
 

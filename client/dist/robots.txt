@@ -1,7 +1,0 @@
-# LumenForge shop — all search and AI-search crawlers are welcome on the
-# public pages. The owner view is private and stays out of every index.
-User-agent: *
-Allow: /
-Disallow: /owner
-
-Sitemap: https://lumen-forge.store/sitemap.xml
