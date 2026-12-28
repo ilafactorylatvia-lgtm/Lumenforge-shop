@@ -519,9 +519,9 @@ export const Actions = {
       sizeMm: z.number().int(),
       metal: z.enum(["steel", "brass", "copper"]),
       // The customer's design-scale slider value (preview transform,
-      // 70–130%, default 100). Stored so the fulfilment snapshot can
+      // 70–180%, default 100). Stored so the fulfilment snapshot can
       // reproduce the preview exactly as the customer saw it.
-      designScale: z.number().min(70).max(130).optional(),
+      designScale: z.number().min(70).max(180).optional(),
       backOption: z.enum(["text", "design", "none"]),
       backDesignId: z.string().trim().max(40).nullable().optional(),
       backLine1: z.string().trim().max(40).nullable().optional(),

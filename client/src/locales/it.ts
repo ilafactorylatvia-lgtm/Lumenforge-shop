@@ -137,7 +137,7 @@ export const it: Dict = {
   scaleReset: "Reimposta",
   scaleAria: "Scala del motivo, in percento",
   scaleMin: "70% · più metallo intorno",
-  scaleMax: "130% · riempie la medaglietta",
+  scaleMax: "180% · riempie la medaglietta",
   scaleNote:
     "Ridimensiona l'opera — nome incluso — dentro la medaglietta. La stessa scala vale anche se aggiungi un motivo sul retro.",
 

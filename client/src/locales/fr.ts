@@ -137,7 +137,7 @@ export const fr: Dict = {
   scaleReset: "Réinitialiser",
   scaleAria: "Échelle du motif, en pour cent",
   scaleMin: "70% · plus de métal autour",
-  scaleMax: "130% · remplit la médaille",
+  scaleMax: "180% · remplit la médaille",
   scaleNote:
     "Agrandit ou réduit l'œuvre — nom compris — à l'intérieur de la médaille. La même échelle s'applique si vous ajoutez aussi un motif au verso.",
 

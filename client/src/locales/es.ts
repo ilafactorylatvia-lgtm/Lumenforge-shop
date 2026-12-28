@@ -137,7 +137,7 @@ export const es: Dict = {
   scaleReset: "Restablecer",
   scaleAria: "Escala del diseño, en porcentaje",
   scaleMin: "70% · más metal alrededor",
-  scaleMax: "130% · llena la placa",
+  scaleMax: "180% · llena la placa",
   scaleNote:
     "Escala la obra — nombre incluido — dentro de la placa. La misma escala se usa si también añades un diseño en el reverso.",
 

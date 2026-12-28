@@ -137,7 +137,7 @@ export const pl: Dict = {
   scaleReset: "Resetuj",
   scaleAria: "Skala wzoru w procentach",
   scaleMin: "70% · więcej metalu wokół",
-  scaleMax: "130% · wypełnia identyfikator",
+  scaleMax: "180% · wypełnia identyfikator",
   scaleNote:
     "Skaluje grafikę — łącznie z imieniem — wewnątrz identyfikatora. Ta sama skala obowiązuje, jeśli dodasz też wzór na odwrocie.",
 

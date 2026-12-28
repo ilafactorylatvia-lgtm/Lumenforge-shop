@@ -137,7 +137,7 @@ export const lv: Dict = {
   scaleReset: "Atiestatīt",
   scaleAria: "Dizaina mērogs, procentos",
   scaleMin: "70% · vairāk metāla apkārt",
-  scaleMax: "130% · aizpilda žetonu",
+  scaleMax: "180% · aizpilda žetonu",
   scaleNote:
     "Mērogo zīmējumu — vārds ieskaitot — žetona iekšpusē. Tas pats mērogs tiek izmantots, ja pievieno dizainu arī aizmugurē.",
 

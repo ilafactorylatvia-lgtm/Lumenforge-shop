@@ -816,7 +816,7 @@ type FrontChoice = {
   country?: string;
   // Design scale, kept together with the front design/style it was
   // set for (scaleFor). A scale restored for a different front, or
-  // outside 70–130, falls back to 100% (Design Scale note, 2026-12-21).
+  // outside 70–180, falls back to 100% (Design Scale note, 2026-12-21).
   scale?: number;
   scaleFor?: string;
   // The buyer's own back text. null/absent means "never edited": the
@@ -974,7 +974,7 @@ export function App() {
   );
   // The scale belongs to the front it was set on: it is restored
   // only when the stored front key matches the restored mode +
-  // design/style, and only inside the slider's 70–130 range.
+  // design/style, and only inside the slider's 70–180 range.
   const [scale, setScale] = useState(() => {
     const restoredDesign = DESIGNS.some((d) => d.id === savedFront.design)
       ? savedFront.design
@@ -991,7 +991,7 @@ export function App() {
     return savedFront.scaleFor === restoredKey &&
       typeof savedFront.scale === "number" &&
       savedFront.scale >= 70 &&
-      savedFront.scale <= 130
+      savedFront.scale <= 180
       ? savedFront.scale
       : 100;
   });
@@ -1899,6 +1899,28 @@ export function App() {
     window.setTimeout(() => setLinkCopied(false), 2500);
   };
 
+  const designScaleControl = (
+    <div className="scalebox">
+      <div className="row">
+        <label htmlFor="designScale">{t("scaleLabel")}</label>
+        <button className="reset" type="button" onClick={() => setScale(100)}>{t("scaleReset")}</button>
+        <span className="val">{scale}%</span>
+      </div>
+      <input
+        id="designScale"
+        type="range"
+        min={70}
+        max={180}
+        step={5}
+        value={scale}
+        aria-label={t("scaleAria")}
+        onChange={(e) => setScale(Number(e.target.value))}
+      />
+      <div className="ends"><span>{t("scaleMin")}</span><span>{t("scaleMax")}</span></div>
+      <p>{t("scaleNote")}</p>
+    </div>
+  );
+
   return (
     <div>
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
@@ -2106,6 +2128,7 @@ export function App() {
                 {mode === "library" ? (
                   <>
                     <p className="hint">{t("libraryHint")}</p>
+                    {designScaleControl}
                     <DesignLibrary current={design} onPick={pickDesign} label={t("libraryLabelFront")} t={t} />
                   </>
                 ) : mode === "lettering" ? (
@@ -2130,6 +2153,7 @@ export function App() {
                       tagShape,
                       (id) => pickShape(id as TagShape),
                     )}
+                    {designScaleControl}
                     <div className="style-cards" role="group" aria-label={t("ariaLetteringStyles")}>
                       {LETTERING_STYLES.map((s) => (
                         <button
@@ -2165,6 +2189,7 @@ export function App() {
                       tagShape,
                       (id) => pickShape(id as TagShape),
                     )}
+                    {designScaleControl}
                     <div className="filepick">
                       <label className="filepick-btn">
                         {t("uploadChoose")}
@@ -2195,25 +2220,6 @@ export function App() {
                     <p className="preview-counter">{t("uploadFree")}</p>
                   </>
                 )}
-                <div className="scalebox">
-                  <div className="row">
-                    <label htmlFor="designScale">{t("scaleLabel")}</label>
-                    <button className="reset" type="button" onClick={() => setScale(100)}>{t("scaleReset")}</button>
-                    <span className="val">{scale}%</span>
-                  </div>
-                  <input
-                    id="designScale"
-                    type="range"
-                    min={70}
-                    max={130}
-                    step={5}
-                    value={scale}
-                    aria-label={t("scaleAria")}
-                    onChange={(e) => setScale(Number(e.target.value))}
-                  />
-                  <div className="ends"><span>{t("scaleMin")}</span><span>{t("scaleMax")}</span></div>
-                  <p>{t("scaleNote")}</p>
-                </div>
               </section>
 
               <section className="step">

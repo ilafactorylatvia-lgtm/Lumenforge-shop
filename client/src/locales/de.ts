@@ -137,7 +137,7 @@ export const de: Dict = {
   scaleReset: "Zurücksetzen",
   scaleAria: "Design-Größe in Prozent",
   scaleMin: "70% · mehr Metall drumherum",
-  scaleMax: "130% · füllt die Marke aus",
+  scaleMax: "180% · füllt die Marke aus",
   scaleNote:
     "Skaliert das Motiv — Name inklusive — innerhalb der Marke. Dieselbe Größe gilt auch, wenn du ein Design auf der Rückseite hinzufügst.",
 

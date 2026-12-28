@@ -151,7 +151,7 @@ export const en = {
   scaleReset: "Reset",
   scaleAria: "Design scale, percent",
   scaleMin: "70% · more metal around it",
-  scaleMax: "130% · fills the tag",
+  scaleMax: "180% · fills the tag",
   scaleNote:
     "Scales the artwork — name included — inside the tag. The same scale is used if you add a design on the back as well.",
 
