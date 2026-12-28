@@ -34,6 +34,16 @@ export const SAMPLE_NAMES = {
   freya: "FREYA",
   luna: "LUNA",
   sigrid: "SIGRID",
+  astrid: "ASTRID",
+  max: "MAX",
+  bella: "BELLA",
+  rocky: "ROCKY",
+  helga: "HELGA",
+  erik: "ERIK",
+  leif: "LEIF",
+  sven: "SVEN",
+  knut: "KNUT",
+  baldr: "BALDR",
 };
 
 // Session attempt pool: 3 attempts per session. The first use of a

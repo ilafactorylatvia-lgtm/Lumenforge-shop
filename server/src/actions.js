@@ -64,6 +64,8 @@ const JOB_TIMEOUT_MS = 10 * 60 * 1000;
 const DESIGN_IDS = [
   "frode", "ragnar", "saga", "skadi", "ivar", "milo",
   "thor", "odin", "bjorn", "freya", "luna", "sigrid",
+  "astrid", "max", "bella", "rocky", "helga",
+  "erik", "leif", "sven", "knut", "baldr",
 ];
 
 const LETTERING_STYLE_IDS = [
