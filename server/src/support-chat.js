@@ -188,9 +188,11 @@ async function askGemini(history, locale) {
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.text }],
   }));
-  // The customer's language rides with the system instruction so the
-  // model keeps it even when a message is very short ("ok", "merci").
-  const systemText = `${SYSTEM_PROMPT}\n\nThe customer's language for this conversation is: ${locale}. Answer in that language.`;
+  // Language rule (Igors, 2026-12-29): the answer follows the language
+  // of the customer's own message, not the site's locale — a customer
+  // on the English site may well write in Latvian. The site locale is
+  // only the fallback for messages too short to tell ("ok", "merci").
+  const systemText = `${SYSTEM_PROMPT}\n\nLanguage: always answer in the language of the customer's most recent message. If that message is too short or ambiguous to identify its language, answer in: ${locale}.`;
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
