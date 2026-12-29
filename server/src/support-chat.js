@@ -183,7 +183,7 @@ async function askGemini(history, locale) {
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
   if (!apiKey) return null;
   const model =
-    (process.env.GEMINI_CHAT_MODEL ?? "").trim() || "gemini-2.5-flash";
+    (process.env.GEMINI_CHAT_MODEL ?? "").trim() || "gemini-3.5-flash-lite";
   const contents = history.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.text }],
