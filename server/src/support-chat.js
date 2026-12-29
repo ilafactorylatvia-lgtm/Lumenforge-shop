@@ -208,7 +208,10 @@ async function askGemini(history, locale) {
     },
   );
   if (!res.ok) {
-    console.error(`support chat: Gemini answered ${res.status}`);
+    const body = await res.text().catch(() => "");
+    console.error(
+      `support chat: Gemini answered ${res.status} for model ${model}: ${body.slice(0, 400)}`,
+    );
     return null;
   }
   const data = await res.json();
