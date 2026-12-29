@@ -217,6 +217,29 @@ export function startPaymentReminderSweep() {
   timer.unref?.();
 }
 
+// The support-chat escalation: when a chat customer leaves an email
+// address, the whole transcript goes to the workshop inbox so a human
+// can reply personally. The destination is fixed in support-chat.js
+// (the shop's published contact inbox), not the order owner address.
+export async function sendSupportChatEscalation({ inbox, customerEmail, locale, transcript }) {
+  const tx = mailer();
+  await tx.sendMail({
+    from: mailFrom(),
+    to: inbox,
+    replyTo: customerEmail,
+    subject: `Support chat escalation — ${customerEmail}`,
+    text: [
+      "A visitor used the support chat on lumen-forge.store and left an email address.",
+      `Customer email: ${customerEmail}`,
+      `Chat language: ${locale}`,
+      "",
+      "Transcript:",
+      transcript,
+    ].join("\n"),
+  });
+  return true;
+}
+
 // The save-my-design email, with the generation's composite preview
 // attached so the design also lives in the customer's inbox. Returns
 // true when the mail went out; a failure is the caller's to record on

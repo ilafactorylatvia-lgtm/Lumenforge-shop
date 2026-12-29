@@ -394,6 +394,16 @@ export const en = {
     "We use your name, address, email and phone number only to make and deliver your order and to contact you about it. Payment is processed by Stripe; we never see your card details. We do not sell your data.",
   footCompany:
     "LumenForge is operated by SIA ILA Factory, reg. no. 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Latvia.",
+  // Support chat widget
+  chatTitle: "LumenForge assistant",
+  chatOpenLabel: "Chat with us",
+  chatGreeting:
+    "Hello! I can help with sizes, prices, metals, delivery and how ordering works. What would you like to know?",
+  chatPlaceholder: "Type your message…",
+  chatSend: "Send",
+  chatError:
+    "Something went wrong — please try again, or email us at ilafactorylatvia@gmail.com.",
+
 };
 
 export type Dict = { [K in keyof typeof en]: string };

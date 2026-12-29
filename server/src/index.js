@@ -28,7 +28,16 @@ app.use(express.json({ limit: "20mb" }));
 // validation failures, mirroring the client-visible messages).
 app.post("/api/:name", async (req, res) => {
   try {
-    const { status, body } = await dispatchAction(req.params.name, req.body);
+    // The visitor's address, for the one action that rate-limits by
+    // it (the support chat). The shop runs behind the host's proxy,
+    // so the forwarded header is the real source; req.ip is the
+    // fallback for direct/local runs.
+    const forwarded = req.headers["x-forwarded-for"];
+    const ip =
+      (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : "") ||
+      req.ip ||
+      "";
+    const { status, body } = await dispatchAction(req.params.name, req.body, { ip });
     res.status(status).json(body);
   } catch (err) {
     console.error(`action ${req.params.name} failed:`, err);

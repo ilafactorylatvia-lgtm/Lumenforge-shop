@@ -367,4 +367,14 @@ export const lv: Dict = {
     "Tavu vārdu, adresi, e-pastu un tālruņa numuru izmantojam tikai tava pasūtījuma izgatavošanai un piegādei un saziņai par to. Maksājumu apstrādā Stripe; mēs nekad neredzam tavas kartes datus. Mēs nepārdodam tavus datus.",
   footCompany:
     "LumenForge pārvalda SIA ILA Factory, reģ. Nr. 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Latvija.",
+  // Support chat widget
+  chatTitle: "LumenForge asistents",
+  chatOpenLabel: "Sarakstieties ar mums",
+  chatGreeting:
+    "Sveiki! Varu palīdzēt ar izmēriem, cenām, metāliem, piegādi un to, kā notiek pasūtīšana. Ko vēlaties zināt?",
+  chatPlaceholder: "Rakstiet savu ziņu…",
+  chatSend: "Sūtīt",
+  chatError:
+    "Kaut kas nogāja greizi — mēģiniet vēlreiz vai rakstiet mums uz ilafactorylatvia@gmail.com.",
+
 };

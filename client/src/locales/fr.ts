@@ -367,4 +367,14 @@ export const fr: Dict = {
     "Nous n'utilisons votre nom, votre adresse, votre e-mail et votre numéro de téléphone que pour fabriquer et livrer votre commande et vous contacter à son sujet. Le paiement est traité par Stripe ; nous ne voyons jamais les données de votre carte. Nous ne vendons pas vos données.",
   footCompany:
     "LumenForge est exploité par SIA ILA Factory, n° d'enregistrement 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Lettonie.",
+  // Support chat widget
+  chatTitle: "Assistant LumenForge",
+  chatOpenLabel: "Discuter avec nous",
+  chatGreeting:
+    "Bonjour ! Je peux vous aider pour les tailles, les prix, les métaux, la livraison et le déroulement de la commande. Que souhaitez-vous savoir ?",
+  chatPlaceholder: "Votre message…",
+  chatSend: "Envoyer",
+  chatError:
+    "Un problème est survenu — réessayez ou écrivez-nous à ilafactorylatvia@gmail.com.",
+
 };

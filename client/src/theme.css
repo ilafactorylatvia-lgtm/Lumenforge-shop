@@ -446,3 +446,26 @@ a.text-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .owner-lib-card:hover{border-color:var(--gold)}
 .owner-art-static{cursor:pointer}
 .owner-lib-card .owner-sub{display:block}
+
+/* Support chat widget (support-chat.tsx): a fixed bubble in the
+   bottom corner and the panel it opens. Colours come from the site
+   variables above so it sits naturally in the dark/gold theme. */
+.sc-root{position:fixed;right:18px;bottom:18px;z-index:1200;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.sc-bubble{width:56px;height:56px;border-radius:50%;border:1px solid var(--gold);background:var(--gold);color:#1c1507;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45);padding:0}
+.sc-bubble:hover{background:var(--gold2)}
+.sc-panel{width:360px;max-width:calc(100vw - 36px);height:500px;max-height:calc(100dvh - 110px);background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.sc-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.sc-title{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.02em;color:var(--gold2);font-size:16px}
+.sc-close{background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:2px 6px;min-height:0}
+.sc-close:hover{color:var(--ink)}
+.sc-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sc-msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-bot{align-self:flex-start;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
+.sc-user{align-self:flex-end;background:var(--gold);color:#1c1507;border-bottom-right-radius:4px}
+.sc-typing{color:var(--muted)}
+.sc-inputrow{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg2)}
+.sc-inputrow input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:9px 12px;font:inherit;font-size:14.5px;min-width:0}
+.sc-inputrow input:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+.sc-send{background:var(--gold);border:1px solid var(--gold);color:#1c1507;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.sc-send:hover:not(:disabled){background:var(--gold2)}
+.sc-send:disabled{opacity:.55;cursor:default}

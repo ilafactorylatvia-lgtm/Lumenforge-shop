@@ -17,6 +17,7 @@ import {
   type TranslateFn,
 } from "./i18n";
 import type { DictKey } from "./locales/en";
+import { SupportChat } from "./support-chat";
 
 // Standalone replacements for two Space-platform helpers: the safe-area
 // scrim only matters inside the Muse app shell, and the field-props
@@ -2917,6 +2918,7 @@ export function App() {
           <p>{t("footCompany")}</p>
         </div>
       </footer>
+      <SupportChat locale={locale} t={t} />
     </div>
   );
 }

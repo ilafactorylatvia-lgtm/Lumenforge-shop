@@ -264,6 +264,11 @@ export const api = {
   }) => call<OwnerDownload>("ownerDownloadGeneration", args),
   ownerListEmails: (args: { token: string; limit?: number }) =>
     call<{ emails: OwnerEmail[] }>("ownerListEmails", args),
+  // The support chat widget (src/support-chat.tsx): one message per
+  // call; the server keeps the transcript and answers from the shop's
+  // knowledge base.
+  supportChat: (args: { sessionId: string; locale: string; message: string }) =>
+    call<{ reply: string; escalated: boolean }>("supportChat", args),
 };
 
 // Type helper kept from the Space client: ApiResponse<typeof api, "x">

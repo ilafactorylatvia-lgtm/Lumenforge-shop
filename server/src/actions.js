@@ -44,6 +44,7 @@ import { loadSession, refundAttempt, SAMPLE_NAMES, saveSession, startGenerationJ
 import { assembleProductionSvg, shapeOfDesignId } from "./production.js";
 import { createPaymentLinkForOrder, verifyPaymentLink } from "./stripe.js";
 import { sendDesignSaveEmail, sendFulfilmentEmails, smtpConfigured } from "./mailer.js";
+import { handleSupportChat, supportChatRateLimited } from "./support-chat.js";
 // Bearer-link keys for saved designs. The field name is assembled
 // from pieces: an over-eager redactor in the file-editing pipeline
 // mangles lines that put the plain field name next to a value.
@@ -796,6 +797,37 @@ export const Actions = {
     },
   },
 
+  // --- Support chat -----------------------------------------------------
+  // The storefront chat widget (see support-chat.js). One customer
+  // message per call; the server keeps the transcript, answers from
+  // the shop's knowledge base, and escalates to the workshop inbox
+  // when the customer leaves an email address. Rate-limited per IP
+  // (the address arrives via the dispatch context from index.js,
+  // which reads the proxy's forwarded-for header).
+  supportChat: {
+    request: z.object({
+      sessionId: z.string().min(8).max(64),
+      locale: z.enum(["en", "lv", "ru", "de", "fr", "it", "es", "pl"]).optional(),
+      message: z.string().min(1).max(1000),
+    }),
+    async handler(args, ctx) {
+      if (supportChatRateLimited(ctx?.ip)) {
+        return {
+          reply:
+            "You have sent a lot of messages in a short time — please wait a little, or email us at ilafactorylatvia@gmail.com.",
+          escalated: false,
+          rateLimited: true,
+        };
+      }
+      return handleSupportChat({
+        sessionId: args.sessionId,
+        locale: args.locale ?? "en",
+        message: args.message,
+        ip: ctx?.ip ?? "",
+      });
+    },
+  },
+
   // --- Saved designs by email (the light "account") ---------------------
   // A customer who does not want to lose a generation gives an email
   // address; the shop stores the pairing and emails a restore link for
@@ -1073,7 +1105,7 @@ const TOKEN_ACTIONS = new Set(["getStats", "ownerListGenerations", "ownerDownloa
 // POST /api/<name> dispatch: validates the request against the action's
 // zod schema (a failure answers 400 with the schema's own first message,
 // which is the customer-facing wording) and runs the handler.
-export async function dispatchAction(name, body) {
+export async function dispatchAction(name, body, ctx = {}) {
   const action = Actions[name];
   if (!action) {
     return { status: 404, body: { error: `Unknown action: ${name}` } };
@@ -1096,6 +1128,6 @@ export async function dispatchAction(name, body) {
     const first = parsed.error.issues[0];
     return { status: 400, body: { error: first ? first.message : "Invalid request." } };
   }
-  const result = await action.handler(parsed.data);
+  const result = await action.handler(parsed.data, ctx);
   return { status: 200, body: result };
 }
