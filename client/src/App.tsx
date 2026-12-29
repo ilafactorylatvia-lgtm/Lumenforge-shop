@@ -1933,6 +1933,7 @@ export function App() {
               href={languageHref(l)}
               hrefLang={l}
               aria-current={l === locale ? "true" : undefined}
+              onClick={() => saveLocale(l)}
             >
               {l.toUpperCase()}
             </a>
