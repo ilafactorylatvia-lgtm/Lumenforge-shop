@@ -228,6 +228,12 @@ export const DESIGNS = [
   { id: "solveig", theme: "norse", name: "Sun Medallion", sub: "Solveig", svg: "SOLVEIG-gravesanas.svg", art: "/img/d-solveig", photo: "/img/h-solveig" },
   { id: "munin", theme: "norse", name: "Raven & Oak", sub: "Munin", svg: "MUNIN-gravesanas.svg", art: "/img/d-munin", photo: "/img/h-munin" },
   { id: "viggo", theme: "norse", name: "Raven & Anchor", sub: "Viggo", svg: "VIGGO-gravesanas.svg", art: "/img/d-viggo", photo: "/img/h-viggo" },
+  { id: "skoll", theme: "norse", name: "Wolf Chasing Sun", sub: "Skoll", svg: "skoll.svg", art: "/img/d-skoll", photo: "/img/h-skoll" },
+  { id: "runar", theme: "norse", name: "Rune Stones", sub: "Runar", svg: "runar.svg", art: "/img/d-runar", photo: "/img/h-runar" },
+  { id: "gerda", theme: "norse", name: "Bear & Paw Print", sub: "Gerda", svg: "gerda.svg", art: "/img/d-gerda", photo: "/img/h-gerda" },
+  { id: "hati", theme: "norse", name: "Howling Wolf & Moon", sub: "Hati", svg: "hati.svg", art: "/img/d-hati", photo: "/img/h-hati" },
+  { id: "ravn", theme: "norse", name: "Two Ravens", sub: "Ravn", svg: "ravn.svg", art: "/img/d-ravn", photo: "/img/h-ravn" },
+  { id: "arvid", theme: "norse", name: "Bear Head & Peaks", sub: "Arvid", svg: "arvid.svg", art: "/img/d-arvid", photo: "/img/h-arvid" },
 ] as const;
 type DesignId = (typeof DESIGNS)[number]["id"];
 
