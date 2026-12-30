@@ -67,6 +67,17 @@ const DESIGN_IDS = [
   "thor", "odin", "bjorn", "freya", "luna", "sigrid",
   "astrid", "max", "bella", "rocky", "helga",
   "erik", "leif", "sven", "knut", "baldr",
+  "zeus", "astro", "teddy", "willow", "rex", "apollo",
+  "archie", "bailey", "moose", "ember", "jasper", "orion",
+  "atlas", "nimbus", "diesel", "axel", "skipper", "timber",
+  "banjo", "tempo", "velo", "focus", "ringo", "vinyl",
+  "hugo", "mia", "koda", "zara", "elsa", "duke",
+  "fionn", "coco", "otto", "raven", "zelda", "dexter",
+  "juno", "percy", "marlin", "cosmo", "tilly", "bowie",
+  "vito", "enzo", "frida", "sophie", "marco", "lotte",
+  "kasper", "walter", "nellie", "anwen", "mared", "ffion",
+  "tegan", "bethan", "gareth", "idris", "madoc", "wyn",
+  "solveig", "munin", "viggo",
 ];
 
 // The shop's eight UI languages (client/src/i18n.ts LOCALES). The
