@@ -234,6 +234,21 @@ export const DESIGNS = [
   { id: "hati", theme: "norse", name: "Howling Wolf & Moon", sub: "Hati", svg: "hati.svg", art: "/img/d-hati", photo: "/img/h-hati" },
   { id: "ravn", theme: "norse", name: "Two Ravens", sub: "Ravn", svg: "ravn.svg", art: "/img/d-ravn", photo: "/img/h-ravn" },
   { id: "arvid", theme: "norse", name: "Bear Head & Peaks", sub: "Arvid", svg: "arvid.svg", art: "/img/d-arvid", photo: "/img/h-arvid" },
+  { id: "rhys", theme: "norse", name: "Triskele & Paw", sub: "Rhys", svg: "rhys.svg", art: "/img/d-rhys", photo: "/img/h-rhys" },
+  { id: "gwen", theme: "norse", name: "Moon, Star & Paw", sub: "Gwen", svg: "gwen.svg", art: "/img/d-gwen", photo: "/img/h-gwen" },
+  { id: "ryder", theme: "norse", name: "Cactus & Star", sub: "Ryder", svg: "ryder.svg", art: "/img/d-ryder", photo: "/img/h-ryder" },
+  { id: "taran", theme: "norse", name: "Sun Wheel & Paw", sub: "Taran", svg: "taran.svg", art: "/img/d-taran", photo: "/img/h-taran" },
+  { id: "bryn", theme: "norse", name: "Triquetra Scrollwork", sub: "Bryn", svg: "bryn.svg", art: "/img/d-bryn", photo: "/img/h-bryn" },
+  { id: "seren", theme: "norse", name: "Star & Paw", sub: "Seren", svg: "seren.svg", art: "/img/d-seren", photo: "/img/h-seren" },
+  { id: "owain", theme: "norse", name: "Celtic Knot & Paw", sub: "Owain", svg: "owain.svg", art: "/img/d-owain", photo: "/img/h-owain" },
+  { id: "alwen", theme: "norse", name: "Knotwork Heart & Paw", sub: "Alwen", svg: "alwen.svg", art: "/img/d-alwen", photo: "/img/h-alwen" },
+  { id: "cadoc", theme: "norse", name: "Triquetra Ring & Paw", sub: "Cadoc", svg: "cadoc.svg", art: "/img/d-cadoc", photo: "/img/h-cadoc" },
+  { id: "eira", theme: "norse", name: "Star Knot & Paw", sub: "Eira", svg: "eira.svg", art: "/img/d-eira", photo: "/img/h-eira" },
+  { id: "ceri", theme: "norse", name: "Heart & Moon", sub: "Ceri", svg: "ceri.svg", art: "/img/d-ceri", photo: "/img/h-ceri" },
+  { id: "dakota", theme: "norse", name: "Mesa & Wagon Wheel", sub: "Dakota", svg: "dakota.svg", art: "/img/d-dakota", photo: "/img/h-dakota" },
+  { id: "jesse", theme: "norse", name: "Sun, Cactus & Star", sub: "Jesse", svg: "jesse.svg", art: "/img/d-jesse", photo: "/img/h-jesse" },
+  { id: "hank", theme: "norse", name: "Windmill & Horseshoe", sub: "Hank", svg: "hank.svg", art: "/img/d-hank", photo: "/img/h-hank" },
+  { id: "emil", theme: "norse", name: "Mountains & Viking Ship", sub: "Emil", svg: "emil.svg", art: "/img/d-emil", photo: "/img/h-emil" },
 ] as const;
 type DesignId = (typeof DESIGNS)[number]["id"];
 

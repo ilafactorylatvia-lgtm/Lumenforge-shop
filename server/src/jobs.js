@@ -113,6 +113,21 @@ export const SAMPLE_NAMES = {
   hati: "HATI",
   ravn: "RAVN",
   arvid: "ARVID",
+  rhys: "RHYS",
+  gwen: "GWEN",
+  ryder: "RYDER",
+  taran: "TARAN",
+  bryn: "BRYN",
+  seren: "SEREN",
+  owain: "OWAIN",
+  alwen: "ALWEN",
+  cadoc: "CADOC",
+  eira: "EIRA",
+  ceri: "CERI",
+  dakota: "DAKOTA",
+  jesse: "JESSE",
+  hank: "HANK",
+  emil: "EMIL",
 };
 
 // Session attempt pool: 3 attempts per session. The first use of a

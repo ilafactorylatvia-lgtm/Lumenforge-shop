@@ -79,6 +79,9 @@ const DESIGN_IDS = [
   "tegan", "bethan", "gareth", "idris", "madoc", "wyn",
   "solveig", "munin", "viggo", "skoll", "runar", "gerda",
   "hati", "ravn", "arvid",
+  "rhys", "gwen", "ryder", "taran", "bryn", "seren",
+  "owain", "alwen", "cadoc", "eira", "ceri", "dakota",
+  "jesse", "hank", "emil",
 ];
 
 // The shop's eight UI languages (client/src/i18n.ts LOCALES). The
