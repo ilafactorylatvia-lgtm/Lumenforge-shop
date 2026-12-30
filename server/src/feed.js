@@ -26,18 +26,18 @@ import {
 import { BASE_URL } from "./seo.js";
 
 const FEED_DESIGNS = [
-  { id: "frode", slug: "raven", name: "The Raven", sample: "Frode" },
-  { id: "ragnar", slug: "ragnar", name: "Sword & Runestones", sample: "Ragnar" },
-  { id: "saga", slug: "tree-of-life", name: "Tree of Life", sample: "Saga" },
-  { id: "skadi", slug: "skadi", name: "Snowflake", sample: "Skaði" },
-  { id: "ivar", slug: "ivar", name: "The Longship", sample: "Ivar" },
-  { id: "milo", slug: "milo", name: "Waves & Compass", sample: "Milo" },
-  { id: "thor", slug: "thor", name: "Mjölnir & Peaks", sample: "Thor" },
-  { id: "odin", slug: "odin", name: "Odin's Ravens", sample: "Odin" },
-  { id: "bjorn", slug: "bjorn", name: "The Bear", sample: "Björn" },
-  { id: "freya", slug: "freya", name: "The Falcon", sample: "Freya" },
-  { id: "luna", slug: "luna", name: "The Moon", sample: "Luna" },
-  { id: "sigrid", slug: "knotwork", name: "Knotwork Name", sample: "Sigrid" },
+  { id: "frode", slug: "raven", name: "The Raven", nameDe: "Der Rabe", sample: "Frode" },
+  { id: "ragnar", slug: "ragnar", name: "Sword & Runestones", nameDe: "Schwert & Runensteine", sample: "Ragnar" },
+  { id: "saga", slug: "tree-of-life", name: "Tree of Life", nameDe: "Lebensbaum", sample: "Saga" },
+  { id: "skadi", slug: "skadi", name: "Snowflake", nameDe: "Schneeflocke", sample: "Skaði" },
+  { id: "ivar", slug: "ivar", name: "The Longship", nameDe: "Das Langschiff", sample: "Ivar" },
+  { id: "milo", slug: "milo", name: "Waves & Compass", nameDe: "Wellen & Kompass", sample: "Milo" },
+  { id: "thor", slug: "thor", name: "Mjölnir & Peaks", nameDe: "Mjölnir & Berggipfel", sample: "Thor" },
+  { id: "odin", slug: "odin", name: "Odin's Ravens", nameDe: "Odins Raben", sample: "Odin" },
+  { id: "bjorn", slug: "bjorn", name: "The Bear", nameDe: "Der Bär", sample: "Björn" },
+  { id: "freya", slug: "freya", name: "The Falcon", nameDe: "Der Falke", sample: "Freya" },
+  { id: "luna", slug: "luna", name: "The Moon", nameDe: "Der Mond", sample: "Luna" },
+  { id: "sigrid", slug: "knotwork", name: "Knotwork Name", nameDe: "Knotenwerk Name", sample: "Sigrid" },
 ];
 
 // Mirrors METAL_NAMES in seo.js (and the client's metal ids).
@@ -45,6 +45,13 @@ const METALS = [
   ["steel", "Stainless steel"],
   ["brass", "Brass"],
   ["copper", "Copper"],
+];
+
+// German metal names for the /product-feed-de.xml variant.
+const METALS_DE = [
+  ["steel", "Edelstahl"],
+  ["brass", "Messing"],
+  ["copper", "Kupfer"],
 ];
 
 // EU member states other than Latvia (Latvia has its own rate). The
@@ -124,6 +131,39 @@ ${shipping}
     </item>`;
 }
 
+// German variant of an item: identical structure, prices and shipping
+// to the English one; only the id (suffixed "-de"), the landing link
+// (the German generator home), the design/metal names and the copy are
+// German. German nouns keep their capitalisation, so the disc sentence
+// reads "Scheibe aus massivem, 2 mm starkem Edelstahl/Messing/Kupfer".
+function itemXmlDe(design, sizeMm, [metal, metalName], shipping) {
+  const price = TAG_PRICES_EUR[sizeMm];
+  const title = `${design.nameDe} Personalisierte Hundemarke — ${sizeMm} mm, ${metalName}`;
+  const description =
+    `${design.nameDe} personalisierte Hundemarke, in unserer lettischen Werkstatt mit einem Faserlaser tief graviert. ` +
+    `Der Name Ihres Tieres wird auf der Vorderseite in das Motiv ${design.nameDe} eingewoben — die Beispielmarke auf dem Foto trägt den Namen ${design.sample} — ` +
+    `und Ihre Telefonnummer wird ohne Aufpreis auf der Rückseite graviert. ` +
+    `${sizeMm} mm Scheibe aus massivem, 2 mm starkem ${metalName}, mit Spaltring, in einer Metalldose präsentiert. ` +
+    `Wird auf Bestellung in ${PRODUCTION_DAYS.min}–${PRODUCTION_DAYS.max} Werktagen gefertigt.`;
+  const link = `${BASE_URL}/de/?design=${design.slug}&size=${sizeMm}&metal=${metal}`;
+  return `    <item>
+      <g:id>${design.slug}-${sizeMm}-${metal}-de</g:id>
+      <g:item_group_id>${design.slug}</g:item_group_id>
+      <title>${esc(title)}</title>
+      <description>${esc(description)}</description>
+      <link>${esc(link)}</link>
+      <g:image_link>${BASE_URL}/design-photo-${design.id}.jpg</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>${price.toFixed(2)} EUR</g:price>
+      <g:brand>LumenForge</g:brand>
+      <g:condition>new</g:condition>
+      <g:google_product_category>Animals &amp; Pet Supplies &gt; Pet Supplies &gt; Pet ID Tags</g:google_product_category>
+      <g:material>${esc(metalName)}</g:material>
+      <g:identifier_exists>no</g:identifier_exists>
+${shipping}
+    </item>`;
+}
+
 export function renderProductFeed() {
   const shipping = shippingXml();
   const items = FEED_DESIGNS.flatMap((design) =>
@@ -137,6 +177,29 @@ export function renderProductFeed() {
     <title>LumenForge</title>
     <link>${BASE_URL}/</link>
     <description>Personalised pet ID tags deep-engraved with a fibre laser in Latvia — Google Merchant Center product feed.</description>
+${items}
+  </channel>
+</rss>
+`;
+}
+
+// The German feed at /product-feed-de.xml: the same 180 items as the
+// English feed, with German titles, descriptions and landing links, so
+// Merchant Center can serve the products to German-speaking buyers in
+// their own language.
+export function renderProductFeedDe() {
+  const shipping = shippingXml();
+  const items = FEED_DESIGNS.flatMap((design) =>
+    TAG_SIZES_MM.flatMap((sizeMm) =>
+      METALS_DE.map((metalPair) => itemXmlDe(design, sizeMm, metalPair, shipping)),
+    ),
+  ).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>LumenForge</title>
+    <link>${BASE_URL}/</link>
+    <description>Personalisierte Hundemarken, mit Faserlaser tief graviert in Lettland — Produktfeed für Google Merchant Center.</description>
 ${items}
   </channel>
 </rss>

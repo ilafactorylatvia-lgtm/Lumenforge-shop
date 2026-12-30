@@ -11,7 +11,7 @@ import { blobFilePath } from "./db.js";
 import { dispatchAction } from "./actions.js";
 import { startPaymentReminderSweep } from "./mailer.js";
 import { renderSeoPage, renderDesignPage, renderDesignCataloguePage, renderGuidePage, renderInfoPage } from "./seo.js";
-import { renderProductFeed } from "./feed.js";
+import { renderProductFeed, renderProductFeedDe } from "./feed.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -67,6 +67,12 @@ app.get("/blobs/*key", (req, res) => {
 // shadow it.
 app.get("/product-feed.xml", (req, res) => {
   res.type("application/xml").send(renderProductFeed());
+});
+
+// German-language variant of the feed, for Merchant Center targeting
+// of German-speaking countries.
+app.get("/product-feed-de.xml", (req, res) => {
+  res.type("application/xml").send(renderProductFeedDe());
 });
 
 // The built client. The seven public home pages (/, /lv/, /de/, /fr/,
