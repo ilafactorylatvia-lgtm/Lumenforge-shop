@@ -282,4 +282,40 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/returns/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/returns/"/>
   </url>
+  <url>
+    <loc>https://lumen-forge.store/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/contact/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/contact/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/contact/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/contact/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/terms/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/terms/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/terms/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/terms/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/terms/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/privacy/"/>
+  </url>
+  <url>
+    <loc>https://lumen-forge.store/de/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lumen-forge.store/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://lumen-forge.store/de/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lumen-forge.store/privacy/"/>
+  </url>
 </urlset>

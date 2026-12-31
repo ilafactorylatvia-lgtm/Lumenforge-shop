@@ -2985,6 +2985,18 @@ export function App() {
             ·{" "}
             <a href={locale === "de" ? "/de/returns/" : "/returns/"}>
               {t("linkReturns")}
+            </a>{" "}
+            ·{" "}
+            <a href={locale === "de" ? "/de/contact/" : "/contact/"}>
+              {t("linkContact")}
+            </a>{" "}
+            ·{" "}
+            <a href={locale === "de" ? "/de/terms/" : "/terms/"}>
+              {t("linkTerms")}
+            </a>{" "}
+            ·{" "}
+            <a href={locale === "de" ? "/de/privacy/" : "/privacy/"}>
+              {t("linkPrivacy")}
             </a>
           </p>
           <p>

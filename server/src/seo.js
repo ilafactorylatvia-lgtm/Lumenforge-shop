@@ -590,6 +590,9 @@ const MORE_LINKS = [
   ["/guides/metals/", "Brass vs stainless steel dog tag"],
   ["/shipping/", "Shipping & delivery times"],
   ["/returns/", "Returns & refunds"],
+  ["/contact/", "Contact"],
+  ["/terms/", "Terms & conditions"],
+  ["/privacy/", "Privacy policy"],
 ];
 
 // On the German home page, every link that has a German page points
@@ -606,6 +609,9 @@ const MORE_LINKS_DE = {
   "/guides/metals/": ["/de/guides/metals/", "Tiermarken-Metalle im Vergleich"],
   "/shipping/": ["/de/shipping/", "Versand & Lieferzeiten"],
   "/returns/": ["/de/returns/", "Rückgabe & Erstattung"],
+  "/contact/": ["/de/contact/", "Kontakt"],
+  "/terms/": ["/de/terms/", "AGB"],
+  "/privacy/": ["/de/privacy/", "Datenschutzerklärung"],
 };
 
 function staticBody(page) {
@@ -813,6 +819,22 @@ const RETURN_POLICY = {
 
 const COMPANY_LINE =
   "LumenForge is operated by SIA ILA Factory, reg. no. 50203161981, Nākotnes iela 1, Ķekava, LV-2123, Latvia.";
+
+// Business identity shown on the contact, terms and privacy pages
+// (added 2026-12-31 for the Merchant Center Misrepresentation fix:
+// the shop had no contact/terms/privacy pages and no visible contact
+// details beyond an email on the returns page). One place to update.
+const BUSINESS = {
+  name: "ILA Factory",
+  regNo: "50203161981",
+  vatNo: "LV50203161981",
+  address: "Nākotnes iela 1, Ķekava, LV-2123, Latvia",
+  email: "ilafactorylatvia@gmail.com",
+  // TODO(owner): put the shop phone number here when provided — the
+  // contact pages render it automatically once this is non-empty.
+  // Never display a placeholder number.
+  phone: "",
+};
 
 const DESIGN_PAGES = [
   {
@@ -1646,6 +1668,9 @@ function otherLinks(
     ...GUIDE_PAGES.map((g) => [`/guides/${g.slug}/`, g.h1]),
     ["/shipping/", "Shipping & delivery"],
     ["/returns/", "Returns & refunds"],
+    ["/contact/", "Contact"],
+    ["/terms/", "Terms & conditions"],
+    ["/privacy/", "Privacy policy"],
     [home.href, home.text],
   ];
   return all.filter(([href]) => href !== currentPath);
@@ -2050,7 +2075,10 @@ export function renderGuidePage(templateHtml, slug, locale = "en") {
 // ---------------------------------------------------------------------------
 // Shop information pages: /shipping/ and /returns/, each in English
 // and German (the German versions at /de/shipping/ and /de/returns/
-// followed the German guides, SEO diagnostics v4). Every number on
+// followed the German guides, SEO diagnostics v4), plus /contact/,
+// /terms/ and /privacy/ in both languages (2026-12-31, Merchant
+// Center Misrepresentation fix — the shop had no contact, terms or
+// privacy pages). Every number on
 // the shipping page comes from pricing.js — the same source as the
 // checkout and the structured data — and the returns page states the
 // same practice the shop footer and the MerchantReturnPolicy
@@ -2071,6 +2099,24 @@ const INFO_PAGES = {
       "LumenForge returns: every tag is personalised and made to order, so it cannot be returned or exchanged unless it arrives faulty or different from what you ordered — then we remake or refund it.",
     h1: "Returns & refunds",
   },
+  contact: {
+    title: "Contact | LumenForge",
+    description:
+      "Contact LumenForge: ILA Factory, Nākotnes iela 1, Ķekava, LV-2123, Latvia. Email ilafactorylatvia@gmail.com with questions about your order, design or delivery.",
+    h1: "Contact",
+  },
+  terms: {
+    title: "Terms & Conditions | LumenForge",
+    description:
+      "LumenForge terms and conditions: who the seller is, prices and VAT, ordering and payment, production and delivery times, the personalised-goods withdrawal exception, and faulty items.",
+    h1: "Terms & conditions",
+  },
+  privacy: {
+    title: "Privacy Policy | LumenForge",
+    description:
+      "LumenForge privacy policy: what personal data we collect when you order a personalised pet ID tag, why we use it, payment via Stripe, cookies, and your rights.",
+    h1: "Privacy policy",
+  },
 };
 
 const INFO_PAGES_DE = {
@@ -2085,6 +2131,24 @@ const INFO_PAGES_DE = {
     description:
       "LumenForge Rückgabe: Jede Marke ist personalisiert und wird auf Bestellung gefertigt, deshalb kann sie nicht zurückgegeben oder umgetauscht werden — es sei denn, sie kommt fehlerhaft an oder weicht von deiner Bestellung ab; dann fertigen wir sie neu oder erstatten dir den Kaufpreis.",
     h1: "Rückgabe & Erstattung",
+  },
+  contact: {
+    title: "Kontakt | LumenForge",
+    description:
+      "Kontakt zu LumenForge: ILA Factory, Nākotnes iela 1, Ķekava, LV-2123, Lettland. Schreib an ilafactorylatvia@gmail.com bei Fragen zu deiner Bestellung, deinem Design oder der Lieferung.",
+    h1: "Kontakt",
+  },
+  terms: {
+    title: "AGB | LumenForge",
+    description:
+      "Allgemeine Geschäftsbedingungen von LumenForge: Verkäufer, Preise und Mehrwertsteuer, Bestellung und Zahlung, Produktions- und Lieferzeiten, Widerrufsausnahme für personalisierte Waren und fehlerhafte Artikel.",
+    h1: "Allgemeine Geschäftsbedingungen",
+  },
+  privacy: {
+    title: "Datenschutzerklärung | LumenForge",
+    description:
+      "Datenschutzerklärung von LumenForge: welche personenbezogenen Daten wir bei der Bestellung einer personalisierten Tiermarke erheben, wofür wir sie verwenden, Zahlung über Stripe, Cookies und deine Rechte.",
+    h1: "Datenschutzerklärung",
   },
 };
 
@@ -2244,10 +2308,222 @@ ${others}
     </div>`;
 }
 
+// The business identity block shared by the contact, terms and
+// privacy pages. The phone line renders only once BUSINESS.phone is
+// filled in (see the TODO there) — no placeholder number is shown.
+function businessBlock(locale = "en") {
+  const de = locale === "de";
+  const phone = BUSINESS.phone
+    ? `<br />${de ? "Telefon" : "Phone"}: <a href="tel:${esc(BUSINESS.phone.replace(/[^+\d]/g, ""))}">${esc(BUSINESS.phone)}</a>`
+    : "";
+  return `<p><strong>${esc(BUSINESS.name)}</strong><br />
+      ${de ? "Registrierungsnummer" : "Registration no."}: ${esc(BUSINESS.regNo)}<br />
+      ${de ? "USt-IdNr." : "VAT no."}: ${esc(BUSINESS.vatNo)}<br />
+      ${esc(BUSINESS.address)}<br />
+      ${de ? "E-Mail" : "Email"}: <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>${phone}</p>`;
+}
+
+function infoOthers(currentPath, locale = "en") {
+  const links = locale === "de" ? germanOthers(currentPath) : otherLinks(currentPath);
+  return links
+    .map(([href, text]) => `        <li><a href="${href}">${esc(text)}</a></li>`)
+    .join("\n");
+}
+
+function contactBody() {
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(INFO_PAGES.contact.h1)}</h1>
+      <p>Questions about an order, a design or a delivery? Write to us by email and we will reply as soon as we can. If your message is about an existing order, please include your order number so we can find it quickly.</p>
+      <h2>Business details</h2>
+      ${businessBlock()}
+      <h2>If something is wrong with your tag</h2>
+      <p>If your tag arrives faulty, or different from what you ordered, contact us within 14 days of delivery at <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a> and we will remake it or refund you. A photo of the problem helps us put it right quickly. See also our <a href="/returns/">returns &amp; refunds</a> page.</p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${infoOthers("/contact/")}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function contactBodyDe() {
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/de/">Gestalte deine eigene Tiermarke</a></p>
+      <h1>${esc(INFO_PAGES_DE.contact.h1)}</h1>
+      <p>Fragen zu einer Bestellung, einem Design oder einer Lieferung? Schreib uns eine E-Mail, und wir antworten so schnell wie möglich. Geht es um eine bestehende Bestellung, gib bitte deine Bestellnummer an, damit wir sie schnell finden.</p>
+      <h2>Unternehmensdaten</h2>
+      ${businessBlock("de")}
+      <h2>Wenn mit deiner Marke etwas nicht stimmt</h2>
+      <p>Kommt deine Marke fehlerhaft an oder anders, als du sie bestellt hast, melde dich innerhalb von 14 Tagen nach der Zustellung bei uns unter <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>, und wir fertigen sie neu oder erstatten dir den Kaufpreis. Ein Foto des Problems hilft uns, es schnell zu korrigieren. Siehe auch unsere Seite zu <a href="/de/returns/">Rückgabe &amp; Erstattung</a>.</p>
+      <h2>Weitere Designs &amp; Ratgeber</h2>
+      <ul>
+${infoOthers("/de/contact/", "de")}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function termsBody() {
+  const priceRows = SIZES.map(
+    ([mm, eur]) => `        <tr><td>${mm} mm</td><td>€${eur.toFixed(2)}</td></tr>`,
+  ).join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(INFO_PAGES.terms.h1)}</h1>
+      <h2>1. The seller</h2>
+      <p>This shop, LumenForge (lumen-forge.store), is operated by:</p>
+      ${businessBlock()}
+      <h2>2. Products and prices</h2>
+      <p>We sell personalised pet ID tags, deep-engraved to order in our Latvian workshop. Each tag is made to your specification — the name and text you choose are engraved for you alone. Tag prices by size:</p>
+      <table>
+        <tr><th>Size</th><th>Price</th></tr>
+${priceRows}
+      </table>
+      <p>Prices are in euros and include VAT where applicable. Delivery is charged separately: Latvia €${DELIVERY_RATES_EUR.latvia.toFixed(2)}, EU €${DELIVERY_RATES_EUR.eu.toFixed(2)}, UK &amp; Norway €${DELIVERY_RATES_EUR.uk_norway.toFixed(2)}, USA and rest of world €${DELIVERY_RATES_EUR.rest_of_world.toFixed(2)}. The total price, including delivery, is shown before you pay. Customs charges outside the EU, if any, are the buyer's.</p>
+      <h2>3. Ordering and payment</h2>
+      <p>You design your tag in the shop, check the preview, and place your order at checkout. Payment is by card through Stripe's secure checkout; we never see or store your card details. Once payment is completed, you receive an order confirmation by email. Please check the personalisation text in your confirmation — the tag is engraved exactly as you entered it.</p>
+      <h2>4. Production and delivery</h2>
+      <p>Every tag is made to order: production takes ${PRODUCTION_DAYS.min}–${PRODUCTION_DAYS.max} business days. The finished tag is then posted with Latvijas Pasts with tracking. Transit times depend on the destination; see our <a href="/shipping/">shipping &amp; delivery</a> page for prices and times by country.</p>
+      <h2>5. Personalised goods and the right of withdrawal</h2>
+      <p>Because each tag is personalised and made to your specification, the statutory right of withdrawal does not apply to our tags (Article 16(c) of Directive 2011/83/EU: goods made to the consumer's specifications or clearly personalised). A tag therefore cannot be returned or exchanged if you simply change your mind.</p>
+      <h2>6. Faulty or wrong items</h2>
+      <p>If your tag arrives faulty, or different from what you ordered, contact us within 14 days of delivery at <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a> and we will remake it or refund you. A photo of the problem helps us put it right quickly. Nothing in these terms affects your statutory consumer rights.</p>
+      <h2>7. Liability</h2>
+      <p>Nothing in these terms limits our liability where the law does not allow it to be limited. We are not liable for delays caused by the postal service or customs after the tag has been handed over for delivery, but if your tag has not arrived within the expected window, write to us and we will trace it with the post.</p>
+      <h2>8. Governing law</h2>
+      <p>These terms are governed by the laws of Latvia. If you are a consumer, this does not deprive you of the protection of the mandatory consumer law of your country of residence.</p>
+      <h2>9. Contact</h2>
+      <p>Questions about these terms or your order: <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>. See also our <a href="/contact/">contact page</a> and <a href="/privacy/">privacy policy</a>.</p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${infoOthers("/terms/")}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function termsBodyDe() {
+  const priceRows = SIZES.map(
+    ([mm, eur]) => `        <tr><td>${mm} mm</td><td>€${eur.toFixed(2)}</td></tr>`,
+  ).join("\n");
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/de/">Gestalte deine eigene Tiermarke</a></p>
+      <h1>${esc(INFO_PAGES_DE.terms.h1)}</h1>
+      <h2>1. Verkäufer</h2>
+      <p>Dieser Shop, LumenForge (lumen-forge.store), wird betrieben von:</p>
+      ${businessBlock("de")}
+      <h2>2. Produkte und Preise</h2>
+      <p>Wir verkaufen personalisierte Tiermarken, die auf Bestellung in unserer lettischen Werkstatt tief graviert werden. Jede Marke entsteht nach deinen Vorgaben — der Name und der Text deiner Wahl werden nur für dich graviert. Preise nach Größe:</p>
+      <table>
+        <tr><th>Größe</th><th>Preis</th></tr>
+${priceRows}
+      </table>
+      <p>Die Preise sind in Euro angegeben und enthalten die Mehrwertsteuer, soweit anwendbar. Der Versand wird gesondert berechnet: Lettland €${DELIVERY_RATES_EUR.latvia.toFixed(2)}, EU €${DELIVERY_RATES_EUR.eu.toFixed(2)}, Vereinigtes Königreich &amp; Norwegen €${DELIVERY_RATES_EUR.uk_norway.toFixed(2)}, USA und Rest der Welt €${DELIVERY_RATES_EUR.rest_of_world.toFixed(2)}. Der Gesamtpreis einschließlich Versand wird dir vor der Zahlung angezeigt. Etwaige Zollgebühren außerhalb der EU trägt der Käufer.</p>
+      <h2>3. Bestellung und Zahlung</h2>
+      <p>Du gestaltest deine Marke im Shop, prüfst die Vorschau und gibst deine Bestellung an der Kasse auf. Die Zahlung erfolgt per Karte über die sichere Kasse von Stripe; deine Kartendaten sehen und speichern wir nie. Nach abgeschlossener Zahlung erhältst du eine Bestellbestätigung per E-Mail. Bitte prüfe den Personalisierungstext in deiner Bestätigung — die Marke wird genau so graviert, wie du ihn eingegeben hast.</p>
+      <h2>4. Produktion und Lieferung</h2>
+      <p>Jede Marke wird auf Bestellung gefertigt: Die Produktion dauert ${PRODUCTION_DAYS.min}–${PRODUCTION_DAYS.max} Werktage. Die fertige Marke wird dann mit Latvijas Pasts und Sendungsverfolgung verschickt. Die Laufzeiten hängen vom Ziel ab; Preise und Zeiten nach Land findest du auf unserer Seite zu <a href="/de/shipping/">Versand &amp; Lieferung</a>.</p>
+      <h2>5. Personalisierte Waren und Widerrufsrecht</h2>
+      <p>Weil jede Marke personalisiert ist und nach deinen Vorgaben gefertigt wird, gilt für unsere Marken kein gesetzliches Widerrufsrecht (Artikel 16 Buchstabe c der Richtlinie 2011/83/EU: Waren, die nach Kundenspezifikation angefertigt werden oder eindeutig personalisiert sind). Eine Marke kann daher nicht zurückgegeben oder umgetauscht werden, wenn du es dir einfach anders überlegst.</p>
+      <h2>6. Fehlerhafte oder falsche Artikel</h2>
+      <p>Kommt deine Marke fehlerhaft an oder anders, als du sie bestellt hast, melde dich innerhalb von 14 Tagen nach der Zustellung bei uns unter <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>, und wir fertigen sie neu oder erstatten dir den Kaufpreis. Ein Foto des Problems hilft uns, es schnell zu korrigieren. Diese Bedingungen berühren deine gesetzlichen Verbraucherrechte nicht.</p>
+      <h2>7. Haftung</h2>
+      <p>Nichts in diesen Bedingungen beschränkt unsere Haftung, soweit das Gesetz eine Beschränkung nicht zulässt. Für Verzögerungen durch den Postdienst oder den Zoll nach der Übergabe der Marke zum Versand haften wir nicht; ist deine Marke aber innerhalb des erwarteten Zeitfensters nicht angekommen, schreib uns, und wir forschen bei der Post nach.</p>
+      <h2>8. Anwendbares Recht</h2>
+      <p>Für diese Bedingungen gilt das Recht Lettlands. Bist du Verbraucher, entzieht dir das nicht den Schutz des zwingenden Verbraucherrechts deines Wohnsitzlandes.</p>
+      <h2>9. Kontakt</h2>
+      <p>Fragen zu diesen Bedingungen oder deiner Bestellung: <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>. Siehe auch unsere <a href="/de/contact/">Kontaktseite</a> und unsere <a href="/de/privacy/">Datenschutzerklärung</a>.</p>
+      <h2>Weitere Designs &amp; Ratgeber</h2>
+      <ul>
+${infoOthers("/de/terms/", "de")}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function privacyBody() {
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/">Design your own pet ID tag</a></p>
+      <h1>${esc(INFO_PAGES.privacy.h1)}</h1>
+      <h2>Who we are</h2>
+      <p>LumenForge (lumen-forge.store) is operated by the business below, which is the controller of the personal data described in this policy:</p>
+      ${businessBlock()}
+      <h2>What data we collect</h2>
+      <p>When you order, we collect the details needed to make and deliver your tag: your name, delivery address, email address, phone number if you give one, and the personalisation text you choose for the engraving. If you write to us by email or through the shop's support chat, we keep that correspondence so we can answer you. The shop also stores a random session identifier in your browser (see Cookies below) so the design generator can keep your session.</p>
+      <h2>Why we use it</h2>
+      <p>We use your data to make your tag, take payment, deliver your order, send your order confirmation, and contact you about your order if needed. We do not sell your personal data, and we do not use it for marketing emails you have not asked for.</p>
+      <h2>Payment</h2>
+      <p>Card payment is processed by Stripe through its secure checkout. Your card details go to Stripe, not to us: we never see or store them.</p>
+      <h2>Cookies and similar technologies</h2>
+      <p>The shop sets one functional cookie (mirrored in local and session storage) holding a random session identifier, so the design generator can recognise your session while you create your tag; your language choice is kept in session storage. We also use the Meta (Facebook) pixel to measure our advertising — it records page views and shop events such as starting checkout and completing a purchase, and Meta may set its own cookies for that purpose. We do not use Google Analytics.</p>
+      <h2>Who we share data with</h2>
+      <p>Only the services needed to run the shop: Stripe (payment), Latvijas Pasts (delivery of your parcel), and Meta (advertising measurement via the pixel described above). Each of them processes data under its own privacy policy.</p>
+      <h2>How long we keep it</h2>
+      <p>Order records are kept for as long as Latvian accounting and tax law requires. Other data, such as correspondence, is kept only as long as needed to handle your order or enquiry.</p>
+      <h2>Your rights</h2>
+      <p>You have the right to access your personal data, have it corrected or deleted, restrict or object to its processing, and receive it in a portable format. To exercise any of these rights, write to <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>. You also have the right to complain to the Latvian Data State Inspectorate (Datu valsts inspekcija).</p>
+      <h2>Contact</h2>
+      <p>Questions about this policy or your data: <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>. See also our <a href="/contact/">contact page</a> and <a href="/terms/">terms &amp; conditions</a>.</p>
+      <h2>More designs &amp; guides</h2>
+      <ul>
+${infoOthers("/privacy/")}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+function privacyBodyDe() {
+  return `<div id="seo-content" ${CONTENT_STYLE}>
+      <p><strong>LumenForge</strong> · <a href="/de/">Gestalte deine eigene Tiermarke</a></p>
+      <h1>${esc(INFO_PAGES_DE.privacy.h1)}</h1>
+      <h2>Wer wir sind</h2>
+      <p>LumenForge (lumen-forge.store) wird von dem unten genannten Unternehmen betrieben, das für die in dieser Erklärung beschriebenen personenbezogenen Daten verantwortlich ist:</p>
+      ${businessBlock("de")}
+      <h2>Welche Daten wir erheben</h2>
+      <p>Bei einer Bestellung erheben wir die Angaben, die wir zum Fertigen und Liefern deiner Marke brauchen: deinen Namen, deine Lieferadresse, deine E-Mail-Adresse, deine Telefonnummer, falls du eine angibst, und den Personalisierungstext, den du für die Gravur wählst. Schreibst du uns per E-Mail oder über den Support-Chat des Shops, bewahren wir diese Korrespondenz auf, um dir antworten zu können. Außerdem speichert der Shop eine zufällige Sitzungskennung in deinem Browser (siehe Cookies unten), damit der Design-Generator deine Sitzung wiedererkennt.</p>
+      <h2>Wofür wir sie verwenden</h2>
+      <p>Wir verwenden deine Daten, um deine Marke zu fertigen, die Zahlung abzuwickeln, deine Bestellung zu liefern, dir die Bestellbestätigung zu senden und dich bei Bedarf zu deiner Bestellung zu kontaktieren. Wir verkaufen deine personenbezogenen Daten nicht und nutzen sie nicht für Marketing-E-Mails, um die du nicht gebeten hast.</p>
+      <h2>Zahlung</h2>
+      <p>Die Kartenzahlung wickelt Stripe über seine sichere Kasse ab. Deine Kartendaten gehen an Stripe, nicht an uns: Wir sehen und speichern sie nie.</p>
+      <h2>Cookies und ähnliche Technologien</h2>
+      <p>Der Shop setzt ein funktionales Cookie (gespiegelt im Local und Session Storage) mit einer zufälligen Sitzungskennung, damit der Design-Generator deine Sitzung erkennt, während du deine Marke gestaltest; deine Sprachwahl wird im Session Storage gespeichert. Außerdem nutzen wir das Meta-(Facebook-)Pixel, um unsere Werbung zu messen — es zeichnet Seitenaufrufe und Shop-Ereignisse wie den Beginn des Bezahlvorgangs und einen abgeschlossenen Kauf auf, und Meta kann dafür eigene Cookies setzen. Google Analytics verwenden wir nicht.</p>
+      <h2>An wen wir Daten weitergeben</h2>
+      <p>Nur an die Dienste, die für den Betrieb des Shops nötig sind: Stripe (Zahlung), Latvijas Pasts (Zustellung deines Pakets) und Meta (Werbemessung über das oben beschriebene Pixel). Jeder dieser Dienste verarbeitet Daten nach seiner eigenen Datenschutzerklärung.</p>
+      <h2>Wie lange wir sie aufbewahren</h2>
+      <p>Bestellunterlagen bewahren wir so lange auf, wie es das lettische Buchhaltungs- und Steuerrecht verlangt. Andere Daten, etwa Korrespondenz, bewahren wir nur so lange auf, wie es zur Bearbeitung deiner Bestellung oder Anfrage nötig ist.</p>
+      <h2>Deine Rechte</h2>
+      <p>Du hast das Recht auf Auskunft über deine personenbezogenen Daten, auf Berichtigung oder Löschung, auf Einschränkung der Verarbeitung oder Widerspruch dagegen sowie auf Datenübertragbarkeit. Um eines dieser Rechte auszuüben, schreib an <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>. Außerdem hast du das Recht, dich bei der lettischen Datenschutzbehörde (Datu valsts inspekcija) zu beschweren.</p>
+      <h2>Kontakt</h2>
+      <p>Fragen zu dieser Erklärung oder deinen Daten: <a href="mailto:${esc(BUSINESS.email)}">${esc(BUSINESS.email)}</a>. Siehe auch unsere <a href="/de/contact/">Kontaktseite</a> und unsere <a href="/de/terms/">AGB</a>.</p>
+      <h2>Weitere Designs &amp; Ratgeber</h2>
+      <ul>
+${infoOthers("/de/privacy/", "de")}
+      </ul>
+      <p>${esc(COMPANY_LINE)}</p>
+    </div>`;
+}
+
+const INFO_BODIES = {
+  shipping: shippingBody,
+  returns: returnsBody,
+  contact: contactBody,
+  terms: termsBody,
+  privacy: privacyBody,
+};
+
+const INFO_BODIES_DE = {
+  shipping: shippingBodyDe,
+  returns: returnsBodyDe,
+  contact: contactBodyDe,
+  terms: termsBodyDe,
+  privacy: privacyBodyDe,
+};
+
 export function renderInfoPage(templateHtml, slug, locale = "en") {
   if (locale === "de") {
     const page = INFO_PAGES_DE[slug];
-    if (!page) return null;
+    if (!page || !INFO_BODIES_DE[slug]) return null;
     return contentShell(templateHtml, {
       title: page.title,
       description: page.description,
@@ -2255,18 +2531,18 @@ export function renderInfoPage(templateHtml, slug, locale = "en") {
       lang: "de",
       alternates: infoAlternates(slug),
       ldJson: infoJsonLd(slug, "de"),
-      body: slug === "shipping" ? shippingBodyDe() : returnsBodyDe(),
+      body: INFO_BODIES_DE[slug](),
     });
   }
   const page = INFO_PAGES[slug];
-  if (!page) return null;
+  if (!page || !INFO_BODIES[slug]) return null;
   return contentShell(templateHtml, {
     title: page.title,
     description: page.description,
     canonical: `${BASE_URL}/${slug}/`,
     alternates: infoAlternates(slug),
     ldJson: infoJsonLd(slug),
-    body: slug === "shipping" ? shippingBody() : returnsBody(),
+    body: INFO_BODIES[slug](),
   });
 }
 

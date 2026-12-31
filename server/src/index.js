@@ -132,8 +132,9 @@ if (fs.existsSync(config.clientDist)) {
     ["/designs/:slug", "/de/designs/:slug", "/guides/:slug", "/de/guides/:slug", "/de/designs"],
     (req, res) => res.redirect(301, `${req.path}/`),
   );
-  // Shop information pages: /shipping/ and /returns/, prerendered the
-  // same way (numbers from pricing.js, via seo.js).
+  // Shop information pages: /shipping/, /returns/, /contact/,
+  // /terms/ and /privacy/, prerendered the same way (numbers from
+  // pricing.js, via seo.js).
   const seoInfo = (slug) => (req, res) => {
     indexTemplate ??= fs.readFileSync(indexPath, "utf8");
     const html = renderInfoPage(indexTemplate, slug);
@@ -142,7 +143,10 @@ if (fs.existsSync(config.clientDist)) {
   };
   app.get("/shipping/", seoInfo("shipping"));
   app.get("/returns/", seoInfo("returns"));
-  // The same two pages in German (SEO diagnostics v4), following the
+  app.get("/contact/", seoInfo("contact"));
+  app.get("/terms/", seoInfo("terms"));
+  app.get("/privacy/", seoInfo("privacy"));
+  // The same pages in German (SEO diagnostics v4), following the
   // /de/guides/ pattern.
   const seoInfoDe = (slug) => (req, res) => {
     indexTemplate ??= fs.readFileSync(indexPath, "utf8");
@@ -152,8 +156,15 @@ if (fs.existsSync(config.clientDist)) {
   };
   app.get("/de/shipping/", seoInfoDe("shipping"));
   app.get("/de/returns/", seoInfoDe("returns"));
-  app.get(["/shipping", "/returns", "/de/shipping", "/de/returns"], (req, res) =>
-    res.redirect(301, `${req.path}/`),
+  app.get("/de/contact/", seoInfoDe("contact"));
+  app.get("/de/terms/", seoInfoDe("terms"));
+  app.get("/de/privacy/", seoInfoDe("privacy"));
+  app.get(
+    [
+      "/shipping", "/returns", "/contact", "/terms", "/privacy",
+      "/de/shipping", "/de/returns", "/de/contact", "/de/terms", "/de/privacy",
+    ],
+    (req, res) => res.redirect(301, `${req.path}/`),
   );
   app.use(express.static(config.clientDist, { index: false }));
   const CLIENT_ROUTES = new Set(["/owner", "/designs"]);
