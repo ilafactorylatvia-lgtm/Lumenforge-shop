@@ -830,10 +830,7 @@ const BUSINESS = {
   vatNo: "LV50203161981",
   address: "Nākotnes iela 1, Ķekava, LV-2123, Latvia",
   email: "ilafactorylatvia@gmail.com",
-  // TODO(owner): put the shop phone number here when provided — the
-  // contact pages render it automatically once this is non-empty.
-  // Never display a placeholder number.
-  phone: "",
+  phone: "+371 23550509",
 };
 
 const DESIGN_PAGES = [
