@@ -271,6 +271,8 @@ const DESIGN_SLUG_TO_ID: Record<string, string> = {
   bear: "bjorn",
   falcon: "freya",
   moon: "luna",
+  // Feed/share alias: raw id "raven" is shadowed by frode's slug above.
+  "moon-knotwork": "raven",
 };
 const DESIGN_ID_TO_SLUG: Record<string, string> = Object.fromEntries(
   Object.entries(DESIGN_SLUG_TO_ID).map(([slug, id]) => [id, slug]),

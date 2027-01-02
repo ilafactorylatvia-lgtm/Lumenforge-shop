@@ -733,6 +733,8 @@ export const DESIGN_SLUG_TO_ID = {
   bear: "bjorn",
   falcon: "freya",
   moon: "luna",
+  // Feed/share alias: raw id "raven" is shadowed by frode's slug above.
+  "moon-knotwork": "raven",
 };
 
 const METAL_NAMES = {
